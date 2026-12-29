@@ -12,6 +12,13 @@ export type RoundStageId =
   | 'sentence-bridge';
 
 export const MASTERY_STARS = 5;
+export const UNLOCK_NEXT_STARS = 2;
+export const ORDERED_LEVEL_IDS: Exclude<UfliWord['setId'], 'custom'>[] = [
+  'set-1',
+  'set-2',
+  'set-3',
+  'set-4',
+];
 
 export interface WordProgress {
   attempts: number;
@@ -60,152 +67,56 @@ export interface StickerDef {
 const masteredCount = (p: PlayerProgress) =>
   Object.values(p.wordsMastered).filter((w) => w.stars >= MASTERY_STARS).length;
 
-// Balanced, rewarding milestones that take steady practice across rounds to earn
+// 48 stickers spaced evenly from early wins through long-term 5-star mastery
 export const STICKERS: StickerDef[] = [
-  {
-    id: 'word-check-hero',
-    name: 'Trail Compass',
-    unlockLabel: 'Finish 2 word checks',
-    check: (p) => p.quickChecksCompleted >= 2,
-  },
-  {
-    id: 'first-teacher',
-    name: 'Chalk Heart',
-    unlockLabel: 'Learn 3 new words',
-    check: (p) => p.wordsTaughtCount >= 3,
-  },
-  {
-    id: 'first-step',
-    name: 'Trail Acorn',
-    unlockLabel: 'Finish 2 full rounds',
-    check: (p) => p.roundsCompleted >= 2,
-  },
-  {
-    id: 'bubble-friend',
-    name: 'Sky Bubble',
-    unlockLabel: 'Play Bubble Pop 3 times',
-    check: (p) => (p.gamesPlayed['bubble-pop'] || 0) >= 3,
-  },
-  {
-    id: 'heart-spotter',
-    name: 'Felt Heart',
-    unlockLabel: 'Play Heart Detective 3 times',
-    check: (p) => (p.gamesPlayed['heart-detective'] || 0) >= 3,
-  },
-  {
-    id: 'block-builder',
-    name: 'Maple Block',
-    unlockLabel: 'Play Tile Builder 3 times',
-    check: (p) => (p.gamesPlayed['tile-builder'] || 0) >= 3,
-  },
-  {
-    id: 'bridge-walker',
-    name: 'Stepping Stone',
-    unlockLabel: 'Play Sentence Bridge 3 times',
-    check: (p) => (p.gamesPlayed['sentence-bridge'] || 0) >= 3,
-  },
-  {
-    id: 'streak-three',
-    name: 'Warm Lantern',
-    unlockLabel: 'Reach a streak of 5',
-    check: (p) => p.bestStreak >= 5,
-  },
-  {
-    id: 'feather-quill',
-    name: 'Owl Feather',
-    unlockLabel: 'Master 5 words',
-    check: (p) => masteredCount(p) >= 5,
-  },
-  {
-    id: 'clover-luck',
-    name: 'Meadow Clover',
-    unlockLabel: 'Finish 4 full rounds',
-    check: (p) => p.roundsCompleted >= 4,
-  },
-  {
-    id: 'stars-15',
-    name: 'Honey Star',
-    unlockLabel: 'Collect 35 stars',
-    check: (p) => p.totalStars >= 35,
-  },
-  {
-    id: 'master-five',
-    name: 'Storybook Leaf',
-    unlockLabel: 'Master 8 words',
-    check: (p) => masteredCount(p) >= 8,
-  },
-  {
-    id: 'streak-six',
-    name: 'Golden Butterfly',
-    unlockLabel: 'Reach a streak of 10',
-    check: (p) => p.bestStreak >= 10,
-  },
-  {
-    id: 'rainbow-arc',
-    name: 'Sunlit Rainbow',
-    unlockLabel: 'Collect 60 stars',
-    check: (p) => p.totalStars >= 60,
-  },
-  {
-    id: 'mushroom-cap',
-    name: 'Forest Toadstool',
-    unlockLabel: 'Complete 5 word checks',
-    check: (p) => p.quickChecksCompleted >= 5,
-  },
-  {
-    id: 'cozy-mug',
-    name: 'Berry Teacup',
-    unlockLabel: 'Finish 6 full rounds',
-    check: (p) => p.roundsCompleted >= 6,
-  },
-  {
-    id: 'stars-35',
-    name: 'Ribbon Bow',
-    unlockLabel: 'Collect 90 stars',
-    check: (p) => p.totalStars >= 90,
-  },
-  {
-    id: 'snail-pal',
-    name: 'Garden Snail',
-    unlockLabel: 'Master 14 words',
-    check: (p) => masteredCount(p) >= 14,
-  },
-  {
-    id: 'honey-pot',
-    name: 'Golden Honey Jar',
-    unlockLabel: 'Collect 130 stars',
-    check: (p) => p.totalStars >= 130,
-  },
-  {
-    id: 'paper-plane',
-    name: 'Folded Flyer',
-    unlockLabel: 'Reach a streak of 15',
-    check: (p) => p.bestStreak >= 15,
-  },
-  {
-    id: 'rounds-five',
-    name: 'Scholar Owl',
-    unlockLabel: 'Finish 10 full rounds',
-    check: (p) => p.roundsCompleted >= 10,
-  },
-  {
-    id: 'master-twelve',
-    name: 'Trail Crown',
-    unlockLabel: 'Master 20 words',
-    check: (p) => masteredCount(p) >= 20,
-  },
-  {
-    id: 'camp-tent',
-    name: 'Trail Tent',
-    unlockLabel: 'Collect 180 stars',
-    check: (p) => p.totalStars >= 180,
-  },
-  {
-    id: 'sun-medallion',
-    name: 'Morning Sun',
-    unlockLabel: 'Master 30 words',
-    check: (p) => masteredCount(p) >= 30,
-  },
+  { id: 'word-check-hero', name: 'Trail Compass', unlockLabel: 'Finish 1 word check', check: (p) => p.quickChecksCompleted >= 1 },
+  { id: 'first-teacher', name: 'Chalk Heart', unlockLabel: 'Learn 4 new words', check: (p) => p.wordsTaughtCount >= 4 },
+  { id: 'first-step', name: 'Trail Acorn', unlockLabel: 'Finish 2 full rounds', check: (p) => p.roundsCompleted >= 2 },
+  { id: 'tulip-bloom', name: 'Spring Tulip', unlockLabel: 'Finish 3 word checks', check: (p) => p.quickChecksCompleted >= 3 },
+  { id: 'bubble-friend', name: 'Sky Bubble', unlockLabel: 'Play Bubble Pop 4 times', check: (p) => (p.gamesPlayed['bubble-pop'] || 0) >= 4 },
+  { id: 'heart-spotter', name: 'Felt Heart', unlockLabel: 'Play Heart Detective 4 times', check: (p) => (p.gamesPlayed['heart-detective'] || 0) >= 4 },
+  { id: 'block-builder', name: 'Maple Block', unlockLabel: 'Play Tile Builder 4 times', check: (p) => (p.gamesPlayed['tile-builder'] || 0) >= 4 },
+  { id: 'bridge-walker', name: 'Stepping Stone', unlockLabel: 'Play Sentence Bridge 4 times', check: (p) => (p.gamesPlayed['sentence-bridge'] || 0) >= 4 },
+  { id: 'streak-three', name: 'Warm Lantern', unlockLabel: 'Reach a streak of 5', check: (p) => p.bestStreak >= 5 },
+  { id: 'strawberry-pop', name: 'Sweet Berry', unlockLabel: 'Learn 8 new words', check: (p) => p.wordsTaughtCount >= 8 },
+  { id: 'apple-basket', name: 'Orchard Apple', unlockLabel: 'Finish 4 full rounds', check: (p) => p.roundsCompleted >= 4 },
+  { id: 'stars-15', name: 'Honey Star', unlockLabel: 'Collect 40 stars', check: (p) => p.totalStars >= 40 },
+  { id: 'feather-quill', name: 'Owl Feather', unlockLabel: 'Master 2 words (5★)', check: (p) => masteredCount(p) >= 2 },
+  { id: 'bee-buzz', name: 'Clover Bee', unlockLabel: 'Reach a streak of 8', check: (p) => p.bestStreak >= 8 },
+  { id: 'clover-luck', name: 'Meadow Clover', unlockLabel: 'Finish 5 full rounds', check: (p) => p.roundsCompleted >= 5 },
+  { id: 'mushroom-cap', name: 'Forest Toadstool', unlockLabel: 'Finish 6 word checks', check: (p) => p.quickChecksCompleted >= 6 },
+  { id: 'pine-cone', name: 'Cedar Pinecone', unlockLabel: 'Learn 12 new words', check: (p) => p.wordsTaughtCount >= 12 },
+  { id: 'frog-lily', name: 'Lily Frog', unlockLabel: 'Play Bubble Pop 7 times', check: (p) => (p.gamesPlayed['bubble-pop'] || 0) >= 7 },
+  { id: 'bluebird-song', name: 'Bluebird', unlockLabel: 'Play Heart Detective 7 times', check: (p) => (p.gamesPlayed['heart-detective'] || 0) >= 7 },
+  { id: 'drum-beat', name: 'Trail Drum', unlockLabel: 'Play Tile Builder 7 times', check: (p) => (p.gamesPlayed['tile-builder'] || 0) >= 7 },
+  { id: 'watering-can', name: 'Garden Can', unlockLabel: 'Play Sentence Bridge 7 times', check: (p) => (p.gamesPlayed['sentence-bridge'] || 0) >= 7 },
+  { id: 'stars-75', name: 'Berry Pie', unlockLabel: 'Collect 80 stars', check: (p) => p.totalStars >= 80 },
+  { id: 'streak-six', name: 'Golden Butterfly', unlockLabel: 'Reach a streak of 10', check: (p) => p.bestStreak >= 10 },
+  { id: 'master-five', name: 'Storybook Leaf', unlockLabel: 'Master 6 words (5★)', check: (p) => masteredCount(p) >= 6 },
+  { id: 'cozy-mug', name: 'Berry Teacup', unlockLabel: 'Finish 8 full rounds', check: (p) => p.roundsCompleted >= 8 },
+  { id: 'whale-splash', name: 'Paper Whale', unlockLabel: 'Collect 105 stars', check: (p) => p.totalStars >= 105 },
+  { id: 'ladybug-charm', name: 'Spotty Ladybug', unlockLabel: 'Play Bubble Pop 10 times', check: (p) => (p.gamesPlayed['bubble-pop'] || 0) >= 10 },
+  { id: 'magnifying-lens', name: 'Brass Lens', unlockLabel: 'Play Heart Detective 10 times', check: (p) => (p.gamesPlayed['heart-detective'] || 0) >= 10 },
+  { id: 'wooden-train', name: 'Maple Engine', unlockLabel: 'Play Tile Builder 10 times', check: (p) => (p.gamesPlayed['tile-builder'] || 0) >= 10 },
+  { id: 'wooden-boat', name: 'River Boat', unlockLabel: 'Play Sentence Bridge 10 times', check: (p) => (p.gamesPlayed['sentence-bridge'] || 0) >= 10 },
+  { id: 'rainbow-arc', name: 'Sunlit Rainbow', unlockLabel: 'Collect 130 stars', check: (p) => p.totalStars >= 130 },
+  { id: 'snail-pal', name: 'Garden Snail', unlockLabel: 'Master 10 words (5★)', check: (p) => masteredCount(p) >= 10 },
+  { id: 'pumpkin-patch', name: 'Autumn Pumpkin', unlockLabel: 'Master 12 words (5★)', check: (p) => masteredCount(p) >= 12 },
+  { id: 'paper-plane', name: 'Folded Flyer', unlockLabel: 'Reach a streak of 15', check: (p) => p.bestStreak >= 15 },
+  { id: 'rounds-five', name: 'Scholar Owl', unlockLabel: 'Finish 12 full rounds', check: (p) => p.roundsCompleted >= 12 },
+  { id: 'cupcake-treat', name: 'Honey Muffin', unlockLabel: 'Finish 15 full rounds', check: (p) => p.roundsCompleted >= 15 },
+  { id: 'kite-sky', name: 'Ribbon Kite', unlockLabel: 'Learn 25 new words', check: (p) => p.wordsTaughtCount >= 25 },
+  { id: 'honey-pot', name: 'Golden Honey Jar', unlockLabel: 'Collect 190 stars', check: (p) => p.totalStars >= 190 },
+  { id: 'stars-35', name: 'Ribbon Bow', unlockLabel: 'Finish 14 word checks', check: (p) => p.quickChecksCompleted >= 14 },
+  { id: 'fox-cub', name: 'Meadow Fox', unlockLabel: 'Master 16 words (5★)', check: (p) => masteredCount(p) >= 16 },
+  { id: 'moon-crescent', name: 'Sleepy Moon', unlockLabel: 'Finish 18 full rounds', check: (p) => p.roundsCompleted >= 18 },
+  { id: 'camp-tent', name: 'Trail Tent', unlockLabel: 'Collect 260 stars', check: (p) => p.totalStars >= 260 },
+  { id: 'streak-20', name: 'Comet Spark', unlockLabel: 'Reach a streak of 20', check: (p) => p.bestStreak >= 20 },
+  { id: 'turtle-shell', name: 'Pond Turtle', unlockLabel: 'Master 24 words (5★)', check: (p) => masteredCount(p) >= 24 },
+  { id: 'music-bell', name: 'Trail Chime', unlockLabel: 'Finish 25 full rounds', check: (p) => p.roundsCompleted >= 25 },
+  { id: 'master-twelve', name: 'Trail Crown', unlockLabel: 'Collect 340 stars', check: (p) => p.totalStars >= 340 },
+  { id: 'sun-medallion', name: 'Morning Sun', unlockLabel: 'Master 32 words (5★)', check: (p) => masteredCount(p) >= 32 },
+  { id: 'rocket-star', name: 'Star Hopper', unlockLabel: 'Master 36 words (5★)', check: (p) => masteredCount(p) >= 36 },
 ];
 
 const STORAGE_KEY = 'heart-word-trail-progress-v1';
@@ -681,24 +592,80 @@ export interface SelectSrsOptions {
 }
 
 /**
- * Finds the first word set that still has unstarred (or non-5-star) words left.
+ * Returns the highest unlocked level index (0 = Level 1 only, 1 = Levels 1-2, ..., 3 = all 4 levels).
+ * Level N+1 unlocks only once EVERY word in Level N has at least `UNLOCK_NEXT_STARS` (2) stars.
+ */
+export function getUnlockedLevelIndex(
+  words: UfliWord[],
+  wordsMastered: Record<string, WordProgress>
+): number {
+  let unlockedIdx = 0;
+  for (let i = 0; i < ORDERED_LEVEL_IDS.length - 1; i++) {
+    const levelWords = words.filter((w) => w.setId === ORDERED_LEVEL_IDS[i]);
+    if (levelWords.length === 0) {
+      unlockedIdx = i + 1;
+      continue;
+    }
+    const allReady = levelWords.every(
+      (w) => getWordStars(wordsMastered, w.id) >= UNLOCK_NEXT_STARS
+    );
+    if (allReady) {
+      unlockedIdx = i + 1;
+    } else {
+      break;
+    }
+  }
+  return unlockedIdx;
+}
+
+export function isLevelUnlocked(
+  setId: UfliWord['setId'] | 'mixed',
+  words: UfliWord[],
+  wordsMastered: Record<string, WordProgress>
+): boolean {
+  if (setId === 'custom') return true;
+  const maxIdx = getUnlockedLevelIndex(words, wordsMastered);
+  if (setId === 'mixed') return maxIdx >= 1;
+  const idx = ORDERED_LEVEL_IDS.indexOf(setId);
+  return idx !== -1 && idx <= maxIdx;
+}
+
+/**
+ * Returns ONLY words from currently unlocked levels (plus custom words).
+ * Keeps harder levels locked until every earlier-level word reaches 2+ stars.
+ */
+export function getUnlockedWords(
+  allWords: UfliWord[],
+  wordsMastered: Record<string, WordProgress>
+): UfliWord[] {
+  const maxIdx = getUnlockedLevelIndex(allWords, wordsMastered);
+  const allowedSets = new Set<string>(ORDERED_LEVEL_IDS.slice(0, maxIdx + 1));
+  return allWords.filter((w) => w.setId === 'custom' || allowedSets.has(w.setId));
+}
+
+/**
+ * Finds the highest-priority UNLOCKED level that still has unstarred or non-5-star words.
+ * Never skips ahead into locked levels!
  */
 export function findNextActiveSet(
   words: UfliWord[],
   wordsMastered: Record<string, WordProgress>
 ): Exclude<UfliWord['setId'], 'custom'> | 'mixed' {
-  const orderedSets: Exclude<UfliWord['setId'], 'custom'>[] = ['set-1', 'set-2', 'set-3', 'set-4'];
-  for (const s of orderedSets) {
+  const maxIdx = getUnlockedLevelIndex(words, wordsMastered);
+  const unlockedSets = ORDERED_LEVEL_IDS.slice(0, maxIdx + 1);
+  // Prefer the newest unlocked level that still has unstarred (0-star) words
+  for (let i = unlockedSets.length - 1; i >= 0; i--) {
+    const s = unlockedSets[i];
     if (words.some((w) => w.setId === s && getWordStars(wordsMastered, w.id) === 0)) {
       return s;
     }
   }
-  for (const s of orderedSets) {
+  for (const s of unlockedSets) {
     if (words.some((w) => w.setId === s && getWordStars(wordsMastered, w.id) < MASTERY_STARS)) {
       return s;
     }
   }
-  return 'mixed';
+  return maxIdx >= 1 ? 'mixed' : 'set-1';
 }
 
 /**
@@ -798,8 +765,10 @@ export function selectSrsWords(
     (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) > currentRound
   );
   const masteredPool = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) >= MASTERY_STARS);
-  const dueMasteredPool = masteredPool.filter(
-    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
+  const dueMasteredPool = combinedPool.filter(
+    (w) =>
+      getWordStars(progress.wordsMastered, w.id) >= MASTERY_STARS &&
+      (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
   );
 
   // Step 1: Guarantee at least `minUnstarred` zero-star words (primary pool first, then overflow further down the list!)

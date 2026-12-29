@@ -13,6 +13,8 @@ import {
   Check,
   Gift,
   User,
+  Lock,
+  KeyRound,
 } from 'lucide-react';
 import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from './data/ufliWords';
 import {
@@ -22,9 +24,13 @@ import {
   PlayerProgress,
   RoundStageId,
   STICKERS,
+  UNLOCK_NEXT_STARS,
   applyWordSrs,
   defaultProgress,
   findNextActiveSet,
+  getUnlockedLevelIndex,
+  getUnlockedWords,
+  isLevelUnlocked,
   loadProgress,
   markWordMissedSrs,
   saveProgress,
@@ -41,6 +47,7 @@ import { QuickCheckGame } from './components/QuickCheckGame';
 import { TeachWordCard } from './components/TeachWordCard';
 import { StickerRevealPanel } from './components/StickerRevealCard';
 import { PlayerCodeModal } from './components/PlayerCodeModal';
+import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';
 import { StickerBookView } from './components/StickerBookView';
 import { heroWordTrailImg, mascotOwlImg } from './assets/images';
@@ -110,6 +117,7 @@ const MINI_GAMES: {
 
 export default function App() {
   const [view, setView] = useState<ViewMode>('home');
+  const [hasSelectedStudent, setHasSelectedStudent] = useState(false);
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
   const [profileEpoch, setProfileEpoch] = useState(0);
   const [selectedSet, setSelectedSet] = useState<WordSetId | 'mixed'>(() => {
@@ -141,12 +149,24 @@ export default function App() {
   const [showProfileModal, setShowProfileModal] = useState(false);
 
   useEffect(() => {
-    saveProgress(progress);
-  }, [progress]);
+    if (hasSelectedStudent) {
+      saveProgress(progress);
+    }
+  }, [hasSelectedStudent, progress]);
 
   const allWords = useMemo(
     () => [...UFLI_WORDS, ...progress.customWords],
     [progress.customWords]
+  );
+
+  const unlockedLevelIdx = useMemo(
+    () => getUnlockedLevelIndex(allWords, progress.wordsMastered),
+    [allWords, progress.wordsMastered]
+  );
+
+  const unlockedWords = useMemo(
+    () => getUnlockedWords(allWords, progress.wordsMastered),
+    [allWords, progress.wordsMastered]
   );
 
   const wordById = useMemo(() => {
@@ -157,16 +177,17 @@ export default function App() {
 
   const getPoolForSet = useCallback(
     (setId: WordSetId | 'mixed'): UfliWord[] => {
-      if (setId === 'mixed') return allWords;
-      const matches = allWords.filter((w) => w.setId === setId);
-      return matches.length > 0 ? matches : UFLI_WORDS;
+      if (setId === 'mixed') return unlockedWords;
+      const matches = unlockedWords.filter((w) => w.setId === setId);
+      if (matches.length > 0) return matches;
+      return unlockedWords.filter((w) => w.setId === 'set-1');
     },
-    [allWords]
+    [unlockedWords]
   );
 
   const activeSetMeta =
     selectedSet === 'mixed'
-      ? { title: 'Mixed Trail', lessons: 'All lessons' }
+      ? { title: 'Mixed Trail', lessons: 'Unlocked levels' }
       : selectedSet === 'custom'
         ? { title: 'Custom List', lessons: `${progress.customWords.length} words` }
         : WORD_SETS.find((s) => s.id === selectedSet) || WORD_SETS[0];
@@ -223,12 +244,17 @@ export default function App() {
     (setOverride?: WordSetId | 'mixed') => {
       stopSpeech();
       let targetSet = setOverride ?? selectedSet;
-      // If no explicit set override and the current set is completely 5-star mastered,
-      // automatically move down the Word Bank to the next set with unstarred words!
-      if (!setOverride && targetSet !== 'mixed') {
+      if (!isLevelUnlocked(targetSet, allWords, progress.wordsMastered)) {
+        targetSet = findNextActiveSet(allWords, progress.wordsMastered);
+      }
+      // If no explicit set override and the current set is completely 2★+ (and a newer unlocked
+      // set has 0-star words) or completely 5-star mastered, advance to the next unlocked set!
+      if (!setOverride && targetSet !== 'mixed' && targetSet !== 'custom') {
         const curPool = getPoolForSet(targetSet);
-        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < MASTERY_STARS);
-        if (!hasNonMastered) {
+        const allAtUnlockStars = curPool.every(
+          (w) => (progress.wordsMastered[w.id]?.stars || 0) >= UNLOCK_NEXT_STARS
+        );
+        if (allAtUnlockStars) {
           targetSet = findNextActiveSet(allWords, progress.wordsMastered);
         }
       }
@@ -244,8 +270,8 @@ export default function App() {
       const testBatch = selectSrsWords(
         pool,
         progress,
-        Math.min(TEST_WORDS_PER_ROUND, allWords.length),
-        { minUnstarred: 3, maxMastered: 1, overflowPool: allWords, masteredChance: 0.2 }
+        Math.min(TEST_WORDS_PER_ROUND, unlockedWords.length),
+        { minUnstarred: 3, maxMastered: 1, overflowPool: unlockedWords, masteredChance: 0.25 }
       );
       setTestWords(testBatch);
       setTestKnown([]);
@@ -269,7 +295,7 @@ export default function App() {
       setProgress((prev) => ({ ...prev, activeRound: round }));
       setView('full-round');
     },
-    [allWords, getPoolForSet, progress, selectedSet]
+    [allWords, getPoolForSet, progress, selectedSet, unlockedWords]
   );
 
   const handleTestComplete = useCallback(
@@ -302,16 +328,17 @@ export default function App() {
         wordsMastered: updatedMastered,
         srsRoundCounter: currentRound,
       };
+      const nextUnlockedWords = getUnlockedWords(allWords, updatedMastered);
       const mixedFocusWords = selectSrsWords(
         setPool,
         updatedProgressSnapshot,
-        Math.min(GAME_WORDS_PER_STAGE, allWords.length),
+        Math.min(GAME_WORDS_PER_STAGE, nextUnlockedWords.length),
         {
           minUnstarred: 3,
           maxMastered: 1,
           anchorIds: teachWords.map((w) => w.id),
-          overflowPool: allWords,
-          masteredChance: 0.2,
+          overflowPool: nextUnlockedWords,
+          masteredChance: 0.25,
         }
       );
 
@@ -349,7 +376,7 @@ export default function App() {
       }
       setView('test-transition');
     },
-    [activeSetMeta.title, earnNewStickers, getPoolForSet, progress, selectedSet, triggerBurst]
+    [activeSetMeta.title, allWords, earnNewStickers, getPoolForSet, progress, selectedSet, triggerBurst]
   );
 
   const activeRound = progress.activeRound;
@@ -377,16 +404,16 @@ export default function App() {
       : null;
 
   const fullRoundDistractorPool = useMemo(() => {
-    if (!activeRound) return allWords;
+    if (!activeRound) return unlockedWords;
     const familiarIds = new Set<string>([
       ...activeRound.knownIds,
       ...activeRound.focusIds,
     ]);
-    const familiar = allWords.filter((w) => familiarIds.has(w.id));
+    const familiar = unlockedWords.filter((w) => familiarIds.has(w.id));
     if (familiar.length >= 6) return familiar;
-    const rest = allWords.filter((w) => !familiarIds.has(w.id));
+    const rest = unlockedWords.filter((w) => !familiarIds.has(w.id));
     return [...familiar, ...rest.slice(0, 8 - familiar.length)];
-  }, [activeRound, allWords]);
+  }, [activeRound, unlockedWords]);
 
   const resumeFullRound = () => {
     if (!progress.activeRound) return;
@@ -439,14 +466,14 @@ export default function App() {
       const rotatedFocus = selectSrsWords(
         setPool,
         progress,
-        Math.min(GAME_WORDS_PER_STAGE, allWords.length),
+        Math.min(GAME_WORDS_PER_STAGE, unlockedWords.length),
         {
           minUnstarred: 3,
           maxMastered: 1,
           excludeIds: isTransitioningFromGame ? activeRound.focusIds : [],
           anchorIds: isTransitioningFromGame ? [] : activeRound.teachIds,
-          overflowPool: allWords,
-          masteredChance: 0.2,
+          overflowPool: unlockedWords,
+          masteredChance: 0.25,
         }
       );
 
@@ -484,17 +511,22 @@ export default function App() {
     playVictory(progress.muted);
     triggerBurst('victory', 0.5, 0.5);
     setView('round-complete');
-  }, [activeRound, activeStageWordList.length, allWords, earnNewStickers, getPoolForSet, progress, roundBestStreak, triggerBurst]);
+  }, [activeRound, activeStageWordList.length, earnNewStickers, getPoolForSet, progress, roundBestStreak, triggerBurst, unlockedWords]);
 
   // --- Free Play Standalone Mini-Game Round ---
   const startRound = useCallback(
     (gameId: MiniGameId, setOverride?: WordSetId | 'mixed') => {
       stopSpeech();
       let targetSet = setOverride ?? selectedSet;
-      if (!setOverride && targetSet !== 'mixed') {
+      if (!isLevelUnlocked(targetSet, allWords, progress.wordsMastered)) {
+        targetSet = findNextActiveSet(allWords, progress.wordsMastered);
+      }
+      if (!setOverride && targetSet !== 'mixed' && targetSet !== 'custom') {
         const curPool = getPoolForSet(targetSet);
-        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < MASTERY_STARS);
-        if (!hasNonMastered) {
+        const allAtUnlockStars = curPool.every(
+          (w) => (progress.wordsMastered[w.id]?.stars || 0) >= UNLOCK_NEXT_STARS
+        );
+        if (allAtUnlockStars) {
           targetSet = findNextActiveSet(allWords, progress.wordsMastered);
         }
       }
@@ -504,17 +536,17 @@ export default function App() {
       const chosen = selectSrsWords(
         pool,
         progress,
-        Math.min(FREE_PLAY_SIZE, allWords.length),
+        Math.min(FREE_PLAY_SIZE, unlockedWords.length),
         {
           minUnstarred: 3,
           maxMastered: 1,
           excludeIds: lastFreePlayIds,
-          overflowPool: allWords,
-          masteredChance: 0.2,
+          overflowPool: unlockedWords,
+          masteredChance: 0.25,
         }
       );
       setLastFreePlayIds(chosen.map((w) => w.id));
-      const distractorPool = pool.length >= 6 ? pool : allWords;
+      const distractorPool = pool.length >= 6 ? pool : unlockedWords;
 
       setActiveGame(gameId);
       setRoundWords(chosen);
@@ -528,7 +560,7 @@ export default function App() {
       setSummaryStickerIds([]);
       setView('playing');
     },
-    [allWords, getPoolForSet, lastFreePlayIds, progress, selectedSet]
+    [allWords, getPoolForSet, lastFreePlayIds, progress, selectedSet, unlockedWords]
   );
 
   const handleWordResult = useCallback(
@@ -602,10 +634,11 @@ export default function App() {
   const applyStudentSwitch = useCallback((nextProgress: PlayerProgress) => {
     stopSpeech();
     // Flush the outgoing student's latest profile before switching
-    if (progress.username.trim().length > 0) {
+    if (hasSelectedStudent && progress.username.trim().length > 0) {
       saveProgress(progress);
     }
     setProgress(nextProgress);
+    setHasSelectedStudent(true);
     setProfileEpoch((e) => e + 1);
     setSelectedSet(
       findNextActiveSet([...UFLI_WORDS, ...nextProgress.customWords], nextProgress.wordsMastered)
@@ -624,7 +657,16 @@ export default function App() {
     setRoundTotalChecks(0);
     setSummaryStickerIds([]);
     setView('home');
-  }, [progress]);
+  }, [hasSelectedStudent, progress]);
+
+  const handleSwitchStudentClick = useCallback(() => {
+    stopSpeech();
+    if (hasSelectedStudent && progress.username.trim().length > 0) {
+      saveProgress(progress);
+    }
+    setShowProfileModal(false);
+    setHasSelectedStudent(false);
+  }, [hasSelectedStudent, progress]);
 
   const handleResetWordBank = useCallback(() => {
     stopSpeech();
@@ -670,6 +712,27 @@ export default function App() {
     if (nextRoundStage) return `Next Game: ${nextRoundStage.label}`;
     return 'Finish Round & Get Stickers';
   };
+
+  if (!hasSelectedStudent) {
+    return (
+      <StudentSelectGate
+        onSelectProfile={(p) =>
+          applyStudentSwitch({
+            ...p,
+            muted: progress.muted,
+            showHeartHints: progress.showHeartHints,
+          })
+        }
+        onCreateStudent={(name) =>
+          applyStudentSwitch({
+            ...defaultProgress(name),
+            muted: progress.muted,
+            showHeartHints: progress.showHeartHints,
+          })
+        }
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen paper-grain flex flex-col text-ink">
@@ -937,11 +1000,20 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => setShowProfileModal(true)}
+                  onClick={handleSwitchStudentClick}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <User size={15} />
-                  {progress.username ? `${progress.username} · Switch Student` : 'Name / New Student'}
+                  {progress.username ? `${progress.username} · Switch Student` : 'Switch Student'}
+                </button>
+                <span aria-hidden="true" className="text-line">|</span>
+                <button
+                  type="button"
+                  onClick={() => setShowProfileModal(true)}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <KeyRound size={15} />
+                  Save Code
                 </button>
                 <span aria-hidden="true" className="text-line">|</span>
                 <button
@@ -985,9 +1057,13 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                {WORD_SETS.map((set) => {
-                  const selected = selectedSet === set.id;
+                {WORD_SETS.map((set, idx) => {
+                  const unlocked = idx <= unlockedLevelIdx;
+                  const selected = unlocked && selectedSet === set.id;
                   const wordsInSet = allWords.filter((w) => w.setId === set.id);
+                  const twoStarInSet = wordsInSet.filter(
+                    (w) => (progress.wordsMastered[w.id]?.stars || 0) >= UNLOCK_NEXT_STARS
+                  ).length;
                   const doneInSet = wordsInSet.filter(
                     (w) => (progress.wordsMastered[w.id]?.stars || 0) >= MASTERY_STARS
                   ).length;
@@ -995,21 +1071,29 @@ export default function App() {
                     <button
                       key={set.id}
                       type="button"
+                      disabled={!unlocked}
                       onClick={() => setSelectedSet(set.id)}
-                      className={`text-left rounded-2xl p-4 border transition-all duration-150 flex flex-col gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-                        selected
-                          ? 'bg-surface border-teal shadow-sm'
-                          : 'bg-surface/70 border-line hover:border-teal/45'
+                      className={`text-left rounded-2xl p-4 border transition-all duration-150 flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                        !unlocked
+                          ? 'bg-well/45 border-line/70 text-ink-muted cursor-not-allowed opacity-80'
+                          : selected
+                            ? 'bg-surface border-teal shadow-sm cursor-pointer'
+                            : 'bg-surface/70 border-line hover:border-teal/45 cursor-pointer'
                       }`}
                     >
-                      <span className="text-xs text-ink-muted">{set.lessons}</span>
-                      <span className="font-display font-bold text-lg text-ink">
+                      <span className="text-xs text-ink-muted inline-flex items-center justify-between gap-1">
+                        <span>Level {idx + 1} · {set.lessons}</span>
+                        {!unlocked && <Lock size={14} className="shrink-0" />}
+                      </span>
+                      <span className={`font-display font-bold text-lg ${unlocked ? 'text-ink' : 'text-ink-muted'}`}>
                         {set.title}
                       </span>
                       <span className="text-xs text-ink-muted tabular-nums">
-                        {doneInSet >= wordsInSet.length && wordsInSet.length > 0
-                          ? `All ${wordsInSet.length} mastered (${MASTERY_STARS}★)`
-                          : `${doneInSet} / ${wordsInSet.length} mastered`}
+                        {!unlocked
+                          ? `Earn ${UNLOCK_NEXT_STARS}★ on every Level ${idx} word`
+                          : doneInSet >= wordsInSet.length && wordsInSet.length > 0
+                            ? `All ${wordsInSet.length} mastered (${MASTERY_STARS}★)`
+                            : `${twoStarInSet}/${wordsInSet.length} at ${UNLOCK_NEXT_STARS}★+ · ${doneInSet} mastered`}
                       </span>
                     </button>
                   );
@@ -1017,19 +1101,27 @@ export default function App() {
 
                 <button
                   type="button"
+                  disabled={unlockedLevelIdx < 1}
                   onClick={() => setSelectedSet('mixed')}
-                  className={`text-left rounded-2xl p-4 border transition-all duration-150 flex flex-col gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-                    selectedSet === 'mixed'
-                      ? 'bg-surface border-teal shadow-sm'
-                      : 'bg-surface/70 border-line hover:border-teal/45'
+                  className={`text-left rounded-2xl p-4 border transition-all duration-150 flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                    unlockedLevelIdx < 1
+                      ? 'bg-well/45 border-line/70 text-ink-muted cursor-not-allowed opacity-80'
+                      : selectedSet === 'mixed'
+                        ? 'bg-surface border-teal shadow-sm cursor-pointer'
+                        : 'bg-surface/70 border-line hover:border-teal/45 cursor-pointer'
                   }`}
                 >
-                  <span className="text-xs text-ink-muted">All lessons</span>
-                  <span className="font-display font-bold text-lg text-ink">
+                  <span className="text-xs text-ink-muted inline-flex items-center justify-between gap-1">
+                    <span>{unlockedLevelIdx >= 1 ? 'Unlocked levels' : 'Locked'}</span>
+                    {unlockedLevelIdx < 1 && <Lock size={14} className="shrink-0" />}
+                  </span>
+                  <span className={`font-display font-bold text-lg ${unlockedLevelIdx >= 1 ? 'text-ink' : 'text-ink-muted'}`}>
                     Mixed Trail
                   </span>
                   <span className="text-xs text-ink-muted tabular-nums">
-                    {allWords.length} words total
+                    {unlockedLevelIdx >= 1
+                      ? `${unlockedWords.length} unlocked words`
+                      : 'Unlock Level 2 first'}
                   </span>
                 </button>
               </div>
@@ -1212,7 +1304,7 @@ export default function App() {
             {activeRound.stage === 'test' && (
               <QuickCheckGame
                 words={testWords}
-                allPool={allWords}
+                allPool={unlockedWords}
                 setTitle={activeRound.setTitle}
                 muted={progress.muted}
                 onComplete={handleTestComplete}
@@ -1660,9 +1752,9 @@ export default function App() {
             </div>
 
             <div className="rounded-2xl border border-line bg-surface p-6 flex flex-col gap-2">
-              <h2 className="font-display font-bold text-lg text-ink">Usernames, 3-Word Save Codes &amp; Mystery Stickers</h2>
+              <h2 className="font-display font-bold text-lg text-ink">Students, Levels, Save Codes &amp; Mystery Stickers</h2>
               <p className="text-sm text-ink-muted leading-relaxed">
-                Click &ldquo;Name / Save Code&rdquo; on the home screen to save student profiles by username or write down a simple 3-word CVCC save code to pick up progress on any device. There are 24 mystery stickers to earn through steady rounds, streaks, and mastered words.
+                Every student picks their name to begin on Level 1 with their own fresh Word Bank. Earn {UNLOCK_NEXT_STARS} stars on every word in a level to unlock the next level and mix in harder words. Use &ldquo;Save Code&rdquo; to copy a simple 3-word CVCC save code for any device. There are {STICKERS.length} mystery stickers spaced out across rounds, streaks, taught words, and {MASTERY_STARS}-star mastered words.
               </p>
             </div>
           </div>

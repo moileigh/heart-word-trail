@@ -216,6 +216,252 @@ export function StickerArt({ id, className = 'w-14 h-14' }: { id: string; classN
           <path d="M27 36c2.5 3 7.5 3 10 0" stroke="#1F2A2E" strokeWidth="2.2" strokeLinecap="round" fill="none" />
         </svg>
       );
+    case 'pine-cone':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 8c10 0 18 14 18 28 0 12-8 20-18 20s-18-8-18-20c0-14 8-28 18-28z" fill="#8C5D3C" stroke="#5E3D26" strokeWidth="2.2" />
+          <path d="M22 24l10 8 10-8M18 35l14 10 14-10M22 46l10 7 10-7" stroke="#D59A5A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d="M32 6v6" stroke="#5E3D26" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'stars-75':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M10 34h44l-5 19H15L10 34z" fill="#E0A55A" stroke="#8C5D3C" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M8 34c0-11 10-20 24-20s24 9 24 20H8z" fill="#CF3E57" stroke="#9D293E" strokeWidth="2.2" />
+          <path d="M14 34c4-12 32-12 36 0" stroke="#F6D59C" strokeWidth="3.5" strokeDasharray="6 5" fill="none" />
+          <circle cx="32" cy="21" r="3" fill="#FFF3C4" />
+        </svg>
+      );
+    case 'ladybug-charm':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <circle cx="32" cy="18" r="9" fill="#1F2A2E" />
+          <path d="M26 12l-5-5M38 12l5-5" stroke="#1F2A2E" strokeWidth="2.5" strokeLinecap="round" />
+          <ellipse cx="32" cy="38" rx="18" ry="19" fill="#CF3E57" stroke="#8E2235" strokeWidth="2.2" />
+          <line x1="32" y1="20" x2="32" y2="57" stroke="#1F2A2E" strokeWidth="3" />
+          <circle cx="23" cy="31" r="3.5" fill="#1F2A2E" />
+          <circle cx="41" cy="31" r="3.5" fill="#1F2A2E" />
+          <circle cx="22" cy="44" r="3" fill="#1F2A2E" />
+          <circle cx="42" cy="44" r="3" fill="#1F2A2E" />
+        </svg>
+      );
+    case 'magnifying-lens':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <line x1="39" y1="39" x2="54" y2="54" stroke="#8C5D3C" strokeWidth="7" strokeLinecap="round" />
+          <circle cx="27" cy="27" r="17" fill="#D9F2F7" stroke="#C97D10" strokeWidth="4" />
+          <path d="M18 22c2-4 6-6 10-6" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M27 33c-3.5-2.6-5.5-4.8-5.5-7 0-1.6 1.3-2.9 2.9-2.9 1 0 2 .6 2.6 1.4.6-.8 1.6-1.4 2.6-1.4 1.6 0 2.9 1.3 2.9 2.9 0 2.2-2 4.4-5.5 7z" fill="#CF3E57" />
+        </svg>
+      );
+    case 'wooden-train':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <rect x="10" y="26" width="38" height="18" rx="4" fill="#1E7469" />
+          <rect x="34" y="15" width="16" height="15" rx="3" fill="#CF3E57" />
+          <rect x="14" y="15" width="8" height="12" rx="2" fill="#E0911F" />
+          <rect x="38" y="19" width="8" height="7" rx="1.5" fill="#E1F0ED" />
+          <circle cx="20" cy="46" r="7" fill="#F2B84B" stroke="#8C5D3C" strokeWidth="2.5" />
+          <circle cx="42" cy="46" r="7" fill="#F2B84B" stroke="#8C5D3C" strokeWidth="2.5" />
+          <circle cx="18" cy="10" r="3" fill="#DCE5DF" />
+        </svg>
+      );
+    case 'wooden-boat':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 10v28" stroke="#8C5D3C" strokeWidth="3.5" strokeLinecap="round" />
+          <polygon points="34,12 52,32 34,32" fill="#FFF8EB" stroke="#C9B390" strokeWidth="2" strokeLinejoin="round" />
+          <polygon points="30,16 15,32 30,32" fill="#FCE8EC" stroke="#E57A8D" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M10 38h44l-8 13H18L10 38z" fill="#1E7469" stroke="#15534B" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M8 54c6-3 12 3 18 0s12 3 18 0 10 2 12 0" stroke="#5BA8A0" strokeWidth="3" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case 'kite-sky':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <polygon points="32,8 50,26 32,44 14,26" fill="#F2B84B" stroke="#C97D10" strokeWidth="2.2" strokeLinejoin="round" />
+          <polygon points="32,8 50,26 32,26" fill="#CF3E57" />
+          <polygon points="14,26 32,26 32,44" fill="#1E7469" />
+          <path d="M32 44c-6 6 6 8 0 14" stroke="#8C5D3C" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <polygon points="26,50 32,52 26,54" fill="#CF3E57" />
+          <polygon points="38,51 32,53 38,55" fill="#1E7469" />
+        </svg>
+      );
+    case 'fox-cub':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <polygon points="14,28 20,10 30,22" fill="#D97336" />
+          <polygon points="50,28 44,10 34,22" fill="#D97336" />
+          <path d="M12 32c0-10 9-16 20-16s20 6 20 16c0 12-10 21-20 23-10-2-20-11-20-23z" fill="#E38244" />
+          <path d="M14 34c8 0 14 7 18 20-10-2-18-10-18-20z" fill="#FFF7EB" />
+          <path d="M50 34c-8 0-14 7-18 20 10-2 18-10 18-20z" fill="#FFF7EB" />
+          <circle cx="24" cy="30" r="2.6" fill="#1F2A2E" />
+          <circle cx="40" cy="30" r="2.6" fill="#1F2A2E" />
+          <circle cx="32" cy="40" r="3.2" fill="#1F2A2E" />
+        </svg>
+      );
+    case 'moon-crescent':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M40 12a21 21 0 1012 36 16 16 0 11-12-36z" fill="#F2B84B" stroke="#C97D10" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="44" cy="20" r="3" fill="#FFF3C4" />
+          <circle cx="52" cy="28" r="2" fill="#FFF3C4" />
+          <path d="M24 32c2 2 5 2 7 0" stroke="#8C5D3C" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case 'streak-20':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M10 48c10-6 20-14 28-24" stroke="#E0911F" strokeWidth="5" strokeLinecap="round" fill="none" />
+          <path d="M16 54c8-5 16-12 24-21" stroke="#CF3E57" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <path d="M42 10l3.8 8.2 8.9 1.1-6.5 6.1 1.7 8.8-7.9-4.3-7.9 4.3 1.7-8.8-6.5-6.1 8.9-1.1L42 10z" fill="#F2B84B" stroke="#C97D10" strokeWidth="2" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'turtle-shell':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="52" cy="36" rx="7" ry="6" fill="#6BB08C" />
+          <circle cx="54" cy="34" r="1.6" fill="#1F2A2E" />
+          <ellipse cx="20" cy="46" rx="5" ry="4" fill="#6BB08C" />
+          <ellipse cx="38" cy="46" rx="5" ry="4" fill="#6BB08C" />
+          <path d="M10 40c0-13 9-22 21-22s20 9 20 22H10z" fill="#1E7469" stroke="#15534B" strokeWidth="2.2" />
+          <path d="M22 24l9 6 9-6M31 30v10" stroke="#7BC7A5" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case 'music-bell':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 10v6" stroke="#C97D10" strokeWidth="4" strokeLinecap="round" />
+          <path d="M16 44c0-16 6-28 16-28s16 12 16 28l5 5H11l5-5z" fill="#F2B84B" stroke="#C97D10" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="32" cy="51" r="5" fill="#C97D10" />
+          <path d="M24 28c1-4 3-7 6-8" stroke="#FFF3C4" strokeWidth="3" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case 'tulip-bloom':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 34v22" stroke="#1E7469" strokeWidth="4" strokeLinecap="round" />
+          <path d="M32 48c-8 0-12-6-12-10 6 0 11 4 12 10zM32 45c8 0 12-6 12-10-6 0-11 4-12 10z" fill="#43A47E" />
+          <path d="M18 18c0 10 6 18 14 18s14-8 14-18c-4 3-7 2-9-3-2 4-3 4-5 0-2 4-3 4-5 0-2 5-5 6-9 3z" fill="#CF3E57" stroke="#9D293E" strokeWidth="2" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'strawberry-pop':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M16 24c0-7 7-11 16-11s16 4 16 11c0 16-9 30-16 32-7-2-16-16-16-32z" fill="#CF3E57" stroke="#9D293E" strokeWidth="2" />
+          <path d="M22 15c3-5 10-7 10-2 2-5 9-3 10 2-4 2-7 2-10 0-3 2-6 2-10 0z" fill="#3B9B7B" />
+          <circle cx="26" cy="28" r="1.8" fill="#FCE8B2" />
+          <circle cx="38" cy="28" r="1.8" fill="#FCE8B2" />
+          <circle cx="32" cy="36" r="1.8" fill="#FCE8B2" />
+          <circle cx="27" cy="43" r="1.8" fill="#FCE8B2" />
+          <circle cx="37" cy="43" r="1.8" fill="#FCE8B2" />
+        </svg>
+      );
+    case 'apple-basket':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 18c0-5 2-8 6-9" stroke="#7C5133" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <path d="M34 14c6-4 12-2 13 3-5 3-10 2-13-3z" fill="#43A47E" />
+          <path d="M32 20c-8-4-19 2-19 14 0 12 9 20 16 20 2 0 3-1 3-1s1 1 3 1c7 0 16-8 16-20 0-12-11-18-19-14z" fill="#CF3E57" stroke="#9D293E" strokeWidth="2" />
+          <path d="M20 28c0-4 2.5-6 5-6" stroke="#F8A8B6" strokeWidth="3" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case 'frog-lily':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="48" rx="24" ry="8" fill="#7BC7A5" />
+          <circle cx="22" cy="24" r="7" fill="#43A47E" stroke="#1E7469" strokeWidth="2" />
+          <circle cx="42" cy="24" r="7" fill="#43A47E" stroke="#1E7469" strokeWidth="2" />
+          <circle cx="22" cy="24" r="3" fill="#1F2A2E" />
+          <circle cx="42" cy="24" r="3" fill="#1F2A2E" />
+          <ellipse cx="32" cy="36" rx="18" ry="13" fill="#53B88E" stroke="#1E7469" strokeWidth="2" />
+          <path d="M25 38c3 3 11 3 14 0" stroke="#1E7469" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    case 'bluebird-song':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <polygon points="50,27 60,30 50,34" fill="#E0911F" />
+          <path d="M12 42c6 4 16 6 24 6 10 0 16-6 16-16 0-8-6-15-15-15-8 0-13 6-14 14l-11 11z" fill="#5BA8C9" stroke="#2D6E8A" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M26 32c6-4 14-1 16 6-6 4-13 2-16-6z" fill="#D9F2F7" />
+          <circle cx="42" cy="26" r="2.5" fill="#1F2A2E" />
+          <line x1="28" y1="48" x2="26" y2="56" stroke="#8C5D3C" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="38" y1="48" x2="40" y2="56" stroke="#8C5D3C" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'drum-beat':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <rect x="12" y="24" width="40" height="28" rx="6" fill="#CF3E57" stroke="#9D293E" strokeWidth="2.2" />
+          <ellipse cx="32" cy="24" rx="20" ry="8" fill="#FFF8EB" stroke="#C9B390" strokeWidth="2.2" />
+          <path d="M14 28l9 21 9-20 9 20 9-21" stroke="#F2B84B" strokeWidth="3" strokeLinejoin="round" fill="none" />
+          <line x1="14" y1="12" x2="28" y2="23" stroke="#8C5D3C" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="14" cy="12" r="3" fill="#E0911F" />
+        </svg>
+      );
+    case 'watering-can':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M18 32L8 22l4-4 10 10" stroke="#1E7469" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d="M44 26h5a7 7 0 010 14h-5" stroke="#1E7469" strokeWidth="4" fill="none" />
+          <rect x="18" y="24" width="26" height="26" rx="5" fill="#5BA8A0" stroke="#1E7469" strokeWidth="2.2" />
+          <path d="M22 24a10 10 0 0118 0" stroke="#1E7469" strokeWidth="3.5" fill="none" />
+          <circle cx="6" cy="16" r="2.2" fill="#7CC0E8" />
+          <circle cx="11" cy="11" r="1.8" fill="#7CC0E8" />
+        </svg>
+      );
+    case 'bee-buzz':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="24" cy="20" rx="8" ry="11" transform="rotate(-25 24 20)" fill="#E8F9FC" stroke="#7CC0B9" strokeWidth="2" />
+          <ellipse cx="40" cy="20" rx="8" ry="11" transform="rotate(25 40 20)" fill="#E8F9FC" stroke="#7CC0B9" strokeWidth="2" />
+          <ellipse cx="32" cy="36" rx="18" ry="13" fill="#F2B84B" stroke="#8C5D3C" strokeWidth="2.2" />
+          <line x1="25" y1="24" x2="25" y2="48" stroke="#1F2A2E" strokeWidth="4.5" />
+          <line x1="36" y1="24" x2="36" y2="48" stroke="#1F2A2E" strokeWidth="4.5" />
+          <circle cx="44" cy="34" r="2" fill="#1F2A2E" />
+        </svg>
+      );
+    case 'whale-splash':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M10 38c0-11 9-18 22-18s20 7 22 18c-3 7-10 11-22 11S13 45 10 38z" fill="#5BA8A0" stroke="#1E7469" strokeWidth="2.2" />
+          <path d="M18 42c6 5 20 5 26 0" fill="#E1F0ED" />
+          <path d="M52 36l6-7 1 12-7-5z" fill="#1E7469" />
+          <path d="M26 20c-2-7-7-8-8-4M29 20c2-8 8-8 8-4" stroke="#7CC0E8" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <circle cx="20" cy="34" r="2.2" fill="#1F2A2E" />
+        </svg>
+      );
+    case 'pumpkin-patch':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 18c0-6 3-9 6-9" stroke="#5A3A23" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <ellipse cx="20" cy="37" rx="12" ry="15" fill="#D97336" stroke="#9C4E1F" strokeWidth="2" />
+          <ellipse cx="44" cy="37" rx="12" ry="15" fill="#D97336" stroke="#9C4E1F" strokeWidth="2" />
+          <ellipse cx="32" cy="38" rx="12" ry="16" fill="#E88A44" stroke="#9C4E1F" strokeWidth="2" />
+        </svg>
+      );
+    case 'cupcake-treat':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <polygon points="16,36 48,36 43,54 21,54" fill="#D59A5A" stroke="#8C5D3C" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M13 36c0-9 8-14 19-14s19 5 19 14H13z" fill="#FCE8EC" stroke="#E57A8D" strokeWidth="2" />
+          <path d="M20 26c2-9 22-9 24 0" fill="#F6B8C4" />
+          <circle cx="32" cy="14" r="5" fill="#CF3E57" />
+        </svg>
+      );
+    case 'rocket-star':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 8c10 8 14 20 14 34H18c0-14 4-26 14-34z" fill="#F6F7F4" stroke="#1E7469" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M32 8c5 5 8 11 10 16H22c2-5 5-11 10-16z" fill="#CF3E57" />
+          <polygon points="18,32 10,44 18,42" fill="#1E7469" />
+          <polygon points="46,32 54,44 46,42" fill="#1E7469" />
+          <circle cx="32" cy="30" r="5" fill="#7CC0E8" stroke="#1E7469" strokeWidth="2" />
+          <path d="M25 42l7 14 7-14z" fill="#F2B84B" />
+        </svg>
+      );
+    case 'master-twelve':
     default:
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">

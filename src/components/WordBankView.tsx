@@ -1,7 +1,15 @@
 import { useState } from 'react';
-import { Volume2, Star, Heart, Plus, Trash2, Play } from 'lucide-react';
+import { Volume2, Star, Heart, Plus, Trash2, Play, Lock } from 'lucide-react';
 import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from '../data/ufliWords';
-import { MASTERY_STARS, PlayerProgress, buildCustomWord } from '../data/stickers';
+import {
+  MASTERY_STARS,
+  ORDERED_LEVEL_IDS,
+  PlayerProgress,
+  UNLOCK_NEXT_STARS,
+  buildCustomWord,
+  getUnlockedLevelIndex,
+  isLevelUnlocked,
+} from '../data/stickers';
 import { speakText } from '../utils/audio';
 import { HeartWordDisplay } from './HeartWordDisplay';
 
@@ -29,8 +37,10 @@ export function WordBankView({
   const [heartIndexes, setHeartIndexes] = useState<number[]>([]);
 
   const allWords = [...UFLI_WORDS, ...progress.customWords];
+  const unlockedLevelIdx = getUnlockedLevelIndex(allWords, progress.wordsMastered);
   const visibleWords =
     filterSet === 'all' ? allWords : allWords.filter((w) => w.setId === filterSet);
+  const filterUnlocked = filterSet === 'all' || isLevelUnlocked(filterSet, allWords, progress.wordsMastered);
 
   const toggleHeartIndex = (idx: number) => {
     setHeartIndexes((prev) =>
@@ -211,18 +221,22 @@ export function WordBankView({
           >
             All ({allWords.length})
           </button>
-          {WORD_SETS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setFilterSet(s.id)}
-              className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                filterSet === s.id ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              {s.title}
-            </button>
-          ))}
+          {WORD_SETS.map((s, idx) => {
+            const unlocked = idx <= unlockedLevelIdx;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setFilterSet(s.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  filterSet === s.id ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {!unlocked && <Lock size={13} className="text-ink-muted/70" />}
+                Level {idx + 1}: {s.title}
+              </button>
+            );
+          })}
           <button
             type="button"
             onClick={() => setFilterSet('custom')}
@@ -234,14 +248,14 @@ export function WordBankView({
           </button>
         </div>
 
-        {filterSet !== 'all' && visibleWords.length > 0 && (
+        {filterSet !== 'all' && filterUnlocked && visibleWords.length > 0 && (
           <button
             type="button"
             onClick={() => onPracticeSet(filterSet)}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Play size={15} />
-            Practice this set
+            Practice this level
           </button>
         )}
       </div>
@@ -298,6 +312,27 @@ export function WordBankView({
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
           {visibleWords.map((w) => {
+            const levelIdx = ORDERED_LEVEL_IDS.indexOf(
+              w.setId as Exclude<WordSetId, 'custom'>
+            );
+            const wordLocked = w.setId !== 'custom' && levelIdx > unlockedLevelIdx;
+            if (wordLocked) {
+              return (
+                <div
+                  key={w.id}
+                  className="rounded-2xl p-4 bg-well/50 border border-dashed border-line flex flex-col items-center justify-center gap-2 text-center min-h-[118px] text-ink-muted"
+                >
+                  <Lock size={20} className="opacity-65" />
+                  <span className="text-xs font-semibold">
+                    Level {levelIdx + 1} Locked
+                  </span>
+                  <span className="text-[11px] leading-tight">
+                    Get {UNLOCK_NEXT_STARS}★ on Level {levelIdx}
+                  </span>
+                </div>
+              );
+            }
+
             const stars = progress.wordsMastered[w.id]?.stars || 0;
             const active = selectedWord?.id === w.id;
             return (
