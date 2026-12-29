@@ -20,18 +20,28 @@ export function TeachWordCard({
 }: TeachWordCardProps) {
   const [tappedParts, setTappedParts] = useState<number[]>([]);
   const [heardCount, setHeardCount] = useState(0);
+  const [heardClicked, setHeardClicked] = useState(false);
   const [saidTogether, setSaidTogether] = useState(false);
 
   const allPartsTapped = tappedParts.length === word.parts.length;
+  const allButtonsClicked = allPartsTapped && heardClicked && saidTogether;
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
+
+  const missingSteps: string[] = [];
+  if (!allPartsTapped) {
+    const left = word.parts.length - tappedParts.length;
+    missingSteps.push(`${left} sound ${left === 1 ? 'box' : 'boxes'}`);
+  }
+  if (!heardClicked) missingSteps.push('Hear Word');
+  if (!saidTogether) missingSteps.push('Say It Out Loud');
 
   useEffect(() => {
     setTappedParts([]);
     setHeardCount(0);
+    setHeardClicked(false);
     setSaidTogether(false);
     const t = window.setTimeout(() => {
       speakText(`Let's learn the word ${word.word}. ${activeSentence}`, muted, 0.82);
-      setHeardCount(1);
     }, 220);
     return () => window.clearTimeout(t);
   }, [word, activeSentence, muted]);
@@ -55,6 +65,7 @@ export function TeachWordCard({
 
   const handleHearWord = () => {
     setHeardCount((c) => c + 1);
+    setHeardClicked(true);
     speakText(word.word, muted, 0.78);
   };
 
@@ -78,7 +89,7 @@ export function TeachWordCard({
             Let&rsquo;s learn <span className="text-teal">&ldquo;{word.word}&rdquo;</span> first!
           </h1>
           <p className="text-sm sm:text-base text-ink-muted max-w-lg">
-            Tap every sound box below to discover which part is regular and which tricky part gets a heart.
+            Tap every sound box, then tap <strong>Hear Word</strong> and <strong>Say It Out Loud</strong> to unlock the games.
           </p>
         </div>
 
@@ -144,37 +155,53 @@ export function TeachWordCard({
         </div>
 
         {/* Listen, Say It, & Ready Actions */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={handleHearWord}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface border border-line text-ink font-display font-semibold text-sm hover:bg-well transition-colors cursor-pointer"
-          >
-            <Volume2 size={18} />
-            Hear Word ({heardCount})
-          </button>
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleHearWord}
+              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl border font-display font-semibold text-sm transition-colors cursor-pointer ${
+                heardClicked
+                  ? 'bg-teal-soft text-teal border-teal/40'
+                  : 'bg-surface border-line text-ink hover:bg-well'
+              }`}
+            >
+              {heardClicked ? <Check size={17} /> : <Volume2 size={18} />}
+              Hear Word{heardCount > 0 ? ` (${heardCount})` : ''}
+            </button>
 
-          <button
-            type="button"
-            onClick={handleSayTogether}
-            className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-display font-semibold text-sm border transition-colors cursor-pointer ${
-              saidTogether
-                ? 'bg-heart-soft text-heart border-heart/40'
-                : 'bg-surface border-line text-ink hover:bg-well'
-            }`}
-          >
-            {saidTogether ? <Check size={17} /> : <Sparkles size={17} />}
-            {saidTogether ? 'I said it!' : 'Say It Out Loud'}
-          </button>
+            <button
+              type="button"
+              onClick={handleSayTogether}
+              className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-display font-semibold text-sm border transition-colors cursor-pointer ${
+                saidTogether
+                  ? 'bg-heart-soft text-heart border-heart/40'
+                  : 'bg-surface border-line text-ink hover:bg-well'
+              }`}
+            >
+              {saidTogether ? <Check size={17} /> : <Sparkles size={17} />}
+              {saidTogether ? 'I said it!' : 'Say It Out Loud'}
+            </button>
 
-          <button
-            type="button"
-            onClick={onReadyToPlay}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-          >
-            Play Games with &ldquo;{word.word}&rdquo;
-            <ArrowRight size={17} />
-          </button>
+            <button
+              type="button"
+              disabled={!allButtonsClicked}
+              onClick={onReadyToPlay}
+              className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl font-display font-semibold text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                allButtonsClicked
+                  ? 'bg-teal text-white hover:bg-teal-dark wood-tile-teal cursor-pointer'
+                  : 'bg-well text-ink-muted border border-line cursor-not-allowed opacity-75'
+              }`}
+            >
+              Play Games with &ldquo;{word.word}&rdquo;
+              <ArrowRight size={17} />
+            </button>
+          </div>
+          {!allButtonsClicked && (
+            <p className="text-xs text-ink-muted">
+              To continue, tap: {missingSteps.join(', ')}
+            </p>
+          )}
         </div>
       </div>
     </div>

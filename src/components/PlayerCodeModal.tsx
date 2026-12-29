@@ -130,13 +130,24 @@ export function PlayerCodeModal({
       });
       return;
     }
-    onLoadProgress({ ...decoded, muted: progress.muted, showHeartHints: progress.showHeartHints });
-    setNameInput(decoded.username);
+    const targetName =
+      decoded.username.trim() ||
+      progress.username.trim() ||
+      nameInput.trim() ||
+      'Student';
+    const refreshed: PlayerProgress = {
+      ...decoded,
+      username: targetName,
+      muted: progress.muted,
+      showHeartHints: progress.showHeartHints,
+    };
+    onLoadProgress(refreshed);
+    setNameInput(targetName);
     setCodeInput('');
     setProfilesVersion((v) => v + 1);
     setStatusMsg({
       kind: 'ok',
-      text: `Loaded ${decoded.username || 'your saved'} progress (${decoded.totalStars} stars, ${decoded.unlockedStickers.length} stickers)!`,
+      text: `Refreshed "${targetName}" (${refreshed.totalStars} stars, ${refreshed.unlockedStickers.length} stickers)!`,
     });
   };
 
@@ -300,11 +311,16 @@ export function PlayerCodeModal({
           </p>
         </div>
 
-        {/* Section 3: Load Save Code */}
+        {/* Section 3: Load / Refresh with Save Code */}
         <form onSubmit={handleImportCode} className="flex flex-col gap-2.5">
           <label className="text-sm font-semibold text-ink">
-            Type your 3 save words here
+            Load or refresh with a 3-word save code
           </label>
+          <p className="text-xs text-ink-muted">
+            {progress.username
+              ? `Brought a code from another browser? Enter it here to refresh "${progress.username}" on this device.`
+              : 'Enter a 3-word code from another browser to restore your progress.'}
+          </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
@@ -320,7 +336,7 @@ export function PlayerCodeModal({
               disabled={!codeInput.trim()}
               className="px-4 py-2.5 rounded-xl bg-amber text-white font-display font-semibold text-sm disabled:opacity-45 hover:opacity-95 wood-tile-amber cursor-pointer whitespace-nowrap shrink-0"
             >
-              Load Progress
+              {progress.username ? 'Refresh Profile' : 'Load Progress'}
             </button>
           </div>
         </form>

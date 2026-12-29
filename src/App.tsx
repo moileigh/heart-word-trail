@@ -13,10 +13,9 @@ import {
   Check,
   Gift,
   User,
-  Lock,
   KeyRound,
 } from 'lucide-react';
-import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from './data/ufliWords';
+import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId, shuffle } from './data/ufliWords';
 import {
   ActiveFullRound,
   MASTERY_STARS,
@@ -28,7 +27,6 @@ import {
   applyWordSrs,
   defaultProgress,
   findNextActiveSet,
-  getUnlockedLevelIndex,
   getUnlockedWords,
   isLevelUnlocked,
   loadProgress,
@@ -60,8 +58,7 @@ type ViewMode =
   | 'playing'
   | 'summary'
   | 'words'
-  | 'stickers'
-  | 'help';
+  | 'stickers';
 
 const FREE_PLAY_SIZE = 8;
 const TEST_WORDS_PER_ROUND = 8;
@@ -157,11 +154,6 @@ export default function App() {
   const allWords = useMemo(
     () => [...UFLI_WORDS, ...progress.customWords],
     [progress.customWords]
-  );
-
-  const unlockedLevelIdx = useMemo(
-    () => getUnlockedLevelIndex(allWords, progress.wordsMastered),
-    [allWords, progress.wordsMastered]
   );
 
   const unlockedWords = useMemo(
@@ -312,35 +304,37 @@ export default function App() {
         updatedMastered[mw.id] = markWordMissedSrs(updatedMastered[mw.id], currentRound);
       }
 
-      const setPool = getPoolForSet(selectedSet);
-      // Strictly never teach words that already have 5 stars!
+      const testRoundPool = [...missed, ...known];
+      // Strictly never teach words that already have 5 stars, and only teach words from this round's Test!
       const teachWords = selectTeachCandidates(
         missed,
         known,
-        setPool,
+        testRoundPool,
         updatedMastered,
         MAX_TEACH_WORDS_PER_ROUND
       );
 
-      // Select initial mini-game batch with SRS:
-      // at least 3 zero-star words (until none remain), plus due words & max 1 occasional 5-star word
-      const updatedProgressSnapshot = {
-        wordsMastered: updatedMastered,
-        srsRoundCounter: currentRound,
+      // Build the round's practice list strictly from THIS round's Test & Teach words so
+      // Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge all reuse the same words.
+      const focusTargetCount = Math.min(GAME_WORDS_PER_STAGE, testRoundPool.length);
+      const pickedFocus: UfliWord[] = [];
+      const pickedFocusIds = new Set<string>();
+      const addFocus = (w: UfliWord) => {
+        if (pickedFocus.length >= focusTargetCount || pickedFocusIds.has(w.id)) return;
+        pickedFocus.push(w);
+        pickedFocusIds.add(w.id);
       };
-      const nextUnlockedWords = getUnlockedWords(allWords, updatedMastered);
-      const mixedFocusWords = selectSrsWords(
-        setPool,
-        updatedProgressSnapshot,
-        Math.min(GAME_WORDS_PER_STAGE, nextUnlockedWords.length),
-        {
-          minUnstarred: 3,
-          maxMastered: 1,
-          anchorIds: teachWords.map((w) => w.id),
-          overflowPool: nextUnlockedWords,
-          masteredChance: 0.25,
-        }
+      for (const tw of teachWords) addFocus(tw);
+      for (const mw of missed) addFocus(mw);
+      const nonMasteredKnown = shuffle(
+        known.filter((w) => (updatedMastered[w.id]?.stars || 0) < MASTERY_STARS)
       );
+      for (const kw of nonMasteredKnown) addFocus(kw);
+      const masteredKnown = shuffle(
+        known.filter((w) => (updatedMastered[w.id]?.stars || 0) >= MASTERY_STARS)
+      );
+      for (const kw of masteredKnown) addFocus(kw);
+      const mixedFocusWords = shuffle(pickedFocus);
 
       const bonusStars = known.length;
       setRoundStars((s) => s + bonusStars);
@@ -376,7 +370,7 @@ export default function App() {
       }
       setView('test-transition');
     },
-    [activeSetMeta.title, allWords, earnNewStickers, getPoolForSet, progress, selectedSet, triggerBurst]
+    [activeSetMeta.title, earnNewStickers, progress, selectedSet, triggerBurst]
   );
 
   const activeRound = progress.activeRound;
@@ -459,23 +453,15 @@ export default function App() {
 
     if (curStageIdx < FULL_ROUND_STAGES.length - 1) {
       const nextStage = FULL_ROUND_STAGES[curStageIdx + 1].id;
-      const setPool = getPoolForSet(activeRound.setId as WordSetId | 'mixed');
-      // Rotate words freshly between mini-game stages so Tile Builder & other stages stay varied,
-      // while still enforcing >=3 zero-star words (until none remain) and max 1 occasional 3-star word.
-      const isTransitioningFromGame = activeRound.stage !== 'test' && activeRound.stage !== 'teach';
-      const rotatedFocus = selectSrsWords(
-        setPool,
-        progress,
-        Math.min(GAME_WORDS_PER_STAGE, unlockedWords.length),
-        {
-          minUnstarred: 3,
-          maxMastered: 1,
-          excludeIds: isTransitioningFromGame ? activeRound.focusIds : [],
-          anchorIds: isTransitioningFromGame ? [] : activeRound.teachIds,
-          overflowPool: unlockedWords,
-          masteredChance: 0.25,
-        }
-      );
+      // Keep the exact same round words across Bubble Pop, Heart Detective, Tile Builder,
+      // and Sentence Bridge — only shuffle their order for each new game stage!
+      const baseIds =
+        activeRound.focusIds.length > 0
+          ? activeRound.focusIds
+          : activeRound.teachIds.length > 0
+            ? activeRound.teachIds
+            : activeRound.knownIds;
+      const shuffledIds = shuffle([...baseIds]);
 
       const nextProgress = earnNewStickers({
         ...progress,
@@ -484,7 +470,7 @@ export default function App() {
         activeRound: {
           ...activeRound,
           stage: nextStage,
-          focusIds: rotatedFocus.map((w) => w.id),
+          focusIds: shuffledIds,
           stageWordIndex: 0,
         },
       }).next;
@@ -511,7 +497,7 @@ export default function App() {
     playVictory(progress.muted);
     triggerBurst('victory', 0.5, 0.5);
     setView('round-complete');
-  }, [activeRound, activeStageWordList.length, earnNewStickers, getPoolForSet, progress, roundBestStreak, triggerBurst, unlockedWords]);
+  }, [activeRound, activeStageWordList.length, earnNewStickers, progress, roundBestStreak, triggerBurst]);
 
   // --- Free Play Standalone Mini-Game Round ---
   const startRound = useCallback(
@@ -576,15 +562,19 @@ export default function App() {
       setRoundStreak(nextStreak);
       setRoundBestStreak((best) => Math.max(best, nextStreak));
 
-      setProgress((prev) => ({
-        ...prev,
-        totalStars: prev.totalStars + earned,
-        bestStreak: Math.max(prev.bestStreak, nextStreak),
-        wordsMastered: {
-          ...prev.wordsMastered,
-          [word.id]: applyWordSrs(prev.wordsMastered[word.id], firstTry, prev.srsRoundCounter || 0),
-        },
-      }));
+      setProgress((prev) => {
+        const nextAllTimeStreak = firstTry ? (prev.currentStreak || 0) + 1 : 0;
+        return {
+          ...prev,
+          totalStars: prev.totalStars + earned,
+          currentStreak: nextAllTimeStreak,
+          bestStreak: Math.max(prev.bestStreak, nextAllTimeStreak, nextStreak),
+          wordsMastered: {
+            ...prev.wordsMastered,
+            [word.id]: applyWordSrs(prev.wordsMastered[word.id], firstTry, prev.srsRoundCounter || 0),
+          },
+        };
+      });
 
       triggerBurst('micro', originX, originY);
     },
@@ -633,10 +623,14 @@ export default function App() {
 
   const applyStudentSwitch = useCallback((nextProgress: PlayerProgress) => {
     stopSpeech();
-    // Flush the outgoing student's latest profile before switching
-    if (hasSelectedStudent && progress.username.trim().length > 0) {
+    // Flush the outgoing student's latest profile only when switching to a DIFFERENT student
+    const outgoingKey = progress.username.trim().toLowerCase();
+    const incomingKey = nextProgress.username.trim().toLowerCase();
+    if (hasSelectedStudent && outgoingKey.length > 0 && outgoingKey !== incomingKey) {
       saveProgress(progress);
     }
+    // Persist the incoming / refreshed profile immediately so cross-browser refreshes overwrite old data
+    saveProgress(nextProgress);
     setProgress(nextProgress);
     setHasSelectedStudent(true);
     setProfileEpoch((e) => e + 1);
@@ -775,7 +769,6 @@ export default function App() {
                 ['home', 'Play'],
                 ['words', 'Word Bank'],
                 ['stickers', progress.pendingRevealIds.length > 0 ? `Stickers (${progress.pendingRevealIds.length})` : 'Stickers'],
-                ['help', 'Help'],
               ] as const
             ).map(([key, label]) => {
               const active =
@@ -836,7 +829,6 @@ export default function App() {
             ['home', 'Play'],
             ['words', 'Words'],
             ['stickers', progress.pendingRevealIds.length > 0 ? `Stickers (${progress.pendingRevealIds.length})` : 'Stickers'],
-            ['help', 'Help'],
           ] as const
         ).map(([key, label]) => {
           const active =
@@ -1041,98 +1033,12 @@ export default function App() {
               </div>
             </section>
 
-            {/* Step 1: Pick a UFLI Word Set */}
-            <section className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-2xl font-bold text-ink">
-                  1. Choose your word set
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => startFullRound()}
-                  className="text-sm font-semibold text-teal hover:underline cursor-pointer"
-                >
-                  Start {activeSetMeta.title} round →
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                {WORD_SETS.map((set, idx) => {
-                  const unlocked = idx <= unlockedLevelIdx;
-                  const selected = unlocked && selectedSet === set.id;
-                  const wordsInSet = allWords.filter((w) => w.setId === set.id);
-                  const twoStarInSet = wordsInSet.filter(
-                    (w) => (progress.wordsMastered[w.id]?.stars || 0) >= UNLOCK_NEXT_STARS
-                  ).length;
-                  const doneInSet = wordsInSet.filter(
-                    (w) => (progress.wordsMastered[w.id]?.stars || 0) >= MASTERY_STARS
-                  ).length;
-                  return (
-                    <button
-                      key={set.id}
-                      type="button"
-                      disabled={!unlocked}
-                      onClick={() => setSelectedSet(set.id)}
-                      className={`text-left rounded-2xl p-4 border transition-all duration-150 flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-                        !unlocked
-                          ? 'bg-well/45 border-line/70 text-ink-muted cursor-not-allowed opacity-80'
-                          : selected
-                            ? 'bg-surface border-teal shadow-sm cursor-pointer'
-                            : 'bg-surface/70 border-line hover:border-teal/45 cursor-pointer'
-                      }`}
-                    >
-                      <span className="text-xs text-ink-muted inline-flex items-center justify-between gap-1">
-                        <span>Level {idx + 1} · {set.lessons}</span>
-                        {!unlocked && <Lock size={14} className="shrink-0" />}
-                      </span>
-                      <span className={`font-display font-bold text-lg ${unlocked ? 'text-ink' : 'text-ink-muted'}`}>
-                        {set.title}
-                      </span>
-                      <span className="text-xs text-ink-muted tabular-nums">
-                        {!unlocked
-                          ? `Earn ${UNLOCK_NEXT_STARS}★ on every Level ${idx} word`
-                          : doneInSet >= wordsInSet.length && wordsInSet.length > 0
-                            ? `All ${wordsInSet.length} mastered (${MASTERY_STARS}★)`
-                            : `${twoStarInSet}/${wordsInSet.length} at ${UNLOCK_NEXT_STARS}★+ · ${doneInSet} mastered`}
-                      </span>
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  disabled={unlockedLevelIdx < 1}
-                  onClick={() => setSelectedSet('mixed')}
-                  className={`text-left rounded-2xl p-4 border transition-all duration-150 flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-                    unlockedLevelIdx < 1
-                      ? 'bg-well/45 border-line/70 text-ink-muted cursor-not-allowed opacity-80'
-                      : selectedSet === 'mixed'
-                        ? 'bg-surface border-teal shadow-sm cursor-pointer'
-                        : 'bg-surface/70 border-line hover:border-teal/45 cursor-pointer'
-                  }`}
-                >
-                  <span className="text-xs text-ink-muted inline-flex items-center justify-between gap-1">
-                    <span>{unlockedLevelIdx >= 1 ? 'Unlocked levels' : 'Locked'}</span>
-                    {unlockedLevelIdx < 1 && <Lock size={14} className="shrink-0" />}
-                  </span>
-                  <span className={`font-display font-bold text-lg ${unlockedLevelIdx >= 1 ? 'text-ink' : 'text-ink-muted'}`}>
-                    Mixed Trail
-                  </span>
-                  <span className="text-xs text-ink-muted tabular-nums">
-                    {unlockedLevelIdx >= 1
-                      ? `${unlockedWords.length} unlocked words`
-                      : 'Unlock Level 2 first'}
-                  </span>
-                </button>
-              </div>
-            </section>
-
-            {/* Step 2: 6-Stage Ordered Round Overview */}
+            {/* 6-Stage Ordered Round Overview */}
             <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col gap-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="font-display text-2xl font-bold text-ink">
-                    2. One round plays all 6 games in order
+                    One round plays all 6 games in order
                   </h2>
                   <p className="text-sm text-ink-muted mt-1">
                     Missed words from the Test are taught first, then practiced in every game before you reveal new stickers.
@@ -1729,35 +1635,6 @@ export default function App() {
             onResetProgress={handleResetProgress}
             onRevealSticker={markStickerRevealed}
           />
-        )}
-
-        {view === 'help' && (
-          <div className="max-w-2xl flex flex-col gap-8 animate-slide-up">
-            <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-                How Heart Word Trail Works
-              </h1>
-              <p className="mt-2 text-ink-muted leading-relaxed">
-                Each full round guides students through all 6 activities in order: Test, Teach New Words, Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {FULL_ROUND_STAGES.map((st, i) => (
-                <div key={st.id} className="rounded-2xl border border-line bg-surface p-5 flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-teal">0{i + 1}.</span>
-                  <h2 className="font-display font-bold text-lg text-ink">{st.label}</h2>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-2xl border border-line bg-surface p-6 flex flex-col gap-2">
-              <h2 className="font-display font-bold text-lg text-ink">Students, Levels, Save Codes &amp; Mystery Stickers</h2>
-              <p className="text-sm text-ink-muted leading-relaxed">
-                Every student picks their name to begin on Level 1 with their own fresh Word Bank. Earn {UNLOCK_NEXT_STARS} stars on every word in a level to unlock the next level and mix in harder words. Use &ldquo;Save Code&rdquo; to copy a simple 3-word CVCC save code for any device. There are {STICKERS.length} mystery stickers spaced out across rounds, streaks, taught words, and {MASTERY_STARS}-star mastered words.
-              </p>
-            </div>
-          </div>
         )}
       </main>
 

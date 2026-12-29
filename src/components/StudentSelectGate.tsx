@@ -22,6 +22,7 @@ export function StudentSelectGate({
 }: StudentSelectGateProps) {
   const [newName, setNewName] = useState('');
   const [codeInput, setCodeInput] = useState('');
+  const [codeNameInput, setCodeNameInput] = useState('');
   const [showCodeBox, setShowCodeBox] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [profilesVersion, setProfilesVersion] = useState(0);
@@ -58,7 +59,11 @@ export function StudentSelectGate({
       return;
     }
     setErrorMsg(null);
-    const label = decoded.username.trim() || newName.trim() || 'Student';
+    const label =
+      codeNameInput.trim() ||
+      decoded.username.trim() ||
+      newName.trim() ||
+      'Student';
     onSelectProfile({ ...decoded, username: label });
   };
 
@@ -203,12 +208,49 @@ export function StudentSelectGate({
                 Have a 3-word save code?
               </button>
             ) : (
-              <form onSubmit={handleLoadCode} className="flex flex-col gap-2.5">
-                <label className="text-sm font-semibold text-ink inline-flex items-center gap-1.5">
-                  <KeyRound size={15} className="text-amber" />
-                  Enter your 3-word save code
-                </label>
+              <form onSubmit={handleLoadCode} className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-semibold text-ink inline-flex items-center gap-1.5">
+                    <KeyRound size={15} className="text-amber" />
+                    Load or refresh a student with a 3-word save code
+                  </label>
+                  <p className="text-xs text-ink-muted">
+                    Coming from another browser? Enter the code and pick (or type) the student&apos;s name to update their old profile on this device.
+                  </p>
+                </div>
+
+                {savedProfiles.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-ink-muted mr-1">Refresh profile:</span>
+                    {savedProfiles.map(([key, p]) => {
+                      const active = codeNameInput.trim().toLowerCase() === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setCodeNameInput(p.username)}
+                          className={`px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-amber-soft border-amber text-ink font-semibold'
+                              : 'bg-canvas border-line text-ink-muted hover:text-ink hover:border-amber/60'
+                          }`}
+                        >
+                          {p.username}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="text"
+                    value={codeNameInput}
+                    onChange={(e) => setCodeNameInput(e.target.value)}
+                    placeholder="Student name (optional)"
+                    maxLength={24}
+                    className="sm:w-48 px-4 py-2.5 rounded-xl border border-line bg-canvas font-reading text-base text-ink focus:outline-2 focus:outline-amber"
+                  />
                   <input
                     type="text"
                     value={codeInput}
@@ -223,7 +265,7 @@ export function StudentSelectGate({
                     disabled={!codeInput.trim()}
                     className="px-5 py-2.5 rounded-xl bg-amber text-white font-display font-semibold text-sm disabled:opacity-45 hover:opacity-95 wood-tile-amber cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    Load Progress
+                    {codeNameInput.trim() ? 'Refresh Profile' : 'Load Progress'}
                   </button>
                 </div>
               </form>

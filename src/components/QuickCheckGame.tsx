@@ -48,7 +48,7 @@ export function QuickCheckGame({
     setPickedId(null);
     setLastOutcome(null);
     const t = window.setTimeout(() => {
-      speakText(`Find the word ${currentWord.word}`, muted, 0.84);
+      speakText(currentWord.word, muted, 0.84);
     }, 200);
     return () => window.clearTimeout(t);
   }, [currentWord, muted]);

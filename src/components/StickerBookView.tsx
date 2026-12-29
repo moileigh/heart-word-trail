@@ -103,10 +103,19 @@ export function StickerBookView({
             >
               <div
                 className={`w-20 h-20 rounded-2xl flex items-center justify-center ${
-                  unlocked ? 'bg-canvas' : 'bg-well/70 grayscale opacity-45'
+                  unlocked ? 'bg-canvas' : 'bg-well/70 border border-dashed border-line'
                 }`}
               >
-                <StickerArt id={sticker.id} className="w-16 h-16" />
+                {unlocked ? (
+                  <StickerArt id={sticker.id} className="w-16 h-16" />
+                ) : (
+                  <span
+                    className="font-display font-bold text-4xl text-ink-muted/60 select-none"
+                    aria-label="Locked mystery sticker"
+                  >
+                    ?
+                  </span>
+                )}
               </div>
               <div>
                 <h2 className="font-display font-semibold text-base text-ink">
