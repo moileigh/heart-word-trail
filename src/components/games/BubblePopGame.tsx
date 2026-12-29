@@ -3,6 +3,7 @@ import { Volume2, HelpCircle, Check, ArrowRight } from 'lucide-react';
 import { UfliWord, shuffle } from '../../data/ufliWords';
 import { playBubblePop, playCorrect, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
+import { bubbleMeadowImg } from '../../assets/images';
 
 interface GameProps {
   word: UfliWord;
@@ -120,7 +121,7 @@ export function BubblePopGame({
         className="relative w-full min-h-[360px] sm:min-h-[410px] rounded-2xl overflow-hidden border border-line bg-[#DDF0F2]"
       >
         <img
-          src="/src/assets/images/card_bubble_meadow_1798578482808.jpg"
+          src={bubbleMeadowImg}
           alt="Sunlit meadow with floating soap bubbles"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover scale-[1.08] opacity-55 pointer-events-none select-none"

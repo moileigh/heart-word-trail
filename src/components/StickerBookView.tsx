@@ -1,6 +1,7 @@
 import { Lock, Check, RotateCcw, Gift } from 'lucide-react';
 import { PlayerProgress, STICKERS } from '../data/stickers';
 import { StickerArt } from './StickerArt';
+import { stickerAlbumImg } from '../assets/images';
 
 interface StickerBookViewProps {
   progress: PlayerProgress;
@@ -24,7 +25,7 @@ export function StickerBookView({
       <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
         <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-2xl overflow-hidden bg-canvas border border-line">
           <img
-            src="/src/assets/images/icon_sticker_album_1798578481584.jpg"
+            src={stickerAlbumImg}
             alt="Golden star trophy and felt heart stickers"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"

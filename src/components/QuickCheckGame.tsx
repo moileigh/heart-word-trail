@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Volume2, HelpCircle, Sparkles, Check, Compass } from 'lucide-react';
 import { UfliWord, shuffle } from '../data/ufliWords';
 import { playCorrect, playTileTap, speakText } from '../utils/audio';
+import { mascotOwlImg } from '../assets/images';
 
 interface QuickCheckGameProps {
   words: UfliWord[];
@@ -99,7 +100,7 @@ export function QuickCheckGame({
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl overflow-hidden border border-line bg-canvas shrink-0">
             <img
-              src="/src/assets/images/mascot_owl_1798578480967.jpg"
+              src={mascotOwlImg}
               alt="Friendly owl guide"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"

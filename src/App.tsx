@@ -37,6 +37,7 @@ import { StickerRevealPanel } from './components/StickerRevealCard';
 import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { WordBankView } from './components/WordBankView';
 import { StickerBookView } from './components/StickerBookView';
+import { heroWordTrailImg, mascotOwlImg } from './assets/images';
 
 type ViewMode =
   | 'home'
@@ -714,7 +715,7 @@ export default function App() {
             {/* Hero Section */}
             <section className="relative rounded-3xl overflow-hidden border border-line bg-[#EEF2EB] min-h-[280px] sm:min-h-[330px] flex items-center">
               <img
-                src="/src/assets/images/hero_word_trail_1798578481216.jpg"
+                src={heroWordTrailImg}
                 alt="Sunlit storybook garden stepping-stone trail"
                 referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-cover object-right"
@@ -727,7 +728,7 @@ export default function App() {
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl overflow-hidden border border-line bg-canvas shrink-0">
                     <img
-                      src="/src/assets/images/mascot_owl_1798578480967.jpg"
+                      src={mascotOwlImg}
                       alt="Friendly owl guide wearing a teal scarf"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
@@ -1032,7 +1033,7 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl overflow-hidden border border-line bg-canvas shrink-0">
                   <img
-                    src="/src/assets/images/mascot_owl_1798578480967.jpg"
+                    src={mascotOwlImg}
                     alt="Owl guide"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -1183,7 +1184,7 @@ export default function App() {
           <div className="max-w-2xl mx-auto rounded-3xl border border-line bg-surface p-8 sm:p-10 flex flex-col items-center text-center gap-7 animate-pop-in">
             <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-teal/30 bg-canvas">
               <img
-                src="/src/assets/images/mascot_owl_1798578480967.jpg"
+                src={mascotOwlImg}
                 alt="Owl mascot cheering"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover animate-float-gentle"
@@ -1266,7 +1267,7 @@ export default function App() {
           <div className="max-w-2xl mx-auto rounded-3xl border border-line bg-surface p-8 sm:p-10 text-center flex flex-col items-center gap-6 animate-pop-in">
             <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-teal/30 bg-canvas">
               <img
-                src="/src/assets/images/mascot_owl_1798578480967.jpg"
+                src={mascotOwlImg}
                 alt="Celebrating owl mascot"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover animate-float-gentle"
@@ -1341,7 +1342,7 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl overflow-hidden border border-line bg-canvas shrink-0">
                   <img
-                    src="/src/assets/images/mascot_owl_1798578480967.jpg"
+                    src={mascotOwlImg}
                     alt="Owl guide"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -1453,7 +1454,7 @@ export default function App() {
           <div className="max-w-2xl mx-auto rounded-3xl border border-line bg-surface p-8 sm:p-10 text-center flex flex-col items-center gap-6 animate-pop-in">
             <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-teal/30 bg-canvas">
               <img
-                src="/src/assets/images/mascot_owl_1798578480967.jpg"
+                src={mascotOwlImg}
                 alt="Celebrating owl mascot"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover animate-float-gentle"

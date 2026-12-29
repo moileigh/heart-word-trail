@@ -3,6 +3,7 @@ import { Volume2, Eye, RotateCcw, Delete, Heart, Check, ArrowRight } from 'lucid
 import { UfliWord, shuffle } from '../../data/ufliWords';
 import { playCorrect, playTileTap, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
+import { woodenBlocksImg } from '../../assets/images';
 
 interface GameProps {
   word: UfliWord;
@@ -221,7 +222,7 @@ export function TileBuilderGame({
       {/* Wooden Craft Table Stage */}
       <div className="relative rounded-2xl border border-line bg-[#E6ECE1] p-6 sm:p-10 overflow-hidden">
         <img
-          src="/src/assets/images/card_wooden_blocks_1798578483619.jpg"
+          src={woodenBlocksImg}
           alt="Maple craft mat background"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-18 pointer-events-none select-none"
