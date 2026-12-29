@@ -1,0 +1,307 @@
+import { useState } from 'react';
+import { Volume2, Star, Heart, Plus, Trash2, Play } from 'lucide-react';
+import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from '../data/ufliWords';
+import { PlayerProgress, buildCustomWord } from '../data/stickers';
+import { speakText } from '../utils/audio';
+import { HeartWordDisplay } from './HeartWordDisplay';
+
+interface WordBankViewProps {
+  progress: PlayerProgress;
+  onAddCustomWord: (word: UfliWord) => void;
+  onDeleteCustomWord: (id: string) => void;
+  onPracticeSet: (setId: WordSetId) => void;
+}
+
+export function WordBankView({
+  progress,
+  onAddCustomWord,
+  onDeleteCustomWord,
+  onPracticeSet,
+}: WordBankViewProps) {
+  const [filterSet, setFilterSet] = useState<WordSetId | 'all'>('all');
+  const [selectedWord, setSelectedWord] = useState<UfliWord | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newWordText, setNewWordText] = useState('');
+  const [newSentence, setNewSentence] = useState('');
+  const [heartIndexes, setHeartIndexes] = useState<number[]>([]);
+
+  const allWords = [...UFLI_WORDS, ...progress.customWords];
+  const visibleWords =
+    filterSet === 'all' ? allWords : allWords.filter((w) => w.setId === filterSet);
+
+  const toggleHeartIndex = (idx: number) => {
+    setHeartIndexes((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
+
+  const handleSaveCustom = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = newWordText.trim().toLowerCase().replace(/[^a-z]/g, '');
+    if (cleaned.length < 2) return;
+    const validHearts = heartIndexes.filter((i) => i < cleaned.length);
+    const created = buildCustomWord(
+      cleaned,
+      newSentence,
+      validHearts.length > 0 ? validHearts : [0]
+    );
+    onAddCustomWord(created);
+    setNewWordText('');
+    setNewSentence('');
+    setHeartIndexes([]);
+    setShowAddForm(false);
+    setFilterSet('custom');
+    setSelectedWord(created);
+  };
+
+  const cleanInputWord = newWordText.trim().toLowerCase().replace(/[^a-z]/g, '');
+
+  return (
+    <div className="flex flex-col gap-8 animate-slide-up">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+            Heart Word Bank
+          </h1>
+          <p className="mt-1.5 text-ink-muted max-w-xl">
+            Tap any card to hear the word aloud and see which letters make a surprise sound we learn by heart.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowAddForm((v) => !v)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <Plus size={17} />
+          Add Custom Word
+        </button>
+      </div>
+
+      {/* Add Custom Word Panel */}
+      {showAddForm && (
+        <form
+          onSubmit={handleSaveCustom}
+          className="rounded-2xl border border-line bg-surface p-6 flex flex-col gap-5 animate-pop-in"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+              Word to practice
+              <input
+                type="text"
+                value={newWordText}
+                onChange={(e) => {
+                  setNewWordText(e.target.value);
+                  setHeartIndexes([]);
+                }}
+                placeholder="e.g. could"
+                maxLength={14}
+                className="px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-ink font-reading text-base focus:outline-2 focus:outline-teal"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+              Sentence (optional)
+              <input
+                type="text"
+                value={newSentence}
+                onChange={(e) => setNewSentence(e.target.value)}
+                placeholder="e.g. We could bake cookies."
+                className="px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-ink font-reading text-base focus:outline-2 focus:outline-teal"
+              />
+            </label>
+          </div>
+
+          {cleanInputWord.length >= 2 && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm text-ink-muted">
+                Tap the tricky letter(s) to place a heart above them:
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {cleanInputWord.split('').map((ch, idx) => {
+                  const active = heartIndexes.includes(idx);
+                  return (
+                    <button
+                      key={`${ch}-${idx}`}
+                      type="button"
+                      onClick={() => toggleHeartIndex(idx)}
+                      className={`w-12 h-14 rounded-xl flex flex-col items-center justify-center border-2 font-reading font-bold text-xl transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-heart-soft text-heart border-heart/50'
+                          : 'bg-well text-ink border-line hover:border-heart/40'
+                      }`}
+                    >
+                      <Heart
+                        size={11}
+                        className={active ? 'text-heart fill-heart mb-0.5' : 'text-transparent mb-0.5'}
+                      />
+                      {ch}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={cleanInputWord.length < 2}
+              className="px-5 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm disabled:opacity-45 hover:bg-teal-dark transition-colors cursor-pointer"
+            >
+              Save Word
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAddForm(false)}
+              className="px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-well rounded-xl">
+          <button
+            type="button"
+            onClick={() => setFilterSet('all')}
+            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              filterSet === 'all' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            All ({allWords.length})
+          </button>
+          {WORD_SETS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setFilterSet(s.id)}
+              className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                filterSet === s.id ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              {s.title}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setFilterSet('custom')}
+            className={`px-3.5 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              filterSet === 'custom' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            Custom ({progress.customWords.length})
+          </button>
+        </div>
+
+        {filterSet !== 'all' && visibleWords.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onPracticeSet(filterSet)}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Play size={15} />
+            Practice this set
+          </button>
+        )}
+      </div>
+
+      {/* Focused Spotlight Card */}
+      {selectedWord && (
+        <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 animate-pop-in">
+          <div className="flex flex-col items-center sm:items-start gap-3">
+            <div className="flex items-center gap-2 text-xs text-ink-muted">
+              <span>{selectedWord.lesson}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {progress.wordsMastered[selectedWord.id]?.stars || 0} of 3 mastery stars
+              </span>
+            </div>
+            <HeartWordDisplay word={selectedWord} size="lg" showNotes />
+          </div>
+
+          <div className="flex flex-col items-center sm:items-start gap-3 max-w-md text-center sm:text-left">
+            <p className="text-lg font-reading text-ink">{selectedWord.sentence}</p>
+            <p className="text-sm text-ink-muted">{selectedWord.tip}</p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => speakText(`${selectedWord.word}. ${selectedWord.sentence}`, progress.muted, 0.85)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors cursor-pointer"
+              >
+                <Volume2 size={16} />
+                Read Aloud
+              </button>
+              {selectedWord.setId === 'custom' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteCustomWord(selectedWord.id);
+                    setSelectedWord(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-heart hover:underline cursor-pointer"
+                >
+                  <Trash2 size={15} />
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Word Grid */}
+      {visibleWords.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line bg-surface/60 p-10 text-center text-ink-muted">
+          No custom words yet. Click &ldquo;Add Custom Word&rdquo; above to add words from this week&rsquo;s list.
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+          {visibleWords.map((w) => {
+            const stars = progress.wordsMastered[w.id]?.stars || 0;
+            const active = selectedWord?.id === w.id;
+            return (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => {
+                  setSelectedWord(w);
+                  speakText(w.word, progress.muted, 0.82);
+                }}
+                className={`rounded-2xl p-4 bg-surface border text-left flex flex-col justify-between gap-4 transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                  active
+                    ? 'border-teal shadow-sm -translate-y-0.5'
+                    : 'border-line hover:border-teal/50 hover:-translate-y-0.5'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs text-ink-muted">
+                  <span>{w.lesson}</span>
+                  <div className="flex items-center gap-0.5" aria-label={`${stars} of 3 stars`}>
+                    {[1, 2, 3].map((n) => (
+                      <Star
+                        key={n}
+                        size={12}
+                        className={
+                          n <= stars
+                            ? 'text-amber fill-amber'
+                            : 'text-line'
+                        }
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="font-reading font-bold text-2xl text-ink text-center py-1">
+                  {w.word}
+                </div>
+                <div className="text-xs text-heart text-center">
+                  {w.parts.filter((p) => p.isHeart).map((p) => p.text).join(' · ')}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

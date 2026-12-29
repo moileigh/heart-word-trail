@@ -1,0 +1,237 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Volume2, HelpCircle, Sparkles, Check, Compass } from 'lucide-react';
+import { UfliWord, shuffle } from '../data/ufliWords';
+import { playCorrect, playTileTap, speakText } from '../utils/audio';
+
+interface QuickCheckGameProps {
+  words: UfliWord[];
+  allPool: UfliWord[];
+  setTitle: string;
+  muted: boolean;
+  onComplete: (known: UfliWord[], missed: UfliWord[]) => void;
+  onExit: () => void;
+}
+
+export function QuickCheckGame({
+  words,
+  allPool,
+  setTitle,
+  muted,
+  onComplete,
+  onExit,
+}: QuickCheckGameProps) {
+  const [index, setIndex] = useState(0);
+  const [known, setKnown] = useState<UfliWord[]>([]);
+  const [missed, setMissed] = useState<UfliWord[]>([]);
+  const [results, setResults] = useState<('known' | 'practice')[]>([]);
+  const [locked, setLocked] = useState(false);
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [lastOutcome, setLastOutcome] = useState<'known' | 'practice' | null>(null);
+
+  const currentWord = words[index];
+
+  const choices = useMemo(() => {
+    if (!currentWord) return [];
+    const pool = allPool.length >= 6 ? allPool : words;
+    const distractors = shuffle(pool.filter((w) => w.id !== currentWord.id)).slice(0, 3);
+    return shuffle([currentWord, ...distractors]);
+  }, [currentWord, allPool, words]);
+
+  useEffect(() => {
+    if (!currentWord) return;
+    setLocked(false);
+    setPickedId(null);
+    setLastOutcome(null);
+    const t = window.setTimeout(() => {
+      speakText(`Find the word ${currentWord.word}`, muted, 0.84);
+    }, 200);
+    return () => window.clearTimeout(t);
+  }, [currentWord, muted]);
+
+  const advance = (
+    nextKnown: UfliWord[],
+    nextMissed: UfliWord[],
+    outcome: 'known' | 'practice'
+  ) => {
+    setKnown(nextKnown);
+    setMissed(nextMissed);
+    setResults((prev) => [...prev, outcome]);
+    setLastOutcome(outcome);
+
+    window.setTimeout(() => {
+      if (index + 1 < words.length) {
+        setIndex((i) => i + 1);
+      } else {
+        onComplete(nextKnown, nextMissed);
+      }
+    }, outcome === 'known' ? 680 : 880);
+  };
+
+  const handlePick = (candidate: UfliWord) => {
+    if (locked || !currentWord) return;
+    setLocked(true);
+    setPickedId(candidate.id);
+
+    if (candidate.id === currentWord.id) {
+      playCorrect(muted);
+      advance([...known, currentWord], missed, 'known');
+    } else {
+      // Friendly, zero-stress miss: quietly add to the learn queue and keep moving
+      playTileTap(muted);
+      advance(known, [...missed, currentWord], 'practice');
+    }
+  };
+
+  const handleNotSure = () => {
+    if (locked || !currentWord) return;
+    setLocked(true);
+    setPickedId('__skip__');
+    playTileTap(muted);
+    advance(known, [...missed, currentWord], 'practice');
+  };
+
+  if (!currentWord) return null;
+
+  return (
+    <div className="flex flex-col gap-6 animate-slide-up">
+      {/* Header row */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-line bg-canvas shrink-0">
+            <img
+              src="/src/assets/images/mascot_owl_1798578480967.jpg"
+              alt="Friendly owl guide"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div>
+            <h1 className="font-display font-bold text-xl text-ink leading-tight">
+              Fun Word Check
+            </h1>
+            <p className="text-xs text-ink-muted tabular-nums">
+              {setTitle} · Word {index + 1} of {words.length}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 text-sm text-ink-muted tabular-nums">
+          <span className="text-teal font-medium">Known {known.length}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-heart font-medium">To learn {missed.length}</span>
+          <span aria-hidden="true" className="text-line">|</span>
+          <button
+            type="button"
+            onClick={onExit}
+            className="text-sm font-medium text-ink-muted hover:text-ink cursor-pointer"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+
+      {/* Stepping-Stone Check Trail */}
+      <div className="flex items-center gap-2" aria-label="Word check progress">
+        {words.map((w, idx) => {
+          const res = results[idx];
+          return (
+            <div
+              key={`${w.id}-${idx}`}
+              className={`h-2.5 flex-1 rounded-full transition-colors duration-200 ${
+                res === 'known'
+                  ? 'bg-teal'
+                  : res === 'practice'
+                    ? 'bg-heart/75'
+                    : idx === index
+                      ? 'bg-amber'
+                      : 'bg-well'
+              }`}
+            />
+          );
+        })}
+      </div>
+
+      {/* Playful Quiz Card */}
+      <div className="rounded-3xl border border-line bg-surface p-7 sm:p-11 flex flex-col items-center gap-7 text-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted">
+            <Compass size={16} className="text-teal" />
+            Listen closely and tap the word you hear.
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => speakText(currentWord.word, muted, 0.8)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-base hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              <Volume2 size={20} />
+              Play Word
+            </button>
+            <button
+              type="button"
+              onClick={() => speakText(currentWord.sentence, muted, 0.88)}
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-well/70 text-ink font-medium text-sm hover:bg-well transition-colors cursor-pointer"
+            >
+              <HelpCircle size={17} />
+              Hear Sentence
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Stepping Stone Choices */}
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-4 w-full max-w-xl">
+          {choices.map((candidate) => {
+            const isPicked = pickedId === candidate.id;
+            const isCorrect = candidate.id === currentWord.id;
+            let toneClass =
+              'bg-[#F8F1E5] text-ink border-[#C9B390] wood-tile hover:-translate-y-1 hover:border-teal cursor-pointer';
+            if (locked) {
+              if (isPicked && isCorrect) {
+                toneClass = 'bg-teal-soft text-teal border-teal animate-hop-tile';
+              } else if (isPicked && !isCorrect) {
+                toneClass = 'bg-heart-soft/80 text-heart border-heart/50';
+              } else {
+                toneClass = 'bg-well/40 text-ink-muted/50 border-line';
+              }
+            }
+
+            return (
+              <button
+                key={candidate.id}
+                type="button"
+                disabled={locked}
+                onClick={() => handlePick(candidate)}
+                className={`min-h-[82px] sm:min-h-[94px] rounded-2xl border-2 px-4 py-4 font-reading font-bold text-3xl sm:text-4xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${toneClass}`}
+              >
+                {candidate.word}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Stress-free skip / feedback */}
+        <div className="min-h-[34px] flex items-center justify-center">
+          {!locked ? (
+            <button
+              type="button"
+              onClick={handleNotSure}
+              className="text-sm font-medium text-ink-muted hover:text-heart underline underline-offset-4 transition-colors cursor-pointer"
+            >
+              Not sure yet — teach me this word
+            </button>
+          ) : lastOutcome === 'known' ? (
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal animate-pop-in">
+              <Check size={17} />
+              You know &ldquo;{currentWord.word}&rdquo;!
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-heart animate-pop-in">
+              <Sparkles size={16} />
+              We will teach &ldquo;{currentWord.word}&rdquo; next!
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
