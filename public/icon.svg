@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Heart Word Trail icon">
+  <rect width="512" height="512" rx="112" fill="#1E7469" />
+  <rect x="86" y="102" width="340" height="320" rx="68" fill="#134C45" opacity="0.55" />
+  <rect x="86" y="88" width="340" height="320" rx="68" fill="#F6F7F4" />
+  <path
+    d="M256 350c-10-8-98-64-98-136 0-40 31-70 68-70 21 0 38 11 49 27 11-16 28-27 49-27 37 0 68 30 68 70 0 72-88 128-98 136a28 28 0 0 1-38 0z"
+    fill="#CF3E57"
+  />
+  <path
+    d="M356 122l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"
+    fill="#E9A83B"
+  />
+</svg>

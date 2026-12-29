@@ -48,6 +48,8 @@ import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';
 import { StickerBookView } from './components/StickerBookView';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { heroWordTrailImg, mascotOwlImg } from './assets/images';
 
 type ViewMode =
@@ -709,28 +711,32 @@ export default function App() {
 
   if (!hasSelectedStudent) {
     return (
-      <StudentSelectGate
-        onSelectProfile={(p) =>
-          applyStudentSwitch({
-            ...p,
-            muted: progress.muted,
-            showHeartHints: progress.showHeartHints,
-          })
-        }
-        onCreateStudent={(name) =>
-          applyStudentSwitch({
-            ...defaultProgress(name),
-            muted: progress.muted,
-            showHeartHints: progress.showHeartHints,
-          })
-        }
-      />
+      <>
+        <StudentSelectGate
+          onSelectProfile={(p) =>
+            applyStudentSwitch({
+              ...p,
+              muted: progress.muted,
+              showHeartHints: progress.showHeartHints,
+            })
+          }
+          onCreateStudent={(name) =>
+            applyStudentSwitch({
+              ...defaultProgress(name),
+              muted: progress.muted,
+              showHeartHints: progress.showHeartHints,
+            })
+          }
+        />
+        <OfflineIndicator />
+      </>
     );
   }
 
   return (
     <div className="min-h-screen paper-grain flex flex-col text-ink">
       <CelebrationBurst trigger={burst} />
+      <OfflineIndicator />
       {showProfileModal && (
         <PlayerCodeModal
           progress={progress}
@@ -797,7 +803,8 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
+            {!isInActivity && <PWAInstallButton />}
             {isInActivity ? (
               <button
                 type="button"

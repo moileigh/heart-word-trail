@@ -10,6 +10,7 @@ import {
 } from '../data/stickers';
 import { UFLI_WORDS } from '../data/ufliWords';
 import { heroWordTrailImg, mascotOwlImg } from '../assets/images';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface StudentSelectGateProps {
   onSelectProfile: (profile: PlayerProgress) => void;
@@ -70,14 +71,17 @@ export function StudentSelectGate({
   return (
     <div className="min-h-screen paper-grain flex flex-col text-ink">
       <header className="border-b border-line bg-canvas/95">
-        <div className="max-w-[960px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-[960px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <span className="font-display text-lg font-bold tracking-tight text-ink">
             Heart Word Trail
           </span>
-          <span className="text-xs text-ink-muted inline-flex items-center gap-1.5">
-            <Lock size={13} />
-            Pick a student to begin
-          </span>
+          <div className="flex items-center gap-3">
+            <PWAInstallButton />
+            <span className="hidden sm:inline-flex text-xs text-ink-muted items-center gap-1.5">
+              <Lock size={13} />
+              Pick a student to begin
+            </span>
+          </div>
         </div>
       </header>
 
