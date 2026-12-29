@@ -256,21 +256,47 @@ function normalizeProgress(parsed: Partial<PlayerProgress> | null | undefined): 
         }
       : null;
 
+  const srsRoundCounter =
+    typeof parsed.srsRoundCounter === 'number'
+      ? parsed.srsRoundCounter
+      : typeof parsed.roundsCompleted === 'number'
+        ? parsed.roundsCompleted
+        : 0;
+
+  // Backfill SRS metadata on legacy saved words so old 3-star words aren't treated as immediately due every round
+  const rawMastered = parsed.wordsMastered || {};
+  const wordsMastered: Record<string, WordProgress> = {};
+  for (const [id, wp] of Object.entries(rawMastered)) {
+    if (!wp) continue;
+    const stars = typeof wp.stars === 'number' ? Math.max(0, Math.min(3, wp.stars)) : 0;
+    const box = typeof wp.box === 'number' ? Math.max(0, Math.min(4, wp.box)) : stars >= 3 ? 4 : stars;
+    const lastSeenRound = typeof wp.lastSeenRound === 'number' ? wp.lastSeenRound : srsRoundCounter;
+    const dueAfterRound =
+      typeof wp.dueAfterRound === 'number'
+        ? wp.dueAfterRound
+        : stars >= 3
+          ? srsRoundCounter + 4
+          : srsRoundCounter;
+    wordsMastered[id] = {
+      attempts: typeof wp.attempts === 'number' ? wp.attempts : stars,
+      correct: typeof wp.correct === 'number' ? wp.correct : stars,
+      stars,
+      box,
+      lastSeenRound,
+      dueAfterRound,
+    };
+  }
+
   return {
     ...base,
     ...parsed,
     username: typeof parsed.username === 'string' ? parsed.username : '',
-    srsRoundCounter:
-      typeof parsed.srsRoundCounter === 'number'
-        ? parsed.srsRoundCounter
-        : typeof parsed.roundsCompleted === 'number'
-          ? parsed.roundsCompleted
-          : 0,
+    srsRoundCounter,
     gamesPlayed: {
       ...base.gamesPlayed,
       ...(parsed.gamesPlayed || {}),
     },
-    wordsMastered: parsed.wordsMastered || {},
+    wordsMastered,
     unlockedStickers: Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [],
     pendingRevealIds: Array.isArray(parsed.pendingRevealIds) ? parsed.pendingRevealIds : [],
     customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
@@ -395,12 +421,20 @@ function unpackFromThreeWords(words: string[]): PlayerProgress | null {
   const wordsMastered: Record<string, WordProgress> = {};
   for (let i = 0; i < Math.min(mastered, UFLI_WORDS.length); i++) {
     const w = UFLI_WORDS[i];
-    wordsMastered[w.id] = { attempts: 3, correct: 3, stars: 3 };
+    wordsMastered[w.id] = {
+      attempts: 3,
+      correct: 3,
+      stars: 3,
+      box: 4,
+      lastSeenRound: rounds,
+      dueAfterRound: rounds + 4,
+    };
   }
 
   const restored: PlayerProgress = normalizeProgress({
     totalStars: stars,
     roundsCompleted: rounds,
+    srsRoundCounter: rounds,
     bestStreak: streak,
     quickChecksCompleted: rounds,
     wordsTaughtCount: Math.max(rounds * 2, mastered),
@@ -633,14 +667,39 @@ export interface SelectSrsOptions {
   maxMastered?: number;
   excludeIds?: string[];
   anchorIds?: string[];
+  /** Optional larger list (e.g. full word bank) to draw unstarred words from if `pool` is running out of non-3-star words. */
+  overflowPool?: UfliWord[];
+  /** Probability (0..1) of sneaking in up to `maxMastered` due 3-star word when non-3-star words already fill the round. */
+  masteredChance?: number;
+}
+
+/**
+ * Finds the first word set that still has unstarred (or non-3-star) words left.
+ */
+export function findNextActiveSet(
+  words: UfliWord[],
+  wordsMastered: Record<string, WordProgress>
+): Exclude<UfliWord['setId'], 'custom'> | 'mixed' {
+  const orderedSets: Exclude<UfliWord['setId'], 'custom'>[] = ['set-1', 'set-2', 'set-3', 'set-4'];
+  for (const s of orderedSets) {
+    if (words.some((w) => w.setId === s && getWordStars(wordsMastered, w.id) === 0)) {
+      return s;
+    }
+  }
+  for (const s of orderedSets) {
+    if (words.some((w) => w.setId === s && getWordStars(wordsMastered, w.id) < 3)) {
+      return s;
+    }
+  }
+  return 'mixed';
 }
 
 /**
  * Selects a varied batch of words using spaced repetition:
- * 1. Guarantees at least `minUnstarred` (default 3) words with 0 stars until none remain in `pool`.
- * 2. Prioritizes due 1-2 star words, then non-due 1-2 star words.
- * 3. Softly avoids `excludeIds` so consecutive stages/rounds rotate fresh words.
- * 4. Occasionally mixes in up to `maxMastered` (default 1) 3-star word when due (or fills remaining slots).
+ * 1. Guarantees at least `minUnstarred` (default 3) words with 0 stars (drawing from `overflowPool` if `pool` runs out).
+ * 2. Prioritizes non-excluded due 1-2 star words and additional unstarred words from `pool`, then `overflowPool`.
+ * 3. Only occasionally mixes in up to `maxMastered` (default 1) DUE 3-star word (never flooding rounds with 3-star words).
+ * 4. Falls back to remaining 3-star words only when literally no non-3-star words remain.
  */
 export function selectSrsWords(
   pool: UfliWord[],
@@ -653,10 +712,28 @@ export function selectSrsWords(
     maxMastered = 1,
     excludeIds = [],
     anchorIds = [],
+    overflowPool = [],
+    masteredChance = 0.25,
   } = opts;
-  if (pool.length === 0 || count <= 0) return [];
+  if (pool.length === 0 && overflowPool.length === 0) return [];
+  if (count <= 0) return [];
 
-  const targetCount = Math.min(count, pool.length);
+  const combinedPool: UfliWord[] = [];
+  const seenCombined = new Set<string>();
+  for (const w of pool) {
+    if (!seenCombined.has(w.id)) {
+      seenCombined.add(w.id);
+      combinedPool.push(w);
+    }
+  }
+  for (const w of overflowPool) {
+    if (!seenCombined.has(w.id)) {
+      seenCombined.add(w.id);
+      combinedPool.push(w);
+    }
+  }
+
+  const targetCount = Math.min(count, combinedPool.length);
   const currentRound = progress.srsRoundCounter || 0;
   const excludeSet = new Set(excludeIds);
   const anchorSet = new Set(anchorIds);
@@ -687,70 +764,95 @@ export function selectSrsWords(
     return true;
   };
 
-  // Partition pool by mastery level
-  const unstarred = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) === 0);
-  const learning = pool.filter((w) => {
+  const poolIdSet = new Set(pool.map((w) => w.id));
+  const extraOverflow = combinedPool.filter((w) => !poolIdSet.has(w.id));
+
+  // Partition primary pool & overflow pool by mastery level
+  const unstarredPool = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) === 0);
+  const unstarredOverflow = extraOverflow.filter((w) => getWordStars(progress.wordsMastered, w.id) === 0);
+  const learningPool = pool.filter((w) => {
     const s = getWordStars(progress.wordsMastered, w.id);
     return s > 0 && s < 3;
   });
-  const dueLearning = learning.filter(
+  const learningOverflow = extraOverflow.filter((w) => {
+    const s = getWordStars(progress.wordsMastered, w.id);
+    return s > 0 && s < 3;
+  });
+  const dueLearningPool = learningPool.filter(
     (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
   );
-  const futureLearning = learning.filter(
+  const futureLearningPool = learningPool.filter(
     (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) > currentRound
   );
-  const mastered = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) >= 3);
-  const dueMastered = mastered.filter(
+  const dueLearningOverflow = learningOverflow.filter(
+    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
+  );
+  const futureLearningOverflow = learningOverflow.filter(
+    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) > currentRound
+  );
+  const masteredPool = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) >= 3);
+  const dueMasteredPool = masteredPool.filter(
     (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
   );
 
-  // Step 1: Guarantee at least `minUnstarred` zero-star words (until none remain in pool)
-  const unstarredSorted = sortBySrsAge(unstarred, true);
+  // Step 1: Guarantee at least `minUnstarred` zero-star words (primary pool first, then overflow further down the list!)
+  const unstarredPoolSorted = sortBySrsAge(unstarredPool, true);
+  const unstarredOverflowSorted = sortBySrsAge(unstarredOverflow, true);
   let unstarredPicked = 0;
-  for (const w of unstarredSorted) {
+  for (const w of unstarredPoolSorted) {
+    if (unstarredPicked >= minUnstarred || picked.length >= targetCount) break;
+    if (add(w)) unstarredPicked += 1;
+  }
+  for (const w of unstarredOverflowSorted) {
     if (unstarredPicked >= minUnstarred || picked.length >= targetCount) break;
     if (add(w)) unstarredPicked += 1;
   }
 
   // Step 2: Include anchored words (e.g. newly taught non-mastered words) if room remains
   const anchored = shuffle(
-    pool.filter((w) => anchorSet.has(w.id) && !pickedIds.has(w.id) && getWordStars(progress.wordsMastered, w.id) < 3)
+    combinedPool.filter(
+      (w) => anchorSet.has(w.id) && !pickedIds.has(w.id) && getWordStars(progress.wordsMastered, w.id) < 3
+    )
   );
   for (const w of anchored) {
     add(w);
   }
 
-  // Step 3: Fill with non-excluded due 1-2 star words first, then non-excluded extra unstarred words
-  const dueLearningSorted = sortBySrsAge(dueLearning, true);
-  for (const w of dueLearningSorted) {
+  // Step 3: Fill with non-excluded due 1-2 star words, then non-excluded extra unstarred words (primary pool)
+  const dueLearningPoolSorted = sortBySrsAge(dueLearningPool, true);
+  for (const w of dueLearningPoolSorted) {
     if (!excludeSet.has(w.id)) add(w);
   }
-  for (const w of unstarredSorted) {
+  for (const w of unstarredPoolSorted) {
     if (!excludeSet.has(w.id)) add(w);
   }
 
-  // Step 4: Fill with excluded due 1-2 star words, then any remaining unstarred words
-  for (const w of dueLearningSorted) {
-    add(w);
-  }
-  for (const w of unstarredSorted) {
-    add(w);
+  // Step 4: Pull additional unstarred words from further down the list BEFORE repeating 3-star words!
+  for (const w of unstarredOverflowSorted) {
+    if (!excludeSet.has(w.id)) add(w);
   }
 
-  // Step 5: Occasionally include up to `maxMastered` due 3-star word for retention
-  let masteredPicked = 0;
-  for (const w of sortBySrsAge(dueMastered, true)) {
-    if (masteredPicked >= maxMastered || picked.length >= targetCount) break;
-    if (add(w)) masteredPicked += 1;
+  // Step 5: Optionally sneak in at most `maxMastered` DUE 3-star word occasionally
+  if (maxMastered > 0 && dueMasteredPool.length > 0 && Math.random() < masteredChance) {
+    const dueMasteredSorted = sortBySrsAge(dueMasteredPool, true);
+    let masteredPicked = 0;
+    for (const w of dueMasteredSorted) {
+      if (masteredPicked >= maxMastered || picked.length >= targetCount) break;
+      if (add(w)) masteredPicked += 1;
+    }
   }
 
-  // Step 6: Fill with non-due 1-2 star words
-  for (const w of sortBySrsAge(futureLearning, true)) {
-    add(w);
-  }
+  // Step 6: Fill with remaining non-3-star words (due/future learning & remaining unstarred)
+  for (const w of dueLearningPoolSorted) add(w);
+  for (const w of sortBySrsAge(futureLearningPool, true)) add(w);
+  for (const w of unstarredPoolSorted) add(w);
+  for (const w of unstarredOverflowSorted) add(w);
+  for (const w of sortBySrsAge(dueLearningOverflow, true)) add(w);
+  for (const w of sortBySrsAge(futureLearningOverflow, true)) add(w);
 
-  // Step 7: Fallback to any remaining mastered words only if pool has fewer non-mastered words
-  for (const w of sortBySrsAge(mastered, true)) {
+  // Step 7: Only use 3-star mastered words to fill remaining slots when no non-3-star words are left
+  for (const w of sortBySrsAge(masteredPool, true)) add(w);
+  for (const w of sortBySrsAge(extraOverflow.filter((x) => getWordStars(progress.wordsMastered, x.id) >= 3), true)) {
     add(w);
   }
 

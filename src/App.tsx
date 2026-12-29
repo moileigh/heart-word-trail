@@ -23,6 +23,7 @@ import {
   STICKERS,
   applyWordSrs,
   defaultProgress,
+  findNextActiveSet,
   loadProgress,
   markWordMissedSrs,
   saveProgress,
@@ -109,7 +110,11 @@ const MINI_GAMES: {
 export default function App() {
   const [view, setView] = useState<ViewMode>('home');
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
-  const [selectedSet, setSelectedSet] = useState<WordSetId | 'mixed'>('set-1');
+  const [profileEpoch, setProfileEpoch] = useState(0);
+  const [selectedSet, setSelectedSet] = useState<WordSetId | 'mixed'>(() => {
+    const initial = loadProgress();
+    return findNextActiveSet([...UFLI_WORDS, ...initial.customWords], initial.wordsMastered);
+  });
 
   // Active full round test results snapshot
   const [testWords, setTestWords] = useState<UfliWord[]>([]);
@@ -216,8 +221,17 @@ export default function App() {
   const startFullRound = useCallback(
     (setOverride?: WordSetId | 'mixed') => {
       stopSpeech();
-      const targetSet = setOverride ?? selectedSet;
-      if (setOverride) setSelectedSet(setOverride);
+      let targetSet = setOverride ?? selectedSet;
+      // If no explicit set override and the current set is completely 3-star mastered,
+      // automatically move down the Word Bank to the next set with unstarred words!
+      if (!setOverride && targetSet !== 'mixed') {
+        const curPool = getPoolForSet(targetSet);
+        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < 3);
+        if (!hasNonMastered) {
+          targetSet = findNextActiveSet(allWords, progress.wordsMastered);
+        }
+      }
+      setSelectedSet(targetSet);
       const pool = getPoolForSet(targetSet);
       const title =
         targetSet === 'mixed'
@@ -229,8 +243,8 @@ export default function App() {
       const testBatch = selectSrsWords(
         pool,
         progress,
-        Math.min(TEST_WORDS_PER_ROUND, pool.length),
-        { minUnstarred: 3, maxMastered: 1 }
+        Math.min(TEST_WORDS_PER_ROUND, allWords.length),
+        { minUnstarred: 3, maxMastered: 1, overflowPool: allWords, masteredChance: 0.2 }
       );
       setTestWords(testBatch);
       setTestKnown([]);
@@ -254,7 +268,7 @@ export default function App() {
       setProgress((prev) => ({ ...prev, activeRound: round }));
       setView('full-round');
     },
-    [getPoolForSet, progress, selectedSet]
+    [allWords, getPoolForSet, progress, selectedSet]
   );
 
   const handleTestComplete = useCallback(
@@ -290,11 +304,13 @@ export default function App() {
       const mixedFocusWords = selectSrsWords(
         setPool,
         updatedProgressSnapshot,
-        Math.min(GAME_WORDS_PER_STAGE, setPool.length),
+        Math.min(GAME_WORDS_PER_STAGE, allWords.length),
         {
           minUnstarred: 3,
           maxMastered: 1,
           anchorIds: teachWords.map((w) => w.id),
+          overflowPool: allWords,
+          masteredChance: 0.2,
         }
       );
 
@@ -422,12 +438,14 @@ export default function App() {
       const rotatedFocus = selectSrsWords(
         setPool,
         progress,
-        Math.min(GAME_WORDS_PER_STAGE, setPool.length),
+        Math.min(GAME_WORDS_PER_STAGE, allWords.length),
         {
           minUnstarred: 3,
           maxMastered: 1,
           excludeIds: isTransitioningFromGame ? activeRound.focusIds : [],
           anchorIds: isTransitioningFromGame ? [] : activeRound.teachIds,
+          overflowPool: allWords,
+          masteredChance: 0.2,
         }
       );
 
@@ -465,24 +483,33 @@ export default function App() {
     playVictory(progress.muted);
     triggerBurst('victory', 0.5, 0.5);
     setView('round-complete');
-  }, [activeRound, activeStageWordList.length, earnNewStickers, getPoolForSet, progress, roundBestStreak, triggerBurst]);
+  }, [activeRound, activeStageWordList.length, allWords, earnNewStickers, getPoolForSet, progress, roundBestStreak, triggerBurst]);
 
   // --- Free Play Standalone Mini-Game Round ---
   const startRound = useCallback(
     (gameId: MiniGameId, setOverride?: WordSetId | 'mixed') => {
       stopSpeech();
-      const targetSet = setOverride ?? selectedSet;
-      if (setOverride) setSelectedSet(setOverride);
+      let targetSet = setOverride ?? selectedSet;
+      if (!setOverride && targetSet !== 'mixed') {
+        const curPool = getPoolForSet(targetSet);
+        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < 3);
+        if (!hasNonMastered) {
+          targetSet = findNextActiveSet(allWords, progress.wordsMastered);
+        }
+      }
+      setSelectedSet(targetSet);
       const pool = getPoolForSet(targetSet);
 
       const chosen = selectSrsWords(
         pool,
         progress,
-        Math.min(FREE_PLAY_SIZE, pool.length),
+        Math.min(FREE_PLAY_SIZE, allWords.length),
         {
           minUnstarred: 3,
           maxMastered: 1,
           excludeIds: lastFreePlayIds,
+          overflowPool: allWords,
+          masteredChance: 0.2,
         }
       );
       setLastFreePlayIds(chosen.map((w) => w.id));
@@ -571,9 +598,55 @@ export default function App() {
     }));
   };
 
+  const applyStudentSwitch = useCallback((nextProgress: PlayerProgress) => {
+    stopSpeech();
+    // Flush the outgoing student's latest profile before switching
+    if (progress.username.trim().length > 0) {
+      saveProgress(progress);
+    }
+    setProgress(nextProgress);
+    setProfileEpoch((e) => e + 1);
+    setSelectedSet(
+      findNextActiveSet([...UFLI_WORDS, ...nextProgress.customWords], nextProgress.wordsMastered)
+    );
+    setTestWords([]);
+    setTestKnown([]);
+    setTestMissed([]);
+    setRoundWords([]);
+    setRoundPool([]);
+    setWordIndex(0);
+    setLastFreePlayIds([]);
+    setRoundStars(0);
+    setRoundStreak(0);
+    setRoundBestStreak(0);
+    setRoundFirstTryCount(0);
+    setRoundTotalChecks(0);
+    setSummaryStickerIds([]);
+    setView('home');
+  }, [progress]);
+
+  const handleResetWordBank = useCallback(() => {
+    stopSpeech();
+    setProgress((prev) => ({
+      ...prev,
+      wordsMastered: {},
+      customWords: [],
+      srsRoundCounter: 0,
+      activeRound: null,
+    }));
+    setProfileEpoch((e) => e + 1);
+    setSelectedSet('set-1');
+    setTestWords([]);
+    setTestKnown([]);
+    setTestMissed([]);
+    setRoundWords([]);
+    setWordIndex(0);
+    setLastFreePlayIds([]);
+  }, []);
+
   const handleResetProgress = () => {
     const fresh = defaultProgress();
-    setProgress({ ...fresh, muted: progress.muted });
+    applyStudentSwitch({ ...fresh, muted: progress.muted, showHeartHints: progress.showHeartHints });
   };
 
   const masteredCount = Object.values(progress.wordsMastered).filter((w) => w.stars >= 3).length;
@@ -607,9 +680,9 @@ export default function App() {
           onUpdateUsername={(name) =>
             setProgress((prev) => ({ ...prev, username: name }))
           }
-          onLoadProgress={(loaded) => setProgress(loaded)}
+          onLoadProgress={(loaded) => applyStudentSwitch(loaded)}
           onNewStudent={(name) =>
-            setProgress({
+            applyStudentSwitch({
               ...defaultProgress(name),
               muted: progress.muted,
               showHeartHints: progress.showHeartHints,
@@ -867,7 +940,7 @@ export default function App() {
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <User size={15} />
-                  {progress.username ? `${progress.username} · Save Code` : 'Name / Save Code'}
+                  {progress.username ? `${progress.username} · Switch Student` : 'Name / New Student'}
                 </button>
                 <span aria-hidden="true" className="text-line">|</span>
                 <button
@@ -933,7 +1006,9 @@ export default function App() {
                         {set.title}
                       </span>
                       <span className="text-xs text-ink-muted tabular-nums">
-                        {doneInSet} / {wordsInSet.length} mastered
+                        {doneInSet >= wordsInSet.length && wordsInSet.length > 0
+                          ? `All ${wordsInSet.length} mastered (3★)`
+                          : `${doneInSet} / ${wordsInSet.length} mastered`}
                       </span>
                     </button>
                   );
@@ -1546,10 +1621,12 @@ export default function App() {
 
         {view === 'words' && (
           <WordBankView
+            key={`wb-${profileEpoch}-${progress.username.trim().toLowerCase() || 'guest'}`}
             progress={progress}
             onAddCustomWord={handleAddCustomWord}
             onDeleteCustomWord={handleDeleteCustomWord}
             onPracticeSet={(setId) => startFullRound(setId)}
+            onResetWordBank={handleResetWordBank}
           />
         )}
 

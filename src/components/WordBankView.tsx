@@ -10,6 +10,7 @@ interface WordBankViewProps {
   onAddCustomWord: (word: UfliWord) => void;
   onDeleteCustomWord: (id: string) => void;
   onPracticeSet: (setId: WordSetId) => void;
+  onResetWordBank: () => void;
 }
 
 export function WordBankView({
@@ -17,10 +18,12 @@ export function WordBankView({
   onAddCustomWord,
   onDeleteCustomWord,
   onPracticeSet,
+  onResetWordBank,
 }: WordBankViewProps) {
   const [filterSet, setFilterSet] = useState<WordSetId | 'all'>('all');
   const [selectedWord, setSelectedWord] = useState<UfliWord | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [newWordText, setNewWordText] = useState('');
   const [newSentence, setNewSentence] = useState('');
   const [heartIndexes, setHeartIndexes] = useState<number[]>([]);
@@ -64,17 +67,53 @@ export function WordBankView({
             Heart Word Bank
           </h1>
           <p className="mt-1.5 text-ink-muted max-w-xl">
-            Tap any card to hear the word aloud and see which letters make a surprise sound we learn by heart.
+            {progress.username
+              ? `Showing stars and custom words for ${progress.username}. `
+              : 'Each student can start their own fresh word bank under Name / Save Code. '}
+            Tap any card to hear the word aloud and see its tricky heart letters.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAddForm((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Plus size={17} />
-          Add Custom Word
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {confirmReset ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetWordBank();
+                  setSelectedWord(null);
+                  setFilterSet('all');
+                  setConfirmReset(false);
+                }}
+                className="px-3.5 py-2.5 rounded-xl bg-heart text-white font-display font-semibold text-sm hover:opacity-95 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Confirm Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="px-3 py-2.5 text-sm font-medium text-ink-muted hover:text-ink cursor-pointer"
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="px-3.5 py-2.5 rounded-xl bg-surface border border-line text-ink-muted text-sm font-medium hover:text-heart hover:border-heart/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Reset Word Bank
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowAddForm((v) => !v)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus size={17} />
+            Add Custom Word
+          </button>
+        </div>
       </div>
 
       {/* Add Custom Word Panel */}

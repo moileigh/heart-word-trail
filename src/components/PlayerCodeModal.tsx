@@ -51,9 +51,49 @@ export function PlayerCodeModal({
     e.preventDefault();
     const cleaned = nameInput.trim();
     if (!cleaned) return;
+    const key = cleaned.toLowerCase();
+    const currentKey = progress.username.trim().toLowerCase();
+    const profiles = loadProfiles();
+
+    // If they typed the name of a different existing saved student, switch to that student's own Word Bank
+    if (profiles[key] && key !== currentKey) {
+      onLoadProgress({
+        ...profiles[key],
+        muted: progress.muted,
+        showHeartHints: progress.showHeartHints,
+      });
+      setNameInput(profiles[key].username);
+      setProfilesVersion((v) => v + 1);
+      setStatusMsg({
+        kind: 'ok',
+        text: `Switched to "${profiles[key].username}" with their own word bank.`,
+      });
+      return;
+    }
+
+    // If a student is already signed in and someone types a DIFFERENT new name,
+    // start a fresh student profile so the word bank resets cleanly instead of copying 3-star words!
+    if (currentKey && key !== currentKey) {
+      onNewStudent(cleaned);
+      setProfilesVersion((v) => v + 1);
+      setStatusMsg({
+        kind: 'ok',
+        text: `Started a fresh word bank for "${cleaned}". Previous student was saved.`,
+      });
+      return;
+    }
+
     onUpdateUsername(cleaned);
     setProfilesVersion((v) => v + 1);
     setStatusMsg({ kind: 'ok', text: `Saved profile name "${cleaned}" on this device.` });
+  };
+
+  const handleRenameCurrent = () => {
+    const cleaned = nameInput.trim();
+    if (!cleaned) return;
+    onUpdateUsername(cleaned);
+    setProfilesVersion((v) => v + 1);
+    setStatusMsg({ kind: 'ok', text: `Renamed current profile to "${cleaned}".` });
   };
 
   const handleSwitchProfile = (profile: PlayerProgress) => {
@@ -73,8 +113,12 @@ export function PlayerCodeModal({
     }
     onNewStudent(cleaned);
     setProfilesVersion((v) => v + 1);
-    setStatusMsg({ kind: 'ok', text: `Started a fresh trail for "${cleaned}".` });
+    setStatusMsg({ kind: 'ok', text: `Started a fresh word bank and trail for "${cleaned}".` });
   };
+
+  const typedKey = nameInput.trim().toLowerCase();
+  const currentKey = progress.username.trim().toLowerCase();
+  const isDifferentName = Boolean(currentKey && typedKey && typedKey !== currentKey);
 
   const handleImportCode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,7 +198,7 @@ export function PlayerCodeModal({
               type="submit"
               className="px-4 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors cursor-pointer"
             >
-              Save Name
+              {isDifferentName ? 'Switch / Start Fresh' : 'Save Name'}
             </button>
             <button
               type="button"
@@ -164,6 +208,18 @@ export function PlayerCodeModal({
               New Student
             </button>
           </div>
+          {isDifferentName && (
+            <p className="text-xs text-ink-muted">
+              Switching saves &ldquo;{progress.username}&rdquo; and resets the word bank for &ldquo;{nameInput.trim()}&rdquo;.{' '}
+              <button
+                type="button"
+                onClick={handleRenameCurrent}
+                className="underline text-teal hover:text-teal-dark cursor-pointer"
+              >
+                Just rename &ldquo;{progress.username}&rdquo; instead
+              </button>
+            </p>
+          )}
         </form>
 
         {/* Saved Profiles on this Device */}
