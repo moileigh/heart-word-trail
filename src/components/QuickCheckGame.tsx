@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, HelpCircle, Sparkles, Check, Compass } from 'lucide-react';
-import { UfliWord, pickFreshSentence, shuffle } from '../data/ufliWords';
+import { UfliWord, pickFreshSentence, pickSafeDistractors, shuffle } from '../data/ufliWords';
 import { playCorrect, playTileTap, speakText } from '../utils/audio';
 import { mascotOwlImg } from '../assets/images';
 
@@ -38,7 +38,7 @@ export function QuickCheckGame({
   const choices = useMemo(() => {
     if (!currentWord) return [];
     const pool = allPool.length >= 6 ? allPool : words;
-    const distractors = shuffle(pool.filter((w) => w.id !== currentWord.id)).slice(0, 3);
+    const distractors = pickSafeDistractors(currentWord, pool, 3);
     return shuffle([currentWord, ...distractors]);
   }, [currentWord, allPool, words]);
 

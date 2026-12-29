@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Volume2, Star, Heart, Plus, Trash2, Play } from 'lucide-react';
 import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from '../data/ufliWords';
-import { PlayerProgress, buildCustomWord } from '../data/stickers';
+import { MASTERY_STARS, PlayerProgress, buildCustomWord } from '../data/stickers';
 import { speakText } from '../utils/audio';
 import { HeartWordDisplay } from './HeartWordDisplay';
 
@@ -254,7 +254,7 @@ export function WordBankView({
               <span>{selectedWord.lesson}</span>
               <span aria-hidden="true">·</span>
               <span>
-                {progress.wordsMastered[selectedWord.id]?.stars || 0} of 3 mastery stars
+                {progress.wordsMastered[selectedWord.id]?.stars || 0} of {MASTERY_STARS} mastery stars
               </span>
             </div>
             <HeartWordDisplay word={selectedWord} size="lg" showNotes />
@@ -314,13 +314,13 @@ export function WordBankView({
                     : 'border-line hover:border-teal/50 hover:-translate-y-0.5'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs text-ink-muted">
-                  <span>{w.lesson}</span>
-                  <div className="flex items-center gap-0.5" aria-label={`${stars} of 3 stars`}>
-                    {[1, 2, 3].map((n) => (
+                <div className="flex items-center justify-between gap-1 text-xs text-ink-muted">
+                  <span className="truncate">{w.lesson}</span>
+                  <div className="flex items-center gap-0.5 shrink-0" aria-label={`${stars} of ${MASTERY_STARS} stars`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
                       <Star
                         key={n}
-                        size={12}
+                        size={11}
                         className={
                           n <= stars
                             ? 'text-amber fill-amber'

@@ -1,5 +1,5 @@
 import { Lock, Check, RotateCcw, Gift } from 'lucide-react';
-import { PlayerProgress, STICKERS } from '../data/stickers';
+import { MASTERY_STARS, PlayerProgress, STICKERS } from '../data/stickers';
 import { StickerArt } from './StickerArt';
 import { stickerAlbumImg } from '../assets/images';
 
@@ -14,7 +14,7 @@ export function StickerBookView({
   onResetProgress,
   onRevealSticker,
 }: StickerBookViewProps) {
-  const masteredCount = Object.values(progress.wordsMastered).filter((w) => w.stars >= 3).length;
+  const masteredCount = Object.values(progress.wordsMastered).filter((w) => w.stars >= MASTERY_STARS).length;
   const revealedCount = progress.unlockedStickers.filter(
     (id) => !progress.pendingRevealIds.includes(id)
   ).length;

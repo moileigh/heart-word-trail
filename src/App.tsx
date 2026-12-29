@@ -17,6 +17,7 @@ import {
 import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from './data/ufliWords';
 import {
   ActiveFullRound,
+  MASTERY_STARS,
   MiniGameId,
   PlayerProgress,
   RoundStageId,
@@ -222,11 +223,11 @@ export default function App() {
     (setOverride?: WordSetId | 'mixed') => {
       stopSpeech();
       let targetSet = setOverride ?? selectedSet;
-      // If no explicit set override and the current set is completely 3-star mastered,
+      // If no explicit set override and the current set is completely 5-star mastered,
       // automatically move down the Word Bank to the next set with unstarred words!
       if (!setOverride && targetSet !== 'mixed') {
         const curPool = getPoolForSet(targetSet);
-        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < 3);
+        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < MASTERY_STARS);
         if (!hasNonMastered) {
           targetSet = findNextActiveSet(allWords, progress.wordsMastered);
         }
@@ -286,7 +287,7 @@ export default function App() {
       }
 
       const setPool = getPoolForSet(selectedSet);
-      // Strictly never teach words that already have 3 stars!
+      // Strictly never teach words that already have 5 stars!
       const teachWords = selectTeachCandidates(
         missed,
         known,
@@ -296,7 +297,7 @@ export default function App() {
       );
 
       // Select initial mini-game batch with SRS:
-      // at least 3 zero-star words (until none remain), plus due words & max 1 occasional 3-star word
+      // at least 3 zero-star words (until none remain), plus due words & max 1 occasional 5-star word
       const updatedProgressSnapshot = {
         wordsMastered: updatedMastered,
         srsRoundCounter: currentRound,
@@ -317,7 +318,7 @@ export default function App() {
       const bonusStars = known.length;
       setRoundStars((s) => s + bonusStars);
 
-      // Skip the Teach stage completely if every word in the set already has 3 stars
+      // Skip the Teach stage completely if every word in the set already has 5 stars
       const nextStage: RoundStageId = teachWords.length > 0 ? 'teach' : 'bubble-pop';
 
       const nextRound: ActiveFullRound = {
@@ -492,7 +493,7 @@ export default function App() {
       let targetSet = setOverride ?? selectedSet;
       if (!setOverride && targetSet !== 'mixed') {
         const curPool = getPoolForSet(targetSet);
-        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < 3);
+        const hasNonMastered = curPool.some((w) => (progress.wordsMastered[w.id]?.stars || 0) < MASTERY_STARS);
         if (!hasNonMastered) {
           targetSet = findNextActiveSet(allWords, progress.wordsMastered);
         }
@@ -649,7 +650,7 @@ export default function App() {
     applyStudentSwitch({ ...fresh, muted: progress.muted, showHeartHints: progress.showHeartHints });
   };
 
-  const masteredCount = Object.values(progress.wordsMastered).filter((w) => w.stars >= 3).length;
+  const masteredCount = Object.values(progress.wordsMastered).filter((w) => w.stars >= MASTERY_STARS).length;
   const currentWord = roundWords[wordIndex];
   const activeGameMeta = MINI_GAMES.find((g) => g.id === activeGame) || MINI_GAMES[0];
   const isInActivity = view === 'playing' || view === 'full-round';
@@ -988,7 +989,7 @@ export default function App() {
                   const selected = selectedSet === set.id;
                   const wordsInSet = allWords.filter((w) => w.setId === set.id);
                   const doneInSet = wordsInSet.filter(
-                    (w) => (progress.wordsMastered[w.id]?.stars || 0) >= 3
+                    (w) => (progress.wordsMastered[w.id]?.stars || 0) >= MASTERY_STARS
                   ).length;
                   return (
                     <button
@@ -1007,7 +1008,7 @@ export default function App() {
                       </span>
                       <span className="text-xs text-ink-muted tabular-nums">
                         {doneInSet >= wordsInSet.length && wordsInSet.length > 0
-                          ? `All ${wordsInSet.length} mastered (3★)`
+                          ? `All ${wordsInSet.length} mastered (${MASTERY_STARS}★)`
                           : `${doneInSet} / ${wordsInSet.length} mastered`}
                       </span>
                     </button>
@@ -1297,12 +1298,12 @@ export default function App() {
             <div>
               <p className="text-sm font-medium text-teal">
                 {teachWordsList.length === 0
-                  ? 'Step 1 Complete · All 3-Star Words!'
+                  ? `Step 1 Complete · All ${MASTERY_STARS}-Star Words!`
                   : 'Step 1 Complete · Next: Teach Words'}
               </p>
               <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-ink">
                 {teachWordsList.length === 0
-                  ? 'Every word in this set already has 3 stars!'
+                  ? `Every word in this set already has ${MASTERY_STARS} stars!`
                   : testMissed.length === 0
                     ? `You aced the test! Let's review ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} and play.`
                     : `Great try! Now let's learn ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} first.`}
@@ -1338,7 +1339,7 @@ export default function App() {
                 </div>
                 <p className="text-sm text-ink leading-relaxed">
                   {teachWordsList.length === 0
-                    ? `We skipped teaching 3-star words — jump straight into the 4 games for a fun review!`
+                    ? `We skipped teaching ${MASTERY_STARS}-star words — jump straight into the 4 games for a fun review!`
                     : testMissed.length === 0
                       ? `We picked ${teachWordsList.length} non-mastered ${teachWordsList.length === 1 ? 'word' : 'words'} to practice, then fresh words rotate across every mini-game.`
                       : `We will teach ${teachWordsList.length} tricky ${teachWordsList.length === 1 ? 'word' : 'words'} first, then rotate fresh sight words across all 4 mini-games.`}

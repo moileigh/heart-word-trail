@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, HelpCircle, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, pickFreshSentence, shuffle } from '../../data/ufliWords';
+import { UfliWord, pickFreshSentence, pickSafeDistractors, shuffle } from '../../data/ufliWords';
 import { playBubblePop, playCorrect, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 import { bubbleMeadowImg } from '../../assets/images';
@@ -43,7 +43,7 @@ export function BubblePopGame({
 
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
   const options = useMemo(() => {
-    const others = shuffle(pool.filter((w) => w.id !== word.id)).slice(0, 5);
+    const others = pickSafeDistractors(word, pool, 5);
     return shuffle([word, ...others]);
   }, [word, pool]);
 

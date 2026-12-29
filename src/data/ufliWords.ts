@@ -822,3 +822,83 @@ export function shuffle<T>(arr: T[]): T[] {
   }
   return copy;
 }
+
+// Groups of English homophones (and near-identical spoken forms) to keep off the same game screen
+const HOMOPHONE_GROUPS: string[][] = [
+  ['to', 'two', 'too'],
+  ['there', 'their', 'theyre'],
+  ['where', 'wear'],
+  ['one', 'won'],
+  ['some', 'sum'],
+  ['would', 'wood'],
+  ['your', 'youre'],
+  ['are', 'our', 'hour'],
+  ['be', 'bee'],
+  ['see', 'sea'],
+  ['by', 'buy', 'bye'],
+  ['no', 'know'],
+  ['new', 'knew'],
+  ['right', 'write'],
+  ['for', 'four', 'fore'],
+  ['hear', 'here'],
+  ['ate', 'eight'],
+  ['whose', 'whos'],
+  ['do', 'due', 'dew'],
+  ['you', 'ewe'],
+  ['son', 'sun'],
+  ['pair', 'pear'],
+  ['blue', 'blew'],
+  ['made', 'maid'],
+  ['road', 'rode'],
+  ['read', 'red'],
+  ['week', 'weak'],
+  ['meet', 'meat'],
+  ['peace', 'piece'],
+  ['sail', 'sale'],
+  ['tale', 'tail'],
+  ['wait', 'weight'],
+  ['which', 'witch'],
+  ['knight', 'night'],
+  ['not', 'knot'],
+];
+
+const normalizeWordKey = (text: string) =>
+  text.trim().toLowerCase().replace(/[^a-z]/g, '');
+
+export function areHomophones(a: string, b: string): boolean {
+  const ka = normalizeWordKey(a);
+  const kb = normalizeWordKey(b);
+  if (!ka || !kb) return false;
+  if (ka === kb) return true;
+  return HOMOPHONE_GROUPS.some((group) => group.includes(ka) && group.includes(kb));
+}
+
+/**
+ * Picks up to `count` distractors from `pool` (falling back to UFLI_WORDS if needed),
+ * ensuring no distractor is the target word or a homophone of the target or another distractor.
+ */
+export function pickSafeDistractors(
+  target: UfliWord,
+  pool: UfliWord[],
+  count: number
+): UfliWord[] {
+  const chosen: UfliWord[] = [];
+  const tryAdd = (candidates: UfliWord[]) => {
+    for (const candidate of shuffle(candidates)) {
+      if (chosen.length >= count) break;
+      if (candidate.id === target.id) continue;
+      if (areHomophones(candidate.word, target.word)) continue;
+      if (chosen.some((c) => c.id === candidate.id || areHomophones(c.word, candidate.word))) {
+        continue;
+      }
+      chosen.push(candidate);
+    }
+  };
+
+  tryAdd(pool);
+  if (chosen.length < count) {
+    tryAdd(UFLI_WORDS);
+  }
+  return chosen;
+}
+
