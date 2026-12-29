@@ -570,8 +570,7 @@ export default function App() {
   const getNextButtonLabel = () => {
     if (!activeRound) return 'Next Word';
     if (activeRound.stageWordIndex + 1 < activeStageWordList.length) {
-      const nextWord = activeStageWordList[activeRound.stageWordIndex + 1];
-      return `Next Word: "${nextWord.word}"`;
+      return 'Next Word';
     }
     if (nextRoundStage) return `Next Game: ${nextRoundStage.label}`;
     return 'Finish Round & Get Stickers';
@@ -1227,26 +1226,12 @@ export default function App() {
               <div className="rounded-2xl bg-heart-soft/55 border border-heart/25 p-5 flex flex-col gap-3">
                 <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-heart tabular-nums">
                   <Heart size={15} className="fill-heart" />
-                  Teach First ({teachWordsList.length}) · Round Mix ({focusWordsList.length})
+                  Ready to Practice ({focusWordsList.length} words)
                 </div>
-                <ol className="flex flex-wrap gap-2">
-                  {focusWordsList.map((w, idx) => {
-                    const isTeach = teachWordsList.some((tw) => tw.id === w.id);
-                    return (
-                      <li
-                        key={w.id}
-                        className={`px-3 py-1 rounded-lg bg-surface border font-reading font-bold text-base text-ink ${
-                          isTeach ? 'border-heart/45' : 'border-teal/25'
-                        }`}
-                      >
-                        <span className="text-xs text-ink-muted mr-1">{idx + 1}.</span>
-                        {w.word}
-                      </li>
-                    );
-                  })}
-                </ol>
-                <p className="text-xs text-ink-muted">
-                  Missed words are taught first, then mixed with other sight words across all 4 mini-games.
+                <p className="text-sm text-ink leading-relaxed">
+                  {testMissed.length === 0
+                    ? `We picked ${focusWordsList.length} fun sight words to review and play across every mini-game.`
+                    : `We will teach ${teachWordsList.length} tricky ${teachWordsList.length === 1 ? 'word' : 'words'} first, then mix in other sight words as a surprise across all 4 mini-games.`}
                 </p>
               </div>
             </div>
@@ -1560,9 +1545,9 @@ export default function App() {
             </div>
 
             <div className="rounded-2xl border border-line bg-surface p-6 flex flex-col gap-2">
-              <h2 className="font-display font-bold text-lg text-ink">Usernames, Save Codes &amp; Mystery Stickers</h2>
+              <h2 className="font-display font-bold text-lg text-ink">Usernames, 3-Word Save Codes &amp; Mystery Stickers</h2>
               <p className="text-sm text-ink-muted leading-relaxed">
-                Click &ldquo;Name / Save Code&rdquo; on the home screen to save student profiles by username or copy a portable save code (`HWT1-...`) to pick up progress on any device. There are 24 mystery stickers to earn through steady rounds, streaks, and mastered words.
+                Click &ldquo;Name / Save Code&rdquo; on the home screen to save student profiles by username or write down a simple 3-word CVCC save code to pick up progress on any device. There are 24 mystery stickers to earn through steady rounds, streaks, and mastered words.
               </p>
             </div>
           </div>

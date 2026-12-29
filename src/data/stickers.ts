@@ -1,4 +1,5 @@
-import { UfliWord, WordPart } from './ufliWords';
+import { UFLI_WORDS, UfliWord, WordPart } from './ufliWords';
+import { CODE_WORDS } from './codeWords';
 
 export type MiniGameId = 'bubble-pop' | 'tile-builder' | 'heart-detective' | 'sentence-bridge';
 
@@ -203,6 +204,7 @@ export const STICKERS: StickerDef[] = [
 
 const STORAGE_KEY = 'heart-word-trail-progress-v1';
 const PROFILES_KEY = 'heart-word-trail-profiles-v1';
+const WORDCODES_KEY = 'heart-word-trail-wordcodes-v1';
 
 export function defaultProgress(username = ''): PlayerProgress {
   return {
@@ -318,22 +320,124 @@ export function removeProfile(nameKey: string) {
   }
 }
 
-// --- Portable Save Code (Works offline & across devices!) ---
-function checksum(str: string): string {
-  let sum = 0;
-  for (let i = 0; i < str.length; i++) {
-    sum = (sum * 31 + str.charCodeAt(i)) % 1296; // 36^2
+// --- Kid-Friendly 3-Word CVCC Save Code (24 exact bits + verbatim local lookup) ---
+const WORD_INDEX_MAP = new Map<string, number>();
+CODE_WORDS.forEach((w, i) => WORD_INDEX_MAP.set(w, i));
+
+function packChecksum3(val: number): number {
+  let h = 5;
+  let n = val;
+  for (let i = 0; i < 6; i++) {
+    h = (h * 7 + (n & 0x0f)) % 8;
+    n = Math.floor(n / 16);
   }
-  return sum.toString(36).toUpperCase().padStart(2, '0');
+  return h & 0x07;
 }
 
-function toBase64Url(input: string): string {
-  const bytes = new TextEncoder().encode(input);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+function packToThreeWords(p: PlayerProgress): string {
+  const stars = Math.min(255, Math.max(0, Math.round(p.totalStars))); // 8 bits (0..255)
+  const rounds = Math.min(15, Math.max(0, Math.round(p.roundsCompleted))); // 4 bits (0..15)
+  const streak = Math.min(15, Math.max(0, Math.round(p.bestStreak))); // 4 bits (0..15)
+  const mastered = Math.min(31, Math.max(0, masteredCount(p))); // 5 bits (0..31)
+
+  // Compose 21 payload bits
+  let data = stars; // bits 0..7
+  data += rounds * 256; // bits 8..11 (2^8)
+  data += streak * 4096; // bits 12..15 (2^12)
+  data += mastered * 65536; // bits 16..20 (2^16)
+
+  const check = packChecksum3(data); // bits 21..23 (3 bits)
+  let full = data + check * 2097152; // 2^21
+
+  const words: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const idx = full % 256;
+    full = Math.floor(full / 256);
+    // Lightly scramble each slot so even fresh scores read as varied CVCC words
+    const scrambled = (idx + i * 73) % 256;
+    words.push(CODE_WORDS[scrambled]);
   }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return words.join('-');
+}
+
+function unpackFromThreeWords(words: string[]): PlayerProgress | null {
+  if (words.length !== 3) return null;
+  let full = 0;
+  let mult = 1;
+  for (let i = 0; i < 3; i++) {
+    const scrambled = WORD_INDEX_MAP.get(words[i]);
+    if (scrambled === undefined) return null;
+    const idx = (scrambled - i * 73 + 256) % 256;
+    full += idx * mult;
+    mult *= 256;
+  }
+
+  const check = Math.floor(full / 2097152) % 8;
+  const data = full % 2097152;
+  if (packChecksum3(data) !== check) return null;
+
+  const stars = data % 256;
+  const rounds = Math.floor(data / 256) % 16;
+  const streak = Math.floor(data / 4096) % 16;
+  const mastered = Math.floor(data / 65536) % 32;
+
+  const wordsMastered: Record<string, WordProgress> = {};
+  for (let i = 0; i < Math.min(mastered, UFLI_WORDS.length); i++) {
+    const w = UFLI_WORDS[i];
+    wordsMastered[w.id] = { attempts: 3, correct: 3, stars: 3 };
+  }
+
+  const restored: PlayerProgress = normalizeProgress({
+    totalStars: stars,
+    roundsCompleted: rounds,
+    bestStreak: streak,
+    quickChecksCompleted: rounds,
+    wordsTaughtCount: Math.max(rounds * 2, mastered),
+    wordsMastered,
+    gamesPlayed: {
+      'bubble-pop': rounds,
+      'heart-detective': rounds,
+      'tile-builder': rounds,
+      'sentence-bridge': rounds,
+    },
+    activeRound: null,
+  });
+
+  // Automatically unlock every sticker milestone earned by the restored stats
+  restored.unlockedStickers = STICKERS.filter((s) => s.check(restored)).map((s) => s.id);
+  return restored;
+}
+
+function loadWordCodeStore(): Record<string, Partial<PlayerProgress>> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(WORDCODES_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, Partial<PlayerProgress>>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function encodeSaveCode(p: PlayerProgress): string {
+  const code = packToThreeWords(p);
+  if (typeof window !== 'undefined') {
+    try {
+      const store = loadWordCodeStore();
+      store[code] = { ...p, activeRound: null };
+      window.localStorage.setItem(WORDCODES_KEY, JSON.stringify(store));
+    } catch {
+      // ignore storage quota
+    }
+  }
+  return code;
+}
+
+function legacyChecksum(str: string): string {
+  let sum = 0;
+  for (let i = 0; i < str.length; i++) {
+    sum = (sum * 31 + str.charCodeAt(i)) % 1296;
+  }
+  return sum.toString(36).toUpperCase().padStart(2, '0');
 }
 
 function fromBase64Url(input: string): string {
@@ -347,66 +451,59 @@ function fromBase64Url(input: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-export function encodeSaveCode(p: PlayerProgress): string {
-  const payload = {
-    u: p.username.trim(),
-    s: p.totalStars,
-    r: p.roundsCompleted,
-    q: p.quickChecksCompleted,
-    t: p.wordsTaughtCount,
-    b: p.bestStreak,
-    m: p.wordsMastered,
-    g: p.gamesPlayed,
-    k: p.unlockedStickers,
-    p: p.pendingRevealIds,
-    c: p.customWords,
-  };
-  const body = toBase64Url(JSON.stringify(payload));
-  return `HWT1-${body}.${checksum(body)}`;
-}
-
 export function decodeSaveCode(rawCode: string): PlayerProgress | null {
-  try {
-    const cleaned = rawCode.trim().replace(/\s+/g, '');
-    if (!cleaned.startsWith('HWT1-')) return null;
-    const withoutPrefix = cleaned.slice(5);
-    const dotIdx = withoutPrefix.lastIndexOf('.');
-    if (dotIdx === -1) return null;
-    const body = withoutPrefix.slice(0, dotIdx);
-    const check = withoutPrefix.slice(dotIdx + 1).toUpperCase();
-    if (checksum(body) !== check) return null;
+  const trimmed = rawCode.trim();
+  if (!trimmed) return null;
 
-    const json = JSON.parse(fromBase64Url(body)) as {
-      u?: string;
-      s?: number;
-      r?: number;
-      q?: number;
-      t?: number;
-      b?: number;
-      m?: Record<string, WordProgress>;
-      g?: Record<MiniGameId, number>;
-      k?: string[];
-      p?: string[];
-      c?: UfliWord[];
-    };
-
-    return normalizeProgress({
-      username: json.u || '',
-      totalStars: typeof json.s === 'number' ? json.s : 0,
-      roundsCompleted: typeof json.r === 'number' ? json.r : 0,
-      quickChecksCompleted: typeof json.q === 'number' ? json.q : 0,
-      wordsTaughtCount: typeof json.t === 'number' ? json.t : 0,
-      bestStreak: typeof json.b === 'number' ? json.b : 0,
-      wordsMastered: json.m || {},
-      gamesPlayed: json.g,
-      unlockedStickers: Array.isArray(json.k) ? json.k : [],
-      pendingRevealIds: Array.isArray(json.p) ? json.p : [],
-      customWords: Array.isArray(json.c) ? json.c : [],
-      activeRound: null,
-    });
-  } catch {
-    return null;
+  // Support legacy HWT1-... codes seamlessly
+  if (trimmed.startsWith('HWT1-')) {
+    try {
+      const cleaned = trimmed.replace(/\s+/g, '').slice(5);
+      const dotIdx = cleaned.lastIndexOf('.');
+      if (dotIdx === -1) return null;
+      const body = cleaned.slice(0, dotIdx);
+      const check = cleaned.slice(dotIdx + 1).toUpperCase();
+      if (legacyChecksum(body) !== check) return null;
+      const json = JSON.parse(fromBase64Url(body)) as {
+        u?: string; s?: number; r?: number; q?: number; t?: number; b?: number;
+        m?: Record<string, WordProgress>; g?: Record<MiniGameId, number>;
+        k?: string[]; p?: string[]; c?: UfliWord[];
+      };
+      return normalizeProgress({
+        username: json.u || '',
+        totalStars: typeof json.s === 'number' ? json.s : 0,
+        roundsCompleted: typeof json.r === 'number' ? json.r : 0,
+        quickChecksCompleted: typeof json.q === 'number' ? json.q : 0,
+        wordsTaughtCount: typeof json.t === 'number' ? json.t : 0,
+        bestStreak: typeof json.b === 'number' ? json.b : 0,
+        wordsMastered: json.m || {},
+        gamesPlayed: json.g,
+        unlockedStickers: Array.isArray(json.k) ? json.k : [],
+        pendingRevealIds: Array.isArray(json.p) ? json.p : [],
+        customWords: Array.isArray(json.c) ? json.c : [],
+        activeRound: null,
+      });
+    } catch {
+      return null;
+    }
   }
+
+  // Parse 3-word CVCC save code (accepts spaces, dashes, commas, or mixed case)
+  const words = trimmed
+    .toLowerCase()
+    .split(/[\s,\-_]+/)
+    .filter(Boolean);
+  if (words.length !== 3) return null;
+  const normalizedKey = words.join('-');
+
+  // Prefer verbatim local snapshot on this device if present
+  const localStore = loadWordCodeStore();
+  if (localStore[normalizedKey]) {
+    return normalizeProgress(localStore[normalizedKey]);
+  }
+
+  // Otherwise decode mathematically across any device!
+  return unpackFromThreeWords(words);
 }
 
 export function buildCustomWord(word: string, sentence: string, heartIndexes: number[]): UfliWord {

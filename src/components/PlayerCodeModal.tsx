@@ -218,7 +218,7 @@ export function PlayerCodeModal({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
               <KeyRound size={16} className="text-amber" />
-              Your save code
+              Your 3-word save code
             </span>
             <button
               type="button"
@@ -226,33 +226,38 @@ export function PlayerCodeModal({
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline cursor-pointer"
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? 'Copied!' : 'Copy Code'}
+              {copied ? 'Copied!' : 'Copy Words'}
             </button>
           </div>
-          <textarea
-            readOnly
-            value={saveCode}
-            rows={2}
-            onFocus={(e) => e.currentTarget.select()}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-well/60 text-xs font-mono text-ink break-all focus:outline-2 focus:outline-teal"
-          />
+          <div className="rounded-2xl border-2 border-amber/35 bg-amber-soft/60 px-4 py-4 flex flex-wrap items-center justify-center gap-3">
+            {saveCode.split('-').map((word, idx) => (
+              <span
+                key={`${word}-${idx}`}
+                className="px-4 py-2 rounded-xl bg-surface border border-amber/30 font-reading font-bold text-2xl text-ink shadow-xs"
+              >
+                {word}
+              </span>
+            ))}
+          </div>
           <p className="text-xs text-ink-muted">
-            Write this down or copy it to pick up your stars, words, and stickers on another device.
+            Write down these 3 easy words to pick up your stars, stickers, and progress on another computer or tablet.
           </p>
         </div>
 
         {/* Section 3: Load Save Code */}
         <form onSubmit={handleImportCode} className="flex flex-col gap-2.5">
           <label className="text-sm font-semibold text-ink">
-            Have a save code? Load it here
+            Type your 3 save words here
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              placeholder="Paste HWT1-... code"
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-xs font-mono text-ink focus:outline-2 focus:outline-teal"
+              placeholder="e.g. lamp pond gift"
+              autoCapitalize="none"
+              autoCorrect="off"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-base font-reading text-ink focus:outline-2 focus:outline-teal"
             />
             <button
               type="submit"
