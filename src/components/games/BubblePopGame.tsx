@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, HelpCircle, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, shuffle } from '../../data/ufliWords';
+import { UfliWord, pickFreshSentence, shuffle } from '../../data/ufliWords';
 import { playBubblePop, playCorrect, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 import { bubbleMeadowImg } from '../../assets/images';
@@ -41,6 +41,7 @@ export function BubblePopGame({
   const [feedback, setFeedback] = useState<string>('Listen to the word, then pop the matching bubble.');
   const fieldRef = useRef<HTMLDivElement | null>(null);
 
+  const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
   const options = useMemo(() => {
     const others = shuffle(pool.filter((w) => w.id !== word.id)).slice(0, 5);
     return shuffle([word, ...others]);
@@ -98,7 +99,7 @@ export function BubblePopGame({
             type="button"
             onClick={() => {
               setShowSentence(true);
-              speakText(word.sentence, muted, 0.88);
+              speakText(activeSentence, muted, 0.88);
             }}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-line text-ink font-medium text-sm hover:bg-well/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
@@ -111,7 +112,7 @@ export function BubblePopGame({
 
       {showSentence && (
         <div className="px-4 py-3 rounded-xl bg-amber-soft/75 border border-amber/25 text-ink text-base animate-pop-in">
-          {word.sentence.replace(new RegExp(`\\b${word.word}\\b`, 'i'), '_____')}
+          {activeSentence.replace(new RegExp(`\\b${word.word}\\b`, 'i'), '_____')}
         </div>
       )}
 

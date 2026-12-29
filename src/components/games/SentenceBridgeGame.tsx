@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, blankSentence, shuffle } from '../../data/ufliWords';
+import { UfliWord, blankSentence, pickFreshSentence, shuffle } from '../../data/ufliWords';
 import { playCorrect, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 
@@ -28,7 +28,11 @@ export function SentenceBridgeGame({
   const [wrongId, setWrongId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('Choose the stepping stone word that completes the sentence.');
 
-  const { before, after } = useMemo(() => blankSentence(word), [word]);
+  const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
+  const { before, after } = useMemo(
+    () => blankSentence(word, activeSentence),
+    [word, activeSentence]
+  );
 
   const choices = useMemo(() => {
     const distractors = shuffle(pool.filter((w) => w.id !== word.id)).slice(0, 3);
@@ -56,7 +60,7 @@ export function SentenceBridgeGame({
       setFeedback('The bridge is complete!');
       playCorrect(muted);
       onResult(word, firstTry, ox, oy);
-      window.setTimeout(() => speakText(word.sentence, muted, 0.88), 260);
+      window.setTimeout(() => speakText(activeSentence, muted, 0.88), 260);
     } else {
       setFirstTry(false);
       setWrongId(candidate.id);
@@ -73,7 +77,7 @@ export function SentenceBridgeGame({
           type="button"
           onClick={() =>
             speakText(
-              solved ? word.sentence : `${before || ''} blank ${after || ''}`,
+              solved ? activeSentence : `${before || ''} blank ${after || ''}`,
               muted,
               0.88
             )

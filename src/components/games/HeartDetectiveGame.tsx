@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Heart, Check, ArrowRight } from 'lucide-react';
-import { UfliWord } from '../../data/ufliWords';
+import { UfliWord, pickFreshSentence } from '../../data/ufliWords';
 import { playCorrect, playTileTap, playWrong, speakText } from '../../utils/audio';
 
 interface GameProps {
@@ -21,6 +21,7 @@ export function HeartDetectiveGame({ word, muted, onResult, onNext, nextLabel = 
   const [feedback, setFeedback] = useState('Tap the tricky sound box(es) that we learn by heart.');
 
   const totalHeartsNeeded = word.parts.filter((p) => p.isHeart).length;
+  const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
 
   useEffect(() => {
     setSelected([]);
@@ -87,7 +88,7 @@ export function HeartDetectiveGame({ word, muted, onResult, onNext, nextLabel = 
 
       <div className="rounded-2xl border border-line bg-surface p-8 sm:p-12 flex flex-col items-center gap-8">
         <p className="text-center text-base text-ink-muted max-w-lg">
-          {word.sentence}
+          {activeSentence}
         </p>
 
         {/* Sound Part Cards */}

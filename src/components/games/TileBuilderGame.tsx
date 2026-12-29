@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Volume2, Eye, RotateCcw, Delete, Heart, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, shuffle } from '../../data/ufliWords';
+import { UfliWord, pickFreshSentence, shuffle } from '../../data/ufliWords';
 import { playCorrect, playTileTap, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 import { woodenBlocksImg } from '../../assets/images';
@@ -32,6 +32,7 @@ export function TileBuilderGame({
   nextLabel = 'Next Word',
 }: GameProps) {
   const letters = useMemo(() => word.word.toLowerCase().split(''), [word.word]);
+  const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
 
   const heartFlags = useMemo(() => {
     const flags: boolean[] = [];
@@ -87,7 +88,7 @@ export function TileBuilderGame({
         setFeedback(`You spelled "${word.word}"!`);
         playCorrect(muted);
         onResult(word, firstTry, 0.5, 0.45);
-        window.setTimeout(() => speakText(`${word.word}. ${word.sentence}`, muted, 0.86), 240);
+        window.setTimeout(() => speakText(`${word.word}. ${activeSentence}`, muted, 0.86), 240);
       } else {
         setFirstTry(false);
         setShakeBoard(true);
@@ -98,7 +99,7 @@ export function TileBuilderGame({
         }, 420);
       }
     },
-    [firstTry, muted, onResult, word]
+    [activeSentence, firstTry, muted, onResult, word]
   );
 
   const placeTile = useCallback(
@@ -210,7 +211,7 @@ export function TileBuilderGame({
           </button>
           <button
             type="button"
-            onClick={() => speakText(word.sentence, muted, 0.88)}
+            onClick={() => speakText(activeSentence, muted, 0.88)}
             className="px-3.5 py-2.5 text-sm font-medium text-teal hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             Hear Sentence
@@ -232,8 +233,8 @@ export function TileBuilderGame({
           {/* Sentence context */}
           <p className="text-center text-base sm:text-lg text-ink max-w-xl">
             {solved
-              ? word.sentence
-              : word.sentence.replace(new RegExp(`\\b${word.word}\\b`, 'i'), '_____')}
+              ? activeSentence
+              : activeSentence.replace(new RegExp(`\\b${word.word}\\b`, 'i'), '_____')}
           </p>
 
           {/* Peek hint overlay banner */}

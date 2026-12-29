@@ -14,16 +14,20 @@ import {
   Gift,
   User,
 } from 'lucide-react';
-import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId, shuffle } from './data/ufliWords';
+import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from './data/ufliWords';
 import {
   ActiveFullRound,
   MiniGameId,
   PlayerProgress,
   RoundStageId,
   STICKERS,
+  applyWordSrs,
   defaultProgress,
   loadProgress,
+  markWordMissedSrs,
   saveProgress,
+  selectSrsWords,
+  selectTeachCandidates,
 } from './data/stickers';
 import { playStickerUnlock, playVictory, speakText, stopSpeech } from './utils/audio';
 import { CelebrationBurst, BurstTrigger } from './components/CelebrationBurst';
@@ -125,6 +129,7 @@ export default function App() {
   const [roundWords, setRoundWords] = useState<UfliWord[]>([]);
   const [roundPool, setRoundPool] = useState<UfliWord[]>([]);
   const [wordIndex, setWordIndex] = useState(0);
+  const [lastFreePlayIds, setLastFreePlayIds] = useState<string[]>([]);
 
   const [burst, setBurst] = useState<BurstTrigger | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -221,7 +226,12 @@ export default function App() {
             ? 'Custom List'
             : (WORD_SETS.find((s) => s.id === targetSet) || WORD_SETS[0]).title;
 
-      const testBatch = shuffle(pool).slice(0, Math.min(TEST_WORDS_PER_ROUND, pool.length));
+      const testBatch = selectSrsWords(
+        pool,
+        progress,
+        Math.min(TEST_WORDS_PER_ROUND, pool.length),
+        { minUnstarred: 3, maxMastered: 1 }
+      );
       setTestWords(testBatch);
       setTestKnown([]);
       setTestMissed([]);
@@ -244,7 +254,7 @@ export default function App() {
       setProgress((prev) => ({ ...prev, activeRound: round }));
       setView('full-round');
     },
-    [getPoolForSet, selectedSet]
+    [getPoolForSet, progress, selectedSet]
   );
 
   const handleTestComplete = useCallback(
@@ -252,48 +262,55 @@ export default function App() {
       setTestKnown(known);
       setTestMissed(missed);
 
-      // Teach stage: missed words first (capped at 4), or 2 review words if they got 100%
-      const teachWords =
-        missed.length > 0
-          ? missed.slice(0, MAX_TEACH_WORDS_PER_ROUND)
-          : shuffle(known).slice(0, Math.min(2, known.length));
-
-      // Mini-game stage mix: include ALL teach/missed words PLUS other sight words from the set/pool
-      // so every round is longer and mixes new & familiar sight words!
-      const setPool = getPoolForSet(selectedSet);
-      const selectedIds = new Set(teachWords.map((w) => w.id));
-      const extrasFromSet = shuffle(setPool.filter((w) => !selectedIds.has(w.id)));
-      const extrasFromAll = shuffle(allWords.filter((w) => !selectedIds.has(w.id)));
-      const extraCandidates = [...extrasFromSet, ...extrasFromAll];
-      const mixedFocusWords = [...teachWords];
-      for (const candidate of extraCandidates) {
-        if (mixedFocusWords.length >= GAME_WORDS_PER_STAGE) break;
-        if (!mixedFocusWords.some((w) => w.id === candidate.id)) {
-          mixedFocusWords.push(candidate);
-        }
-      }
-
-      // Credit stars for words they already knew during the test
+      const currentRound = progress.srsRoundCounter || 0;
       const updatedMastered = { ...progress.wordsMastered };
       for (const kw of known) {
-        const cur = updatedMastered[kw.id] || { attempts: 0, correct: 0, stars: 0 };
-        updatedMastered[kw.id] = {
-          attempts: cur.attempts + 1,
-          correct: cur.correct + 1,
-          stars: Math.min(3, Math.max(cur.stars, 2)),
-        };
+        updatedMastered[kw.id] = applyWordSrs(updatedMastered[kw.id], true, currentRound);
       }
+      for (const mw of missed) {
+        updatedMastered[mw.id] = markWordMissedSrs(updatedMastered[mw.id], currentRound);
+      }
+
+      const setPool = getPoolForSet(selectedSet);
+      // Strictly never teach words that already have 3 stars!
+      const teachWords = selectTeachCandidates(
+        missed,
+        known,
+        setPool,
+        updatedMastered,
+        MAX_TEACH_WORDS_PER_ROUND
+      );
+
+      // Select initial mini-game batch with SRS:
+      // at least 3 zero-star words (until none remain), plus due words & max 1 occasional 3-star word
+      const updatedProgressSnapshot = {
+        wordsMastered: updatedMastered,
+        srsRoundCounter: currentRound,
+      };
+      const mixedFocusWords = selectSrsWords(
+        setPool,
+        updatedProgressSnapshot,
+        Math.min(GAME_WORDS_PER_STAGE, setPool.length),
+        {
+          minUnstarred: 3,
+          maxMastered: 1,
+          anchorIds: teachWords.map((w) => w.id),
+        }
+      );
 
       const bonusStars = known.length;
       setRoundStars((s) => s + bonusStars);
 
+      // Skip the Teach stage completely if every word in the set already has 3 stars
+      const nextStage: RoundStageId = teachWords.length > 0 ? 'teach' : 'bubble-pop';
+
       const nextRound: ActiveFullRound = {
         setId: selectedSet,
         setTitle: activeSetMeta.title,
-        stage: 'teach',
+        stage: nextStage,
         knownIds: known.map((w) => w.id),
         teachIds: teachWords.map((w) => w.id),
-        focusIds: shuffle(mixedFocusWords).map((w) => w.id),
+        focusIds: mixedFocusWords.map((w) => w.id),
         stageWordIndex: 0,
       };
 
@@ -315,13 +332,13 @@ export default function App() {
       }
       setView('test-transition');
     },
-    [activeSetMeta.title, allWords, earnNewStickers, getPoolForSet, progress, selectedSet, triggerBurst]
+    [activeSetMeta.title, earnNewStickers, getPoolForSet, progress, selectedSet, triggerBurst]
   );
 
   const activeRound = progress.activeRound;
   const teachWordsList = useMemo(() => {
     if (!activeRound) return [];
-    const ids = activeRound.teachIds?.length ? activeRound.teachIds : activeRound.focusIds;
+    const ids = activeRound.teachIds || [];
     return ids
       .map((id) => wordById.get(id))
       .filter((w): w is UfliWord => Boolean(w));
@@ -398,6 +415,22 @@ export default function App() {
 
     if (curStageIdx < FULL_ROUND_STAGES.length - 1) {
       const nextStage = FULL_ROUND_STAGES[curStageIdx + 1].id;
+      const setPool = getPoolForSet(activeRound.setId as WordSetId | 'mixed');
+      // Rotate words freshly between mini-game stages so Tile Builder & other stages stay varied,
+      // while still enforcing >=3 zero-star words (until none remain) and max 1 occasional 3-star word.
+      const isTransitioningFromGame = activeRound.stage !== 'test' && activeRound.stage !== 'teach';
+      const rotatedFocus = selectSrsWords(
+        setPool,
+        progress,
+        Math.min(GAME_WORDS_PER_STAGE, setPool.length),
+        {
+          minUnstarred: 3,
+          maxMastered: 1,
+          excludeIds: isTransitioningFromGame ? activeRound.focusIds : [],
+          anchorIds: isTransitioningFromGame ? [] : activeRound.teachIds,
+        }
+      );
+
       const nextProgress = earnNewStickers({
         ...progress,
         wordsTaughtCount: progress.wordsTaughtCount + taughtBump,
@@ -405,7 +438,7 @@ export default function App() {
         activeRound: {
           ...activeRound,
           stage: nextStage,
-          focusIds: shuffle(activeRound.focusIds),
+          focusIds: rotatedFocus.map((w) => w.id),
           stageWordIndex: 0,
         },
       }).next;
@@ -413,23 +446,13 @@ export default function App() {
       return;
     }
 
-    // Completed ALL 6 STAGES of the full round!
-    const updatedMastered = { ...progress.wordsMastered };
-    for (const fw of focusWordsList) {
-      const cur = updatedMastered[fw.id] || { attempts: 0, correct: 0, stars: 0 };
-      updatedMastered[fw.id] = {
-        attempts: cur.attempts + 1,
-        correct: cur.correct + 1,
-        stars: 3,
-      };
-    }
-
+    // Completed ALL stages of the full round -> advance SRS round counter so due intervals tick forward!
     const candidate: PlayerProgress = {
       ...progress,
       roundsCompleted: progress.roundsCompleted + 1,
+      srsRoundCounter: (progress.srsRoundCounter || 0) + 1,
       bestStreak: Math.max(progress.bestStreak, roundBestStreak),
       gamesPlayed: gamesPlayedNext,
-      wordsMastered: updatedMastered,
       activeRound: null,
     };
     const { next } = earnNewStickers(candidate);
@@ -442,7 +465,7 @@ export default function App() {
     playVictory(progress.muted);
     triggerBurst('victory', 0.5, 0.5);
     setView('round-complete');
-  }, [activeRound, activeStageWordList.length, earnNewStickers, focusWordsList, progress, roundBestStreak, triggerBurst]);
+  }, [activeRound, activeStageWordList.length, earnNewStickers, getPoolForSet, progress, roundBestStreak, triggerBurst]);
 
   // --- Free Play Standalone Mini-Game Round ---
   const startRound = useCallback(
@@ -452,12 +475,17 @@ export default function App() {
       if (setOverride) setSelectedSet(setOverride);
       const pool = getPoolForSet(targetSet);
 
-      const prioritized = [...shuffle(pool)].sort(
-        (a, b) =>
-          (progress.wordsMastered[a.id]?.stars || 0) -
-          (progress.wordsMastered[b.id]?.stars || 0)
+      const chosen = selectSrsWords(
+        pool,
+        progress,
+        Math.min(FREE_PLAY_SIZE, pool.length),
+        {
+          minUnstarred: 3,
+          maxMastered: 1,
+          excludeIds: lastFreePlayIds,
+        }
       );
-      const chosen = prioritized.slice(0, Math.min(FREE_PLAY_SIZE, prioritized.length));
+      setLastFreePlayIds(chosen.map((w) => w.id));
       const distractorPool = pool.length >= 6 ? pool : allWords;
 
       setActiveGame(gameId);
@@ -472,7 +500,7 @@ export default function App() {
       setSummaryStickerIds([]);
       setView('playing');
     },
-    [allWords, getPoolForSet, progress.wordsMastered, selectedSet]
+    [allWords, getPoolForSet, lastFreePlayIds, progress, selectedSet]
   );
 
   const handleWordResult = useCallback(
@@ -488,23 +516,15 @@ export default function App() {
       setRoundStreak(nextStreak);
       setRoundBestStreak((best) => Math.max(best, nextStreak));
 
-      setProgress((prev) => {
-        const cur = prev.wordsMastered[word.id] || { attempts: 0, correct: 0, stars: 0 };
-        const nextWordStars = Math.min(3, cur.stars + (firstTry ? 1 : cur.stars === 0 ? 1 : 0));
-        return {
-          ...prev,
-          totalStars: prev.totalStars + earned,
-          bestStreak: Math.max(prev.bestStreak, nextStreak),
-          wordsMastered: {
-            ...prev.wordsMastered,
-            [word.id]: {
-              attempts: cur.attempts + 1,
-              correct: cur.correct + 1,
-              stars: nextWordStars,
-            },
-          },
-        };
-      });
+      setProgress((prev) => ({
+        ...prev,
+        totalStars: prev.totalStars + earned,
+        bestStreak: Math.max(prev.bestStreak, nextStreak),
+        wordsMastered: {
+          ...prev.wordsMastered,
+          [word.id]: applyWordSrs(prev.wordsMastered[word.id], firstTry, prev.srsRoundCounter || 0),
+        },
+      }));
 
       triggerBurst('micro', originX, originY);
     },
@@ -521,6 +541,7 @@ export default function App() {
     const candidate: PlayerProgress = {
       ...progress,
       roundsCompleted: progress.roundsCompleted + 1,
+      srsRoundCounter: (progress.srsRoundCounter || 0) + 1,
       bestStreak: Math.max(progress.bestStreak, roundBestStreak),
       gamesPlayed: {
         ...progress.gamesPlayed,
@@ -1083,21 +1104,29 @@ export default function App() {
             {/* 6-Stage Progress Track */}
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-medium">
               {FULL_ROUND_STAGES.map((st, idx) => {
-                const done = idx < curRoundStageIdx;
+                const skipped =
+                  st.id === 'teach' && activeRound.stage !== 'test' && teachWordsList.length === 0;
+                const done = idx < curRoundStageIdx && !skipped;
                 const active = idx === curRoundStageIdx;
                 return (
                   <div key={st.id} className="flex flex-col gap-1">
                     <div
                       className={`h-2 rounded-full transition-colors ${
-                        done ? 'bg-teal' : active ? 'bg-amber' : 'bg-well'
+                        done ? 'bg-teal' : active ? 'bg-amber' : skipped ? 'bg-teal/35' : 'bg-well'
                       }`}
                     />
                     <span
                       className={`truncate ${
-                        done ? 'text-teal' : active ? 'text-ink font-semibold' : 'text-ink-muted'
+                        done
+                          ? 'text-teal'
+                          : active
+                            ? 'text-ink font-semibold'
+                            : skipped
+                              ? 'text-ink-muted/70'
+                              : 'text-ink-muted'
                       }`}
                     >
-                      {done ? '✓ ' : ''}{st.label}
+                      {done ? '✓ ' : skipped ? '— ' : ''}{st.label}
                     </span>
                   </div>
                 );
@@ -1192,12 +1221,16 @@ export default function App() {
 
             <div>
               <p className="text-sm font-medium text-teal">
-                Step 1 Complete · Next: Teach Words
+                {teachWordsList.length === 0
+                  ? 'Step 1 Complete · All 3-Star Words!'
+                  : 'Step 1 Complete · Next: Teach Words'}
               </p>
               <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-ink">
-                {testMissed.length === 0
-                  ? `You aced the test! Let's review ${teachWordsList.length} words and play.`
-                  : `Great try! Now let's learn ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} first.`}
+                {teachWordsList.length === 0
+                  ? 'Every word in this set already has 3 stars!'
+                  : testMissed.length === 0
+                    ? `You aced the test! Let's review ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} and play.`
+                    : `Great try! Now let's learn ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} first.`}
               </h1>
             </div>
 
@@ -1229,9 +1262,11 @@ export default function App() {
                   Ready to Practice ({focusWordsList.length} words)
                 </div>
                 <p className="text-sm text-ink leading-relaxed">
-                  {testMissed.length === 0
-                    ? `We picked ${focusWordsList.length} fun sight words to review and play across every mini-game.`
-                    : `We will teach ${teachWordsList.length} tricky ${teachWordsList.length === 1 ? 'word' : 'words'} first, then mix in other sight words as a surprise across all 4 mini-games.`}
+                  {teachWordsList.length === 0
+                    ? `We skipped teaching 3-star words — jump straight into the 4 games for a fun review!`
+                    : testMissed.length === 0
+                      ? `We picked ${teachWordsList.length} non-mastered ${teachWordsList.length === 1 ? 'word' : 'words'} to practice, then fresh words rotate across every mini-game.`
+                      : `We will teach ${teachWordsList.length} tricky ${teachWordsList.length === 1 ? 'word' : 'words'} first, then rotate fresh sight words across all 4 mini-games.`}
                 </p>
               </div>
             </div>
@@ -1241,7 +1276,9 @@ export default function App() {
               onClick={() => setView('full-round')}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-base hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer"
             >
-              Start Step 2: Teach Words
+              {teachWordsList.length === 0
+                ? 'Start Step 3: Bubble Pop'
+                : 'Start Step 2: Teach Words'}
               <ArrowRight size={18} />
             </button>
           </div>

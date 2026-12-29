@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, HelpCircle, Sparkles, Check, Compass } from 'lucide-react';
-import { UfliWord, shuffle } from '../data/ufliWords';
+import { UfliWord, pickFreshSentence, shuffle } from '../data/ufliWords';
 import { playCorrect, playTileTap, speakText } from '../utils/audio';
 import { mascotOwlImg } from '../assets/images';
 
@@ -30,6 +30,10 @@ export function QuickCheckGame({
   const [lastOutcome, setLastOutcome] = useState<'known' | 'practice' | null>(null);
 
   const currentWord = words[index];
+  const activeSentence = useMemo(
+    () => (currentWord ? pickFreshSentence(currentWord) : ''),
+    [currentWord]
+  );
 
   const choices = useMemo(() => {
     if (!currentWord) return [];
@@ -170,7 +174,7 @@ export function QuickCheckGame({
             </button>
             <button
               type="button"
-              onClick={() => speakText(currentWord.sentence, muted, 0.88)}
+              onClick={() => speakText(activeSentence, muted, 0.88)}
               className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-well/70 text-ink font-medium text-sm hover:bg-well transition-colors cursor-pointer"
             >
               <HelpCircle size={17} />

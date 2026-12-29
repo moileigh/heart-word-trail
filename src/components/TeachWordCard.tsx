@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Heart, ArrowRight, Check, Sparkles } from 'lucide-react';
-import { UfliWord } from '../data/ufliWords';
+import { UfliWord, pickFreshSentence } from '../data/ufliWords';
 import { playCorrect, playTileTap, speakText } from '../utils/audio';
 
 interface TeachWordCardProps {
@@ -23,17 +23,18 @@ export function TeachWordCard({
   const [saidTogether, setSaidTogether] = useState(false);
 
   const allPartsTapped = tappedParts.length === word.parts.length;
+  const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
 
   useEffect(() => {
     setTappedParts([]);
     setHeardCount(0);
     setSaidTogether(false);
     const t = window.setTimeout(() => {
-      speakText(`Let's learn the word ${word.word}. ${word.sentence}`, muted, 0.82);
+      speakText(`Let's learn the word ${word.word}. ${activeSentence}`, muted, 0.82);
       setHeardCount(1);
     }, 220);
     return () => window.clearTimeout(t);
-  }, [word, muted]);
+  }, [word, activeSentence, muted]);
 
   const handleTapPart = (idx: number) => {
     const part = word.parts[idx];
@@ -133,7 +134,7 @@ export function TeachWordCard({
         {/* Memory Tip & Sentence */}
         <div className="w-full max-w-xl rounded-2xl bg-well/60 border border-line p-5 flex flex-col gap-2 text-center">
           <p className="text-lg sm:text-xl font-reading font-bold text-ink">
-            &ldquo;{word.sentence}&rdquo;
+            &ldquo;{activeSentence}&rdquo;
           </p>
           <p className="text-sm text-ink-muted">
             {allPartsTapped
