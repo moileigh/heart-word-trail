@@ -1,4 +1,4 @@
-import { FIRST_LEVEL_ID, UFLI_WORDS, UfliWord, WordSetId, WORD_SETS, WordPart, shuffle } from './ufliWords';
+import { FIRST_LEVEL_ID, HEART_WORDS, Word, WordSetId, WORD_SETS, WordPart, shuffle } from './words';
 import { CODE_WORDS } from './codeWords';
 
 export type MiniGameId = 'bubble-pop' | 'tile-builder' | 'heart-detective' | 'sentence-bridge';
@@ -48,7 +48,7 @@ export interface PlayerProgress {
   gamesPlayed: Record<MiniGameId, number>;
   unlockedStickers: string[];
   pendingRevealIds: string[];
-  customWords: UfliWord[];
+  customWords: Word[];
   muted: boolean;
   showHeartHints: boolean;
   activeRound: ActiveFullRound | null;
@@ -303,7 +303,7 @@ function decodeMastered5(bucket: number): number {
 }
 
 function packToThreeWords(p: PlayerProgress): string {
-  const allWords = [...UFLI_WORDS, ...(p.customWords || [])];
+  const allWords = [...HEART_WORDS, ...(p.customWords || [])];
   // Save-code format has 2 level bits, so portable codes cap the unlocked level at index 3.
   const levelIdx = Math.min(3, Math.max(0, getUnlockedLevelIndex(allWords, p.wordsMastered))); // 2 bits (0..3)
   const starsBucket = Math.min(63, Math.max(0, Math.round(p.totalStars / 20))); // 6 bits (0..1260)
@@ -362,7 +362,7 @@ function unpackFromThreeWords(words: string[]): PlayerProgress | null {
   // Ensure every word in levels BELOW unlocked levelIdx has at least UNLOCK_NEXT_STARS (2★)
   for (let lvl = 0; lvl < levelIdx; lvl++) {
     const setId = ORDERED_LEVEL_IDS[lvl];
-    for (const w of UFLI_WORDS) {
+    for (const w of HEART_WORDS) {
       if (w.setId === setId) {
         wordsMastered[w.id] = {
           attempts: UNLOCK_NEXT_STARS,
@@ -376,8 +376,8 @@ function unpackFromThreeWords(words: string[]): PlayerProgress | null {
     }
   }
   // Mark mastered words (5★) starting from the beginning of the word bank
-  for (let i = 0; i < Math.min(mastered, UFLI_WORDS.length); i++) {
-    const w = UFLI_WORDS[i];
+  for (let i = 0; i < Math.min(mastered, HEART_WORDS.length); i++) {
+    const w = HEART_WORDS[i];
     wordsMastered[w.id] = {
       attempts: MASTERY_STARS,
       correct: MASTERY_STARS,
@@ -470,7 +470,7 @@ export function decodeSaveCode(rawCode: string): PlayerProgress | null {
       const json = JSON.parse(fromBase64Url(body)) as {
         u?: string; s?: number; r?: number; q?: number; t?: number; b?: number;
         m?: Record<string, WordProgress>; g?: Record<MiniGameId, number>;
-        k?: string[]; p?: string[]; c?: UfliWord[];
+        k?: string[]; p?: string[]; c?: Word[];
       };
       return normalizeProgress({
         username: json.u || '',
@@ -509,7 +509,7 @@ export function decodeSaveCode(rawCode: string): PlayerProgress | null {
   return unpackFromThreeWords(words);
 }
 
-export function buildCustomWord(word: string, sentence: string, heartIndexes: number[]): UfliWord {
+export function buildCustomWord(word: string, sentence: string, heartIndexes: number[]): Word {
   const cleanWord = word.trim().toLowerCase();
   const heartSet = new Set(heartIndexes);
   const parts: WordPart[] = [];
@@ -626,7 +626,7 @@ export interface SelectSrsOptions {
   excludeIds?: string[];
   anchorIds?: string[];
   /** Optional larger list (e.g. full word bank) to draw unstarred words from if `pool` is running out of non-5-star words. */
-  overflowPool?: UfliWord[];
+  overflowPool?: Word[];
   /** Probability (0..1) of sneaking in up to `maxMastered` due 5-star word for review. */
   masteredChance?: number;
 }
@@ -636,7 +636,7 @@ export interface SelectSrsOptions {
  * Level N+1 unlocks only once EVERY word in Level N has at least `UNLOCK_NEXT_STARS` (2) stars.
  */
 export function getUnlockedLevelIndex(
-  words: UfliWord[],
+  words: Word[],
   wordsMastered: Record<string, WordProgress>
 ): number {
   let unlockedIdx = 0;
@@ -659,8 +659,8 @@ export function getUnlockedLevelIndex(
 }
 
 export function isLevelUnlocked(
-  setId: UfliWord['setId'] | 'mixed',
-  words: UfliWord[],
+  setId: Word['setId'] | 'mixed',
+  words: Word[],
   wordsMastered: Record<string, WordProgress>
 ): boolean {
   if (setId === 'custom') return true;
@@ -675,9 +675,9 @@ export function isLevelUnlocked(
  * Keeps harder levels locked until every earlier-level word reaches 2+ stars.
  */
 export function getUnlockedWords(
-  allWords: UfliWord[],
+  allWords: Word[],
   wordsMastered: Record<string, WordProgress>
-): UfliWord[] {
+): Word[] {
   const maxIdx = getUnlockedLevelIndex(allWords, wordsMastered);
   const allowedSets = new Set<string>(ORDERED_LEVEL_IDS.slice(0, maxIdx + 1));
   return allWords.filter((w) => w.setId === 'custom' || allowedSets.has(w.setId));
@@ -688,7 +688,7 @@ export function getUnlockedWords(
  * Never skips ahead into locked levels!
  */
 export function findNextActiveSet(
-  words: UfliWord[],
+  words: Word[],
   wordsMastered: Record<string, WordProgress>
 ): WordSetId | 'mixed' {
   const maxIdx = getUnlockedLevelIndex(words, wordsMastered);
@@ -716,11 +716,11 @@ export function findNextActiveSet(
  * 4. Falls back to remaining 5-star words only when literally no non-5-star words remain.
  */
 export function selectSrsWords(
-  pool: UfliWord[],
+  pool: Word[],
   progress: Pick<PlayerProgress, 'wordsMastered' | 'srsRoundCounter'>,
   count: number,
   opts: SelectSrsOptions = {}
-): UfliWord[] {
+): Word[] {
   const {
     minUnstarred = 3,
     maxMastered = 1,
@@ -732,7 +732,7 @@ export function selectSrsWords(
   if (pool.length === 0 && overflowPool.length === 0) return [];
   if (count <= 0) return [];
 
-  const combinedPool: UfliWord[] = [];
+  const combinedPool: Word[] = [];
   const seenCombined = new Set<string>();
   for (const w of pool) {
     if (!seenCombined.has(w.id)) {
@@ -751,10 +751,10 @@ export function selectSrsWords(
   const currentRound = progress.srsRoundCounter || 0;
   const excludeSet = new Set(excludeIds);
   const anchorSet = new Set(anchorIds);
-  const picked: UfliWord[] = [];
+  const picked: Word[] = [];
   const pickedIds = new Set<string>();
 
-  const sortBySrsAge = (items: UfliWord[], preferNotExcluded = true) =>
+  const sortBySrsAge = (items: Word[], preferNotExcluded = true) =>
     shuffle(items).sort((a, b) => {
       if (preferNotExcluded) {
         const aEx = excludeSet.has(a.id) ? 1 : 0;
@@ -771,7 +771,7 @@ export function selectSrsWords(
       return seenA - seenB;
     });
 
-  const add = (w: UfliWord) => {
+  const add = (w: Word) => {
     if (picked.length >= targetCount || pickedIds.has(w.id)) return false;
     picked.push(w);
     pickedIds.add(w.id);
@@ -879,17 +879,17 @@ export function selectSrsWords(
  * Picks words for the Teach stage, strictly NEVER selecting words that already have 5 stars.
  */
 export function selectTeachCandidates(
-  missed: UfliWord[],
-  known: UfliWord[],
-  setPool: UfliWord[],
+  missed: Word[],
+  known: Word[],
+  setPool: Word[],
   wordsMastered: Record<string, WordProgress>,
   maxCount: number
-): UfliWord[] {
-  const isTeachable = (w: UfliWord) => getWordStars(wordsMastered, w.id) < MASTERY_STARS;
-  const chosen: UfliWord[] = [];
+): Word[] {
+  const isTeachable = (w: Word) => getWordStars(wordsMastered, w.id) < MASTERY_STARS;
+  const chosen: Word[] = [];
   const chosenIds = new Set<string>();
 
-  const pushUnique = (w: UfliWord) => {
+  const pushUnique = (w: Word) => {
     if (chosen.length >= maxCount || chosenIds.has(w.id) || !isTeachable(w)) return;
     chosen.push(w);
     chosenIds.add(w.id);

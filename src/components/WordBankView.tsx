@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Volume2, Star, Heart, Plus, Trash2, Play, Lock } from 'lucide-react';
-import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId } from '../data/ufliWords';
+import { HEART_WORDS, Word, WORD_SETS, WordSetId } from '../data/words';
 import {
   MASTERY_STARS,
   ORDERED_LEVEL_IDS,
@@ -15,7 +15,7 @@ import { HeartWordDisplay } from './HeartWordDisplay';
 
 interface WordBankViewProps {
   progress: PlayerProgress;
-  onAddCustomWord: (word: UfliWord) => void;
+  onAddCustomWord: (word: Word) => void;
   onDeleteCustomWord: (id: string) => void;
   onPracticeSet: (setId: WordSetId) => void;
   onResetWordBank: () => void;
@@ -29,14 +29,14 @@ export function WordBankView({
   onResetWordBank,
 }: WordBankViewProps) {
   const [filterSet, setFilterSet] = useState<WordSetId | 'all'>('all');
-  const [selectedWord, setSelectedWord] = useState<UfliWord | null>(null);
+  const [selectedWord, setSelectedWord] = useState<Word | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [newWordText, setNewWordText] = useState('');
   const [newSentence, setNewSentence] = useState('');
   const [heartIndexes, setHeartIndexes] = useState<number[]>([]);
 
-  const allWords = [...UFLI_WORDS, ...progress.customWords];
+  const allWords = [...HEART_WORDS, ...progress.customWords];
   const unlockedLevelIdx = getUnlockedLevelIndex(allWords, progress.wordsMastered);
   const visibleWords =
     filterSet === 'all' ? allWords : allWords.filter((w) => w.setId === filterSet);

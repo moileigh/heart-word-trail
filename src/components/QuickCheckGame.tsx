@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, HelpCircle, Sparkles, Check, Compass } from 'lucide-react';
-import { UfliWord, pickFreshSentence, pickSafeDistractors, shuffle } from '../data/ufliWords';
+import { Word, pickFreshSentence, pickSafeDistractors, shuffle } from '../data/words';
 import { playCorrect, playTileTap, speakText } from '../utils/audio';
 import { mascotOwlImg } from '../assets/images';
 
 interface QuickCheckGameProps {
-  words: UfliWord[];
-  allPool: UfliWord[];
+  words: Word[];
+  allPool: Word[];
   setTitle: string;
   muted: boolean;
-  onComplete: (known: UfliWord[], missed: UfliWord[]) => void;
+  onComplete: (known: Word[], missed: Word[]) => void;
   onExit: () => void;
 }
 
@@ -22,8 +22,8 @@ export function QuickCheckGame({
   onExit,
 }: QuickCheckGameProps) {
   const [index, setIndex] = useState(0);
-  const [known, setKnown] = useState<UfliWord[]>([]);
-  const [missed, setMissed] = useState<UfliWord[]>([]);
+  const [known, setKnown] = useState<Word[]>([]);
+  const [missed, setMissed] = useState<Word[]>([]);
   const [results, setResults] = useState<('known' | 'practice')[]>([]);
   const [locked, setLocked] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -54,8 +54,8 @@ export function QuickCheckGame({
   }, [currentWord, muted]);
 
   const advance = (
-    nextKnown: UfliWord[],
-    nextMissed: UfliWord[],
+    nextKnown: Word[],
+    nextMissed: Word[],
     outcome: 'known' | 'practice'
   ) => {
     setKnown(nextKnown);
@@ -72,7 +72,7 @@ export function QuickCheckGame({
     }, outcome === 'known' ? 680 : 880);
   };
 
-  const handlePick = (candidate: UfliWord) => {
+  const handlePick = (candidate: Word) => {
     if (locked || !currentWord) return;
     setLocked(true);
     setPickedId(candidate.id);

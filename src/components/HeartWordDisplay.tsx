@@ -1,8 +1,8 @@
 import { Heart } from 'lucide-react';
-import { UfliWord } from '../data/ufliWords';
+import { Word } from '../data/words';
 
 interface HeartWordDisplayProps {
-  word: UfliWord;
+  word: Word;
   size?: 'sm' | 'md' | 'lg';
   showNotes?: boolean;
   hideHearts?: boolean;

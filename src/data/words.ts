@@ -1,11 +1,11 @@
 import type {
-  UfliWord,
+  Word,
   WordLevelDefinition,
   WordSetId,
   WordSetMeta,
 } from './wordTypes';
 
-export type { UfliWord, WordLevelDefinition, WordPart, WordSetId, WordSetMeta } from './wordTypes';
+export type { Word, WordLevelDefinition, WordPart, WordSetId, WordSetMeta } from './wordTypes';
 
 // Auto-discovers every src/data/levels/level-*.ts file, ordered naturally by filename
 // (level-1, level-2, ..., level-9, level-10). To add a level, drop in a new file.
@@ -31,14 +31,14 @@ export const WORD_SETS: WordSetMeta[] = WORD_LEVELS.map(({ id, title, lessons, s
 // First level id (Level 1). Used as the safe default when a set id is unknown.
 export const FIRST_LEVEL_ID: WordSetId = WORD_SETS[0]?.id ?? 'set-1';
 
-export const UFLI_WORDS: UfliWord[] = WORD_LEVELS.flatMap((level) =>
+export const HEART_WORDS: Word[] = WORD_LEVELS.flatMap((level) =>
   level.words.map((word) => ({ ...word, setId: level.id }))
 );
 
 // Remembers the last sentence index used per word during the session so sentences don't repeat back-to-back
 const lastSentenceIdxByWord = new Map<string, number>();
 
-export function pickFreshSentence(wordObj: UfliWord): string {
+export function pickFreshSentence(wordObj: Word): string {
   const list =
     wordObj.sentences && wordObj.sentences.length > 0
       ? wordObj.sentences
@@ -53,7 +53,7 @@ export function pickFreshSentence(wordObj: UfliWord): string {
   return list[chosenIdx];
 }
 
-export function blankSentence(wordObj: UfliWord, sentenceOverride?: string): { before: string; after: string; sentence: string } {
+export function blankSentence(wordObj: Word, sentenceOverride?: string): { before: string; after: string; sentence: string } {
   const active = sentenceOverride || wordObj.sentence;
   const regex = new RegExp(`\\b${wordObj.word}\\b`, 'i');
   const match = regex.exec(active);
@@ -127,16 +127,16 @@ export function areHomophones(a: string, b: string): boolean {
 }
 
 /**
- * Picks up to `count` distractors from `pool` (falling back to UFLI_WORDS if needed),
+ * Picks up to `count` distractors from `pool` (falling back to HEART_WORDS if needed),
  * ensuring no distractor is the target word or a homophone of the target or another distractor.
  */
 export function pickSafeDistractors(
-  target: UfliWord,
-  pool: UfliWord[],
+  target: Word,
+  pool: Word[],
   count: number
-): UfliWord[] {
-  const chosen: UfliWord[] = [];
-  const tryAdd = (candidates: UfliWord[]) => {
+): Word[] {
+  const chosen: Word[] = [];
+  const tryAdd = (candidates: Word[]) => {
     for (const candidate of shuffle(candidates)) {
       if (chosen.length >= count) break;
       if (candidate.id === target.id) continue;
@@ -150,7 +150,7 @@ export function pickSafeDistractors(
 
   tryAdd(pool);
   if (chosen.length < count) {
-    tryAdd(UFLI_WORDS);
+    tryAdd(HEART_WORDS);
   }
   return chosen;
 }

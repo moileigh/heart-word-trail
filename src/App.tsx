@@ -15,7 +15,7 @@ import {
   User,
   KeyRound,
 } from 'lucide-react';
-import { FIRST_LEVEL_ID, UFLI_WORDS, UfliWord, WORD_SETS, WordSetId, shuffle } from './data/ufliWords';
+import { FIRST_LEVEL_ID, HEART_WORDS, Word, WORD_SETS, WordSetId, shuffle } from './data/words';
 import {
   ActiveFullRound,
   MASTERY_STARS,
@@ -121,13 +121,13 @@ export default function App() {
   const [profileEpoch, setProfileEpoch] = useState(0);
   const [selectedSet, setSelectedSet] = useState<WordSetId | 'mixed'>(() => {
     const initial = loadProgress();
-    return findNextActiveSet([...UFLI_WORDS, ...initial.customWords], initial.wordsMastered);
+    return findNextActiveSet([...HEART_WORDS, ...initial.customWords], initial.wordsMastered);
   });
 
   // Active full round test results snapshot
-  const [testWords, setTestWords] = useState<UfliWord[]>([]);
-  const [testKnown, setTestKnown] = useState<UfliWord[]>([]);
-  const [testMissed, setTestMissed] = useState<UfliWord[]>([]);
+  const [testWords, setTestWords] = useState<Word[]>([]);
+  const [testKnown, setTestKnown] = useState<Word[]>([]);
+  const [testMissed, setTestMissed] = useState<Word[]>([]);
 
   // Round stats (used by both full-round and free-play summary)
   const [roundStars, setRoundStars] = useState(0);
@@ -139,8 +139,8 @@ export default function App() {
 
   // Free play standalone round state
   const [activeGame, setActiveGame] = useState<MiniGameId>('bubble-pop');
-  const [roundWords, setRoundWords] = useState<UfliWord[]>([]);
-  const [roundPool, setRoundPool] = useState<UfliWord[]>([]);
+  const [roundWords, setRoundWords] = useState<Word[]>([]);
+  const [roundPool, setRoundPool] = useState<Word[]>([]);
   const [wordIndex, setWordIndex] = useState(0);
   const [lastFreePlayIds, setLastFreePlayIds] = useState<string[]>([]);
 
@@ -154,7 +154,7 @@ export default function App() {
   }, [hasSelectedStudent, progress]);
 
   const allWords = useMemo(
-    () => [...UFLI_WORDS, ...progress.customWords],
+    () => [...HEART_WORDS, ...progress.customWords],
     [progress.customWords]
   );
 
@@ -164,13 +164,13 @@ export default function App() {
   );
 
   const wordById = useMemo(() => {
-    const map = new Map<string, UfliWord>();
+    const map = new Map<string, Word>();
     for (const w of allWords) map.set(w.id, w);
     return map;
   }, [allWords]);
 
   const getPoolForSet = useCallback(
-    (setId: WordSetId | 'mixed'): UfliWord[] => {
+    (setId: WordSetId | 'mixed'): Word[] => {
       if (setId === 'mixed') return unlockedWords;
       const matches = unlockedWords.filter((w) => w.setId === setId);
       if (matches.length > 0) return matches;
@@ -293,7 +293,7 @@ export default function App() {
   );
 
   const handleTestComplete = useCallback(
-    (known: UfliWord[], missed: UfliWord[]) => {
+    (known: Word[], missed: Word[]) => {
       setTestKnown(known);
       setTestMissed(missed);
 
@@ -319,9 +319,9 @@ export default function App() {
       // Build the round's practice list strictly from THIS round's Test & Teach words so
       // Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge all reuse the same words.
       const focusTargetCount = Math.min(GAME_WORDS_PER_STAGE, testRoundPool.length);
-      const pickedFocus: UfliWord[] = [];
+      const pickedFocus: Word[] = [];
       const pickedFocusIds = new Set<string>();
-      const addFocus = (w: UfliWord) => {
+      const addFocus = (w: Word) => {
         if (pickedFocus.length >= focusTargetCount || pickedFocusIds.has(w.id)) return;
         pickedFocus.push(w);
         pickedFocusIds.add(w.id);
@@ -381,14 +381,14 @@ export default function App() {
     const ids = activeRound.teachIds || [];
     return ids
       .map((id) => wordById.get(id))
-      .filter((w): w is UfliWord => Boolean(w));
+      .filter((w): w is Word => Boolean(w));
   }, [activeRound, wordById]);
 
   const focusWordsList = useMemo(() => {
     if (!activeRound) return [];
     return activeRound.focusIds
       .map((id) => wordById.get(id))
-      .filter((w): w is UfliWord => Boolean(w));
+      .filter((w): w is Word => Boolean(w));
   }, [activeRound, wordById]);
 
   const activeStageWordList =
@@ -552,7 +552,7 @@ export default function App() {
   );
 
   const handleWordResult = useCallback(
-    (word: UfliWord, firstTry: boolean, originX?: number, originY?: number) => {
+    (word: Word, firstTry: boolean, originX?: number, originY?: number) => {
       const earned = firstTry ? 2 : 1;
       setRoundStars((s) => s + earned);
       setRoundTotalChecks((t) => t + 1);
@@ -609,7 +609,7 @@ export default function App() {
     setView('summary');
   }, [activeGame, earnNewStickers, progress, roundBestStreak, roundWords.length, triggerBurst, wordIndex]);
 
-  const handleAddCustomWord = (word: UfliWord) => {
+  const handleAddCustomWord = (word: Word) => {
     setProgress((prev) => ({
       ...prev,
       customWords: [...prev.customWords, word],
@@ -637,7 +637,7 @@ export default function App() {
     setHasSelectedStudent(true);
     setProfileEpoch((e) => e + 1);
     setSelectedSet(
-      findNextActiveSet([...UFLI_WORDS, ...nextProgress.customWords], nextProgress.wordsMastered)
+      findNextActiveSet([...HEART_WORDS, ...nextProgress.customWords], nextProgress.wordsMastered)
     );
     setTestWords([]);
     setTestKnown([]);

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Heart, ArrowRight, Check, Sparkles } from 'lucide-react';
-import { UfliWord, pickFreshSentence } from '../data/ufliWords';
+import { Word, pickFreshSentence } from '../data/words';
 import { playCorrect, playTileTap, speakText } from '../utils/audio';
 
 interface TeachWordCardProps {
-  word: UfliWord;
+  word: Word;
   queuePosition: number;
   queueTotal: number;
   muted: boolean;

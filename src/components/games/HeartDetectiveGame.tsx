@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Heart, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, pickFreshSentence } from '../../data/ufliWords';
+import { Word, pickFreshSentence } from '../../data/words';
 import { playCorrect, playTileTap, playWrong, speakText } from '../../utils/audio';
 
 interface GameProps {
-  word: UfliWord;
-  pool: UfliWord[];
+  word: Word;
+  pool: Word[];
   muted: boolean;
   showHeartHints: boolean;
-  onResult: (word: UfliWord, firstTry: boolean, originX?: number, originY?: number) => void;
+  onResult: (word: Word, firstTry: boolean, originX?: number, originY?: number) => void;
   onNext: () => void;
   nextLabel?: string;
 }

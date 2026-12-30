@@ -8,7 +8,7 @@ import {
   loadProfiles,
   removeProfile,
 } from '../data/stickers';
-import { UFLI_WORDS } from '../data/ufliWords';
+import { HEART_WORDS } from '../data/words';
 import { heroWordTrailImg, mascotOwlImg } from '../assets/images';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -128,7 +128,7 @@ export function StudentSelectGate({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {savedProfiles.map(([key, profile]) => {
                 const levelNum =
-                  getUnlockedLevelIndex([...UFLI_WORDS, ...profile.customWords], profile.wordsMastered) + 1;
+                  getUnlockedLevelIndex([...HEART_WORDS, ...profile.customWords], profile.wordsMastered) + 1;
                 return (
                   <div
                     key={key}

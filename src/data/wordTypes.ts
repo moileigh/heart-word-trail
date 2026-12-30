@@ -8,7 +8,7 @@ export interface WordPart {
   note?: string;
 }
 
-export interface UfliWord {
+export interface Word {
   id: string;
   word: string;
   setId: WordSetId;
@@ -33,5 +33,5 @@ export interface WordLevelDefinition {
   title: string;
   lessons: string;
   summary: string;
-  words: Omit<UfliWord, 'setId'>[];
+  words: Omit<Word, 'setId'>[];
 }

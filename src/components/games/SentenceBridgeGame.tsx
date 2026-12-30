@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, blankSentence, pickFreshSentence, pickSafeDistractors, shuffle } from '../../data/ufliWords';
+import { Word, blankSentence, pickFreshSentence, pickSafeDistractors, shuffle } from '../../data/words';
 import { playCorrect, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 
 interface GameProps {
-  word: UfliWord;
-  pool: UfliWord[];
+  word: Word;
+  pool: Word[];
   muted: boolean;
   showHeartHints: boolean;
-  onResult: (word: UfliWord, firstTry: boolean, originX?: number, originY?: number) => void;
+  onResult: (word: Word, firstTry: boolean, originX?: number, originY?: number) => void;
   onNext: () => void;
   nextLabel?: string;
 }
@@ -49,7 +49,7 @@ export function SentenceBridgeGame({
     return () => window.clearTimeout(t);
   }, [word, before, after, muted]);
 
-  const handleChoose = (candidate: UfliWord, e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleChoose = (candidate: Word, e: React.MouseEvent<HTMLButtonElement>) => {
     if (solved) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ox = (rect.left + rect.width / 2) / window.innerWidth;

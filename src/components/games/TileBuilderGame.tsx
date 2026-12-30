@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Volume2, Eye, RotateCcw, Delete, Heart, Check, ArrowRight } from 'lucide-react';
-import { UfliWord, pickFreshSentence, shuffle } from '../../data/ufliWords';
+import { Word, pickFreshSentence, shuffle } from '../../data/words';
 import { playCorrect, playTileTap, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 import { woodenBlocksImg } from '../../assets/images';
 
 interface GameProps {
-  word: UfliWord;
-  pool: UfliWord[];
+  word: Word;
+  pool: Word[];
   muted: boolean;
   showHeartHints: boolean;
-  onResult: (word: UfliWord, firstTry: boolean, originX?: number, originY?: number) => void;
+  onResult: (word: Word, firstTry: boolean, originX?: number, originY?: number) => void;
   onNext: () => void;
   nextLabel?: string;
 }
