@@ -334,7 +334,7 @@ describe('sticker catalog', () => {
       wordsTaughtCount: 0,
       roundsCompleted: 40,
       quickChecksCompleted: 35,
-      totalStars: 1200,
+      totalStars: 2500,
       bestStreak: 90,
       gamesPlayed: {
         'bubble-pop': 25,

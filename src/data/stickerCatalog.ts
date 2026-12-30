@@ -136,7 +136,7 @@ const GRAND_SHINY_STICKER: StickerDef = {
   }),
 };
 
-// 48 base stickers + 1 shiny sticker per discovered level + 1 grand shiny sticker for every word.
+// 56 base stickers + 1 shiny sticker per discovered level + 1 grand shiny sticker for every word.
 // Paced so Round 1 earns just 1 sticker, and every sticker is earnable even if a student already knows the words.
 export const STICKERS: StickerDef[] = [
   roundsSticker('first-step', 'Trail Acorn', 1),
@@ -187,6 +187,14 @@ export const STICKERS: StickerDef[] = [
   starsSticker('master-twelve', 'Trail Crown', 1100),
   checksSticker('sun-medallion', 'Morning Sun', 35),
   masteredSticker('rocket-star', 'Star Hopper', 38),
+  masteredSticker('mountain-peak', 'Trail Peak', 50),
+  starsSticker('star-lantern', 'Star Lantern', 1600),
+  masteredSticker('word-atlas', 'Trail Atlas', 65),
+  wordStarsMilestoneSticker('golden-badge', 'Golden Seal', 3, 75),
+  starsSticker('aurora-crest', 'Silver Crest', 2200),
+  masteredSticker('legend-gem', 'Diamond Heart', 80),
+  wordStarsMilestoneSticker('grand-map', 'World Explorer', 4, 90),
+  masteredSticker('trail-crest', 'Sun Crest', 100),
   ...SHINY_LEVEL_STICKERS,
   GRAND_SHINY_STICKER,
 ];

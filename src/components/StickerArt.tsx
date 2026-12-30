@@ -528,6 +528,83 @@ export function StickerArt({ id, className = 'w-14 h-14' }: { id: string; classN
           <path d="M25 42l7 14 7-14z" fill="#F2B84B" />
         </svg>
       );
+    case 'mountain-peak':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <polygon points="8,50 28,16 48,50" fill="#5BA8A0" stroke="#1E7469" strokeWidth="2.2" strokeLinejoin="round" />
+          <polygon points="24,50 40,22 56,50" fill="#468A82" stroke="#155850" strokeWidth="2.2" strokeLinejoin="round" />
+          <polygon points="28,16 21,28 28,25 35,28" fill="#FFFFFF" />
+          <polygon points="40,22 35,31 40,29 45,31" fill="#F6F7F4" />
+          <line x1="28" y1="8" x2="28" y2="16" stroke="#8C5D3C" strokeWidth="2.5" strokeLinecap="round" />
+          <polygon points="28,8 37,11 28,14" fill="#CF3E57" />
+        </svg>
+      );
+    case 'star-lantern':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M22 14h20l4 8H18l4-8z" fill="#2E6288" />
+          <path d="M26 10a6 6 0 0112 0" stroke="#2E6288" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <rect x="18" y="22" width="28" height="28" rx="6" fill="#EAF6FF" stroke="#2E6288" strokeWidth="2.5" />
+          <polygon points="32,27 35,34 42,35 37,40 38,47 32,43 26,47 27,40 22,35 29,34" fill="#F2B84B" stroke="#C97D10" strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="16" y="48" width="32" height="5" rx="2.5" fill="#2E6288" />
+        </svg>
+      );
+    case 'word-atlas':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <rect x="12" y="12" width="20" height="40" rx="3" fill="#E1F0ED" stroke="#1E7469" strokeWidth="2.2" />
+          <rect x="32" y="12" width="20" height="40" rx="3" fill="#FFF8EB" stroke="#1E7469" strokeWidth="2.2" />
+          <path d="M18 24c4 4 4 10 8 14s8 2 12-4 6-8 10-8" stroke="#CF3E57" strokeWidth="2.5" strokeDasharray="3 3" fill="none" strokeLinecap="round" />
+          <circle cx="18" cy="24" r="3" fill="#1E7469" />
+          <circle cx="46" cy="26" r="3" fill="#CF3E57" />
+        </svg>
+      );
+    case 'golden-badge':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M22 38l-6 18 10-5 6 5 2-18z" fill="#CF3E57" />
+          <path d="M42 38l6 18-10-5-6 5-2-18z" fill="#CF3E57" />
+          <circle cx="32" cy="26" r="16" fill="#F2B84B" stroke="#C97D10" strokeWidth="2.5" />
+          <circle cx="32" cy="26" r="11" fill="#FFF3C4" stroke="#D79A24" strokeWidth="1.8" />
+          <polygon points="32,17 34.8,22.8 41,23.6 36.5,28 37.6,34.2 32,31.2 26.4,34.2 27.5,28 23,23.6 29.2,22.8" fill="#E0911F" />
+        </svg>
+      );
+    case 'aurora-crest':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M14 14h36v18c0 12-10 20-18 24-8-4-18-12-18-24V14z" fill="#E8EEF6" stroke="#4D6682" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M20 20h24v11c0 8-6 13-12 16-6-3-12-8-12-16V20z" fill="#64A6D6" />
+          <path d="M32 24l3 6 6.5 1-4.8 4.6 1.2 6.4L32 39l-5.9 3 1.2-6.4L22.5 31 29 30l3-6z" fill="#FFF8D6" />
+        </svg>
+      );
+    case 'legend-gem':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <polygon points="32,10 52,24 32,54 12,24" fill="#7FD8CC" stroke="#1E7469" strokeWidth="2.4" strokeLinejoin="round" />
+          <polygon points="32,10 42,24 32,54 22,24" fill="#B5EDE4" />
+          <polygon points="12,24 52,24 32,10" fill="#E2F9F6" opacity="0.85" />
+          <path d="M32 37c-3.5-2.6-5.2-4.8-5.2-6.9 0-1.6 1.2-2.8 2.8-2.8 1 0 1.8.5 2.4 1.3.6-.8 1.4-1.3 2.4-1.3 1.6 0 2.8 1.2 2.8 2.8 0 2.1-1.7 4.3-5.2 6.9z" fill="#CF3E57" />
+        </svg>
+      );
+    case 'grand-map':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <circle cx="32" cy="32" r="21" fill="#7CC0E8" stroke="#2E6288" strokeWidth="2.5" />
+          <path d="M18 24c5-4 10-2 12 3s-2 8-6 10-8-2-10-6 0-5 4-7z" fill="#53B88E" />
+          <path d="M36 22c5-2 11 2 10 8s-4 12-9 12-6-6-5-11 0-7 4-9z" fill="#43A47E" />
+          <circle cx="32" cy="32" r="21" fill="none" stroke="#2E6288" strokeWidth="2.5" />
+          <path d="M15 32h34" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.45" />
+          <path d="M32 11c7 11 7 31 0 42" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.45" fill="none" />
+        </svg>
+      );
+    case 'trail-crest':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <path d="M32 7l4 9 9-4-2 10 10 1-7 7 7 7-10 1 2 10-9-4-4 9-4-9-9 4 2-10-10-1 7-7-7-7 10-1-2-10 9 4 4-9z" fill="#F2B84B" stroke="#C97D10" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="32" cy="32" r="13" fill="#FFF7D6" stroke="#D79A24" strokeWidth="2" />
+          <path d="M32 39c-4.5-3.4-6.8-6.2-6.8-8.8 0-2 1.6-3.7 3.7-3.7 1.3 0 2.5.7 3.1 1.7.6-1 1.8-1.7 3.1-1.7 2.1 0 3.7 1.7 3.7 3.7 0 2.6-2.3 5.4-6.8 8.8z" fill="#CF3E57" />
+        </svg>
+      );
     case 'master-twelve':
     default:
       return (
