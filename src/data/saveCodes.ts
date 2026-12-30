@@ -213,6 +213,7 @@ interface PortableV2Payload {
   u?: string;
   s?: number;
   r?: number;
+  sr?: number;
   q?: number;
   t?: number;
   b?: number;
@@ -241,6 +242,7 @@ function encodePortableV2(p: PlayerProgress): string {
     u: p.username,
     s: p.totalStars,
     r: p.roundsCompleted,
+    sr: p.srsRoundCounter ?? 0,
     q: p.quickChecksCompleted,
     t: p.wordsTaughtCount,
     b: p.bestStreak,
@@ -271,6 +273,8 @@ function decodePortableV2(trimmed: string): PlayerProgress | null {
       username: typeof json.u === 'string' ? json.u : '',
       totalStars: typeof json.s === 'number' ? json.s : 0,
       roundsCompleted: typeof json.r === 'number' ? json.r : 0,
+      srsRoundCounter:
+        typeof json.sr === 'number' ? json.sr : typeof json.r === 'number' ? json.r : 0,
       quickChecksCompleted: typeof json.q === 'number' ? json.q : 0,
       wordsTaughtCount: typeof json.t === 'number' ? json.t : 0,
       bestStreak: typeof json.b === 'number' ? json.b : 0,
