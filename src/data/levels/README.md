@@ -10,7 +10,7 @@ and ordered naturally by filename (`level-1`, `level-2`, ..., `level-10`), so:
   give it a unique `id`, `title`, `lessons`, `summary`, and words. It appears in the
   app and unlock progression automatically.
 
-Every word needs: `id` (unique), `word`, `lesson`, `parts`, `sentence`, optional
+Every word needs: `id` (unique), `word`, `parts`, `sentence`, optional
 `sentences`, and `tip`.
 
 Note: the portable CVCC save code uses 3 words for the first 4 levels, then switches

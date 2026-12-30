@@ -12,7 +12,6 @@ export interface Word {
   id: string;
   word: string;
   setId: WordSetId;
-  lesson: string;
   parts: WordPart[];
   sentence: string;
   sentences?: string[]; // Multiple varied sentences so Sentence Bridge & clues stay fresh

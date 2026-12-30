@@ -181,7 +181,6 @@ export function buildCustomWord(word: string, sentence: string, heartIndexes: nu
     id: `custom-${cleanWord}-${Date.now()}`,
     word: cleanWord,
     setId: 'custom',
-    lesson: 'Custom',
     parts,
     sentence: safeSentence,
     tip: 'Practice this tricky part by heart!',

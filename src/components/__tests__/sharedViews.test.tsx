@@ -13,7 +13,6 @@ const sampleWord: Word = {
   id: 'the',
   word: 'the',
   setId: 'set-1',
-  lesson: 'Lesson 1',
   parts: [
     { text: 'th', isHeart: false },
     { text: 'e', isHeart: true, note: 'says /u/' },

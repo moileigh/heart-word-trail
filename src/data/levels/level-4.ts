@@ -9,7 +9,6 @@ const level: WordLevelDefinition = {
     {
       id: 'should',
       word: 'should',
-      lesson: 'Lesson 78',
       parts: [
         { text: 'sh', isHeart: false },
         { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
@@ -26,7 +25,6 @@ const level: WordLevelDefinition = {
     {
       id: 'many',
       word: 'many',
-      lesson: 'Lesson 80',
       parts: [
         { text: 'm', isHeart: false },
         { text: 'a', isHeart: true, note: 'says /e/' },
@@ -44,7 +42,6 @@ const level: WordLevelDefinition = {
     {
       id: 'any',
       word: 'any',
-      lesson: 'Lesson 80',
       parts: [
         { text: 'a', isHeart: true, note: 'says /e/' },
         { text: 'n', isHeart: false },
@@ -61,7 +58,6 @@ const level: WordLevelDefinition = {
     {
       id: 'very',
       word: 'very',
-      lesson: 'Lesson 82',
       parts: [
         { text: 'v', isHeart: false },
         { text: 'e', isHeart: true, note: 'says /air/ with r' },
@@ -79,7 +75,6 @@ const level: WordLevelDefinition = {
     {
       id: 'friend',
       word: 'friend',
-      lesson: 'Lesson 86',
       parts: [
         { text: 'f', isHeart: false },
         { text: 'r', isHeart: false },
@@ -98,7 +93,6 @@ const level: WordLevelDefinition = {
     {
       id: 'people',
       word: 'people',
-      lesson: 'Lesson 90',
       parts: [
         { text: 'p', isHeart: false },
         { text: 'eo', isHeart: true, note: 'says long /e/' },
@@ -115,7 +109,6 @@ const level: WordLevelDefinition = {
     {
       id: 'water',
       word: 'water',
-      lesson: 'Lesson 92',
       parts: [
         { text: 'w', isHeart: false },
         { text: 'a', isHeart: true, note: 'says /aw/' },
@@ -133,7 +126,6 @@ const level: WordLevelDefinition = {
     {
       id: 'laugh',
       word: 'laugh',
-      lesson: 'Lesson 95',
       parts: [
         { text: 'l', isHeart: false },
         { text: 'au', isHeart: true, note: 'says short /a/' },
@@ -150,7 +142,6 @@ const level: WordLevelDefinition = {
     {
       id: 'because',
       word: 'because',
-      lesson: 'Lesson 98',
       parts: [
         { text: 'be', isHeart: false },
         { text: 'c', isHeart: false },
@@ -169,7 +160,6 @@ const level: WordLevelDefinition = {
     {
       id: 'again',
       word: 'again',
-      lesson: 'Lesson 100',
       parts: [
         { text: 'a', isHeart: true, note: 'says /u/' },
         { text: 'g', isHeart: false },
