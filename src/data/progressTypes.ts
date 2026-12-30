@@ -1,0 +1,54 @@
+import { WORD_SETS, Word, WordSetId } from './words';
+
+export type MiniGameId = 'bubble-pop' | 'tile-builder' | 'heart-detective' | 'sentence-bridge';
+
+export type RoundStageId =
+  | 'test'
+  | 'teach'
+  | 'bubble-pop'
+  | 'heart-detective'
+  | 'tile-builder'
+  | 'sentence-bridge';
+
+export const MASTERY_STARS = 5;
+export const UNLOCK_NEXT_STARS = 2;
+// Level order comes from the auto-discovered files in src/data/levels/.
+export const ORDERED_LEVEL_IDS: WordSetId[] = WORD_SETS.map((set) => set.id);
+
+export interface WordProgress {
+  attempts: number;
+  correct: number;
+  stars: number; // 0..5
+  box?: number; // Leitner box 0..5
+  lastSeenRound?: number;
+  dueAfterRound?: number;
+}
+
+export interface ActiveFullRound {
+  setId: string;
+  setTitle: string;
+  stage: RoundStageId;
+  knownIds: string[];
+  teachIds: string[]; // missed words (or highlighted words) taught first
+  focusIds: string[]; // longer mixed list (missed + other sight words) played in all 4 mini-games
+  stageWordIndex: number;
+}
+
+export interface PlayerProgress {
+  username: string;
+  totalStars: number;
+  roundsCompleted: number;
+  srsRoundCounter: number;
+  quickChecksCompleted: number;
+  wordsTaughtCount: number;
+  bestStreak: number;
+  currentStreak?: number;
+  wordsMastered: Record<string, WordProgress>;
+  gamesPlayed: Record<MiniGameId, number>;
+  unlockedStickers: string[];
+  pendingRevealIds: string[];
+  customWords: Word[];
+  muted: boolean;
+  showHeartHints: boolean;
+  activeRound: ActiveFullRound | null;
+}

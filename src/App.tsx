@@ -3,9 +3,7 @@ import {
   Volume2,
   VolumeX,
   Heart,
-  Star,
   ArrowRight,
-  RotateCcw,
   Sparkles,
   BookOpen,
   Blocks,
@@ -37,30 +35,22 @@ import {
 } from './data/stickers';
 import { playStickerUnlock, playVictory, speakText, stopSpeech } from './utils/audio';
 import { CelebrationBurst, BurstTrigger } from './components/CelebrationBurst';
+import { ActivityHeader } from './components/ActivityHeader';
+import { AppHeader } from './components/AppHeader';
+import { RoundSummaryView } from './components/RoundSummaryView';
+import type { NavView, ViewMode } from './appTypes';
 import { BubblePopGame } from './components/games/BubblePopGame';
 import { TileBuilderGame } from './components/games/TileBuilderGame';
 import { HeartDetectiveGame } from './components/games/HeartDetectiveGame';
 import { SentenceBridgeGame } from './components/games/SentenceBridgeGame';
 import { QuickCheckGame } from './components/QuickCheckGame';
 import { TeachWordCard } from './components/TeachWordCard';
-import { StickerRevealPanel } from './components/StickerRevealPanel';
 import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';
 import { StickerBookView } from './components/StickerBookView';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { heroWordTrailImg, mascotOwlImg } from './assets/images';
-
-type ViewMode =
-  | 'home'
-  | 'full-round'
-  | 'test-transition'
-  | 'round-complete'
-  | 'playing'
-  | 'summary'
-  | 'words'
-  | 'stickers';
 
 const FREE_PLAY_SIZE = 8;
 const TEST_WORDS_PER_ROUND = 8;
@@ -755,114 +745,20 @@ export default function App() {
         />
       )}
 
-      {/* Top Bar Contract: exactly 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs border-b border-line">
-        <div className="max-w-[1160px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-          <button
-            type="button"
-            onClick={() => {
-              stopSpeech();
-              setView('home');
-            }}
-            className="font-display text-lg font-bold tracking-tight text-ink whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Heart Word Trail
-          </button>
-
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-ink-muted">
-            {(
-              [
-                ['home', 'Play'],
-                ['words', 'Word Bank'],
-                ['stickers', progress.pendingRevealIds.length > 0 ? `Stickers (${progress.pendingRevealIds.length})` : 'Stickers'],
-              ] as const
-            ).map(([key, label]) => {
-              const active =
-                view === key ||
-                (key === 'home' &&
-                  (view === 'full-round' ||
-                    view === 'test-transition' ||
-                    view === 'round-complete' ||
-                    view === 'playing' ||
-                    view === 'summary'));
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    stopSpeech();
-                    setView(key);
-                  }}
-                  className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-ink border-teal' : 'border-transparent hover:text-ink'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            {!isInActivity && <PWAInstallButton />}
-            {isInActivity ? (
-              <button
-                type="button"
-                onClick={() => {
-                  stopSpeech();
-                  setView('home');
-                }}
-                className="px-4 py-2 text-sm font-display font-semibold text-ink bg-surface border border-line rounded-xl hover:bg-well transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Exit
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => startFullRound()}
-                className="px-4 py-2 text-sm font-display font-semibold text-white bg-teal rounded-xl hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Start Round
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile compact nav row */}
-      <nav className="md:hidden border-b border-line bg-canvas px-4 py-2 flex items-center justify-around text-sm font-medium text-ink-muted">
-        {(
-          [
-            ['home', 'Play'],
-            ['words', 'Words'],
-            ['stickers', progress.pendingRevealIds.length > 0 ? `Stickers (${progress.pendingRevealIds.length})` : 'Stickers'],
-          ] as const
-        ).map(([key, label]) => {
-          const active =
-            view === key ||
-            (key === 'home' &&
-              (view === 'full-round' ||
-                view === 'test-transition' ||
-                view === 'round-complete' ||
-                view === 'playing' ||
-                view === 'summary'));
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                stopSpeech();
-                setView(key);
-              }}
-              className={`px-2 py-1 border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
-                active ? 'text-ink border-teal' : 'border-transparent'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </nav>
+      <AppHeader
+        view={view}
+        isInActivity={isInActivity}
+        pendingStickerCount={progress.pendingRevealIds.length}
+        onNavigate={(next: NavView) => {
+          stopSpeech();
+          setView(next);
+        }}
+        onStartRound={() => startFullRound()}
+        onExit={() => {
+          stopSpeech();
+          setView('home');
+        }}
+      />
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-8 sm:py-10">
@@ -1129,58 +1025,24 @@ export default function App() {
         {/* --- FULL ORDERED ROUND (All 6 stages in order) --- */}
         {view === 'full-round' && activeRound && (
           <div className="flex flex-col gap-6">
-            {/* Persistent 6-stage Round Header & Stepper */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl overflow-hidden border border-line bg-canvas shrink-0">
-                  <img
-                    src={mascotOwlImg}
-                    alt="Owl guide"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <h1 className="font-display font-bold text-xl text-ink leading-tight">
-                    Step {curRoundStageIdx + 1} of 6: {FULL_ROUND_STAGES[curRoundStageIdx].label}
-                  </h1>
-                  <p className="text-xs text-ink-muted tabular-nums">
-                    {activeRound.setTitle}
-                    {activeRound.stage !== 'test' && activeStageWordList.length > 0
-                      ? ` · Word ${activeRound.stageWordIndex + 1} of ${activeStageWordList.length}`
-                      : ''}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 text-sm text-ink-muted tabular-nums">
-                <span className="inline-flex items-center gap-1 text-amber font-medium">
-                  <Star size={16} className="fill-amber" />
-                  {roundStars}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-                  }
-                  className="inline-flex items-center gap-1 hover:text-ink cursor-pointer"
-                >
-                  <Heart
-                    size={15}
-                    className={progress.showHeartHints ? 'text-heart fill-heart' : 'text-ink-muted'}
-                  />
-                  Hints
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
-                  className="hover:text-ink cursor-pointer"
-                  aria-label={progress.muted ? 'Unmute sound' : 'Mute sound'}
-                >
-                  {progress.muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-                </button>
-              </div>
-            </div>
+            <ActivityHeader
+              title={`Step ${curRoundStageIdx + 1} of 6: ${FULL_ROUND_STAGES[curRoundStageIdx].label}`}
+              subtitle={
+                activeRound.setTitle +
+                (activeRound.stage !== 'test' && activeStageWordList.length > 0
+                  ? ` · Word ${activeRound.stageWordIndex + 1} of ${activeStageWordList.length}`
+                  : '')
+              }
+              stars={roundStars}
+              muted={progress.muted}
+              showHeartHints={progress.showHeartHints}
+              onToggleHints={() =>
+                setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
+              }
+              onToggleMuted={() =>
+                setProgress((prev) => ({ ...prev, muted: !prev.muted }))
+              }
+            />
 
             {/* 6-Stage Progress Track */}
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-medium">
@@ -1367,131 +1229,38 @@ export default function App() {
 
         {/* --- Full Round Complete & Click-to-Reveal Mystery Stickers! --- */}
         {view === 'round-complete' && (
-          <div className="max-w-2xl mx-auto rounded-3xl border border-line bg-surface p-8 sm:p-10 text-center flex flex-col items-center gap-6 animate-pop-in">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-teal/30 bg-canvas">
-              <img
-                src={mascotOwlImg}
-                alt="Celebrating owl mascot"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover animate-float-gentle"
-              />
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-teal">
-                All 6 Games Complete!
-              </p>
-              <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-ink">
-                Full Round Complete!
-              </h1>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 w-full border-y border-line py-5 tabular-nums">
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-3xl font-bold text-amber">+{roundStars}</span>
-                <span className="text-xs text-ink-muted">Stars Earned</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-3xl font-bold text-teal">
-                  {roundFirstTryCount}/{Math.max(1, roundTotalChecks)}
-                </span>
-                <span className="text-xs text-ink-muted">First Try</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-3xl font-bold text-heart">{roundBestStreak}</span>
-                <span className="text-xs text-ink-muted">Best Streak</span>
-              </div>
-            </div>
-
-            {summaryStickerIds.length > 0 && (
-              <StickerRevealPanel
-                pendingIds={summaryStickerIds}
-                onRevealOne={markStickerRevealed}
-              />
-            )}
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => startFullRound()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer"
-              >
-                <RotateCcw size={16} />
-                Play Another Round
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('stickers')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface border border-line text-ink font-display font-semibold text-sm hover:bg-well transition-colors cursor-pointer"
-              >
-                Sticker Album
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('home')}
-                className="px-4 py-3 text-sm font-medium text-ink-muted hover:text-ink cursor-pointer"
-              >
-                Back Home
-              </button>
-            </div>
-          </div>
+          <RoundSummaryView
+            eyebrow="All 6 Games Complete!"
+            title="Full Round Complete!"
+            stars={roundStars}
+            firstTry={`${roundFirstTryCount}/${Math.max(1, roundTotalChecks)}`}
+            bestStreak={roundBestStreak}
+            pendingStickerIds={summaryStickerIds}
+            onRevealSticker={markStickerRevealed}
+            primaryLabel="Play Another Round"
+            onPrimaryAction={() => startFullRound()}
+            onOpenStickers={() => setView('stickers')}
+            onBackHome={() => setView('home')}
+          />
         )}
 
         {/* --- Free Play Standalone Game View --- */}
         {view === 'playing' && currentWord && (
           <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl overflow-hidden border border-line bg-canvas shrink-0">
-                  <img
-                    src={mascotOwlImg}
-                    alt="Owl guide"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <h1 className="font-display font-bold text-xl text-ink leading-tight">
-                    {activeGameMeta.title}
-                  </h1>
-                  <div className="text-xs text-ink-muted tabular-nums">
-                    {activeSetMeta.title} · Word {wordIndex + 1} of {roundWords.length}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 text-sm font-medium tabular-nums">
-                <span className="inline-flex items-center gap-1 text-amber">
-                  <Star size={16} className="fill-amber" />
-                  {roundStars}
-                </span>
-                <span aria-hidden="true" className="text-line">·</span>
-                <span className="text-ink-muted">Streak {roundStreak}</span>
-                <span aria-hidden="true" className="text-line">|</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-                  }
-                  className="inline-flex items-center gap-1 text-ink-muted hover:text-ink cursor-pointer"
-                  title="Toggle heart hints"
-                >
-                  <Heart
-                    size={15}
-                    className={progress.showHeartHints ? 'text-heart fill-heart' : 'text-ink-muted'}
-                  />
-                  Hints
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
-                  className="inline-flex items-center gap-1 text-ink-muted hover:text-ink cursor-pointer"
-                  aria-label={progress.muted ? 'Unmute sound' : 'Mute sound'}
-                >
-                  {progress.muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-                </button>
-              </div>
-            </div>
+            <ActivityHeader
+              title={activeGameMeta.title}
+              subtitle={`${activeSetMeta.title} · Word ${wordIndex + 1} of ${roundWords.length}`}
+              stars={roundStars}
+              streak={roundStreak}
+              muted={progress.muted}
+              showHeartHints={progress.showHeartHints}
+              onToggleHints={() =>
+                setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
+              }
+              onToggleMuted={() =>
+                setProgress((prev) => ({ ...prev, muted: !prev.muted }))
+              }
+            />
 
             <div className="flex items-center gap-2" aria-label="Round progress">
               {roundWords.map((w, idx) => (
@@ -1553,74 +1322,19 @@ export default function App() {
 
         {/* --- Free Play Summary with Click-to-Reveal Mystery Stickers --- */}
         {view === 'summary' && (
-          <div className="max-w-2xl mx-auto rounded-3xl border border-line bg-surface p-8 sm:p-10 text-center flex flex-col items-center gap-6 animate-pop-in">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-teal/30 bg-canvas">
-              <img
-                src={mascotOwlImg}
-                alt="Celebrating owl mascot"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover animate-float-gentle"
-              />
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-teal">
-                {activeGameMeta.title} · Round Complete
-              </p>
-              <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-ink">
-                Wonderful work!
-              </h1>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 w-full border-y border-line py-5 tabular-nums">
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-3xl font-bold text-amber">+{roundStars}</span>
-                <span className="text-xs text-ink-muted">Stars Earned</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-3xl font-bold text-teal">
-                  {roundFirstTryCount}/{roundWords.length}
-                </span>
-                <span className="text-xs text-ink-muted">First Try</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="font-display text-3xl font-bold text-heart">{roundBestStreak}</span>
-                <span className="text-xs text-ink-muted">Best Streak</span>
-              </div>
-            </div>
-
-            {summaryStickerIds.length > 0 && (
-              <StickerRevealPanel
-                pendingIds={summaryStickerIds}
-                onRevealOne={markStickerRevealed}
-              />
-            )}
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => startRound(activeGame)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer"
-              >
-                <RotateCcw size={16} />
-                Play Again
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('stickers')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface border border-line text-ink font-display font-semibold text-sm hover:bg-well transition-colors cursor-pointer"
-              >
-                Sticker Album
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('home')}
-                className="px-4 py-3 text-sm font-medium text-ink-muted hover:text-ink cursor-pointer"
-              >
-                Back Home
-              </button>
-            </div>
-          </div>
+          <RoundSummaryView
+            eyebrow={`${activeGameMeta.title} · Round Complete`}
+            title="Wonderful work!"
+            stars={roundStars}
+            firstTry={`${roundFirstTryCount}/${roundWords.length}`}
+            bestStreak={roundBestStreak}
+            pendingStickerIds={summaryStickerIds}
+            onRevealSticker={markStickerRevealed}
+            primaryLabel="Play Again"
+            onPrimaryAction={() => startRound(activeGame)}
+            onOpenStickers={() => setView('stickers')}
+            onBackHome={() => setView('home')}
+          />
         )}
 
         {view === 'words' && (

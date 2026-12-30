@@ -11,8 +11,11 @@ Run `npm run check` (TypeScript, ESLint, and Vitest) and `npm run build`. Keep a
   never hardcode level ids/lists elsewhere.
 - `src/data/words.ts` — word loader plus sentence/distractor helpers.
 - `src/data/wordTypes.ts` — shared word and level types (`Word`, `WordLevelDefinition`, ...).
-- `src/data/stickers.ts` — progress, unlocking, SRS, sticker catalog, and save codes.
-- `src/data/__tests__/` — Vitest tests for data integrity and core logic.
+- `src/data/progressTypes.ts` — progress, round, and level progression types/constants.
+- `src/data/stickers.ts` — sticker catalog, persistence, save codes, and custom words (re-exports SRS/progression helpers).
+- `src/data/srs.ts` — spaced-repetition scheduling, word selection, and level unlocking.
+- `src/components/` — shared UI such as `AppHeader`, `ActivityHeader`, and `RoundSummaryView`.
+- `src/data/__tests__/` and `src/components/__tests__/` — Vitest unit and component tests.
 
 ## Conventions
 
