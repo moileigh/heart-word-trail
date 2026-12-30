@@ -893,7 +893,7 @@ export default function App() {
                   <p className="text-sm text-ink-muted">
                     {progress.username
                       ? `Welcome back, ${progress.username}`
-                      : 'UFLI Foundations Heart Words'}
+                      : 'Heart Words'}
                   </p>
                 </div>
                 <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.08] [text-wrap:balance]">
@@ -1647,7 +1647,7 @@ export default function App() {
 
       <footer className="border-t border-line mt-8">
         <div className="max-w-[1160px] mx-auto px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
-          <span>Heart Word Trail · UFLI Sight Word Practice</span>
+          <span>Heart Word Trail · Sight Word Practice</span>
           <span>Progress saves automatically in this browser.</span>
         </div>
       </footer>

@@ -18,7 +18,7 @@ export default defineConfig(() => {
           id: './',
           name: 'Heart Word Trail',
           short_name: 'Heart Words',
-          description: 'Interactive UFLI sight word games with heart-word mapping, spaced repetition, and mystery stickers.',
+          description: 'Interactive sight word games with heart-word mapping, spaced repetition, and mystery stickers.',
           theme_color: '#1E7469',
           background_color: '#F6F7F4',
           display: 'standalone',

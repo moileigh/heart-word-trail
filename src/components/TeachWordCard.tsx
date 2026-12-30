@@ -82,8 +82,6 @@ export function TeachWordCard({
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-2 text-xs text-ink-muted tabular-nums">
             <span>New word {queuePosition} of {queueTotal}</span>
-            <span aria-hidden="true">·</span>
-            <span>{word.lesson}</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink">
             Let&rsquo;s learn <span className="text-teal">&ldquo;{word.word}&rdquo;</span> first!

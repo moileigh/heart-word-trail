@@ -28,25 +28,25 @@ export const WORD_SETS: WordSetMeta[] = [
   {
     id: 'set-1',
     title: 'Early Trail',
-    lessons: 'Lessons 1–34',
+    lessons: 'Level 1',
     summary: 'Core everyday heart words for beginning readers.',
   },
   {
     id: 'set-2',
     title: 'Meadow Path',
-    lessons: 'Lessons 35–53',
+    lessons: 'Level 2',
     summary: 'High-frequency words with silent letters and vowel shifts.',
   },
   {
     id: 'set-3',
     title: 'Fern Ridge',
-    lessons: 'Lessons 54–76',
+    lessons: 'Level 3',
     summary: 'Question words and tricky vowel teams to master.',
   },
   {
     id: 'set-4',
     title: 'Summit View',
-    lessons: 'Lessons 77–102',
+    lessons: 'Level 4',
     summary: 'Longer storybook words with surprise spellings.',
   },
 ];

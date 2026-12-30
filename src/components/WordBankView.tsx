@@ -265,8 +265,6 @@ export function WordBankView({
         <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 animate-pop-in">
           <div className="flex flex-col items-center sm:items-start gap-3">
             <div className="flex items-center gap-2 text-xs text-ink-muted">
-              <span>{selectedWord.lesson}</span>
-              <span aria-hidden="true">·</span>
               <span>
                 {progress.wordsMastered[selectedWord.id]?.stars || 0} of {MASTERY_STARS} mastery stars
               </span>
@@ -349,21 +347,18 @@ export function WordBankView({
                     : 'border-line hover:border-teal/50 hover:-translate-y-0.5'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1 text-xs text-ink-muted">
-                  <span className="truncate">{w.lesson}</span>
-                  <div className="flex items-center gap-0.5 shrink-0" aria-label={`${stars} of ${MASTERY_STARS} stars`}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star
-                        key={n}
-                        size={11}
-                        className={
-                          n <= stars
-                            ? 'text-amber fill-amber'
-                            : 'text-line'
-                        }
-                      />
-                    ))}
-                  </div>
+                <div className="flex items-center justify-center gap-0.5 text-xs text-ink-muted" aria-label={`${stars} of ${MASTERY_STARS} stars`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      size={12}
+                      className={
+                        n <= stars
+                          ? 'text-amber fill-amber'
+                          : 'text-line'
+                      }
+                    />
+                  ))}
                 </div>
                 <div className="font-reading font-bold text-2xl text-ink text-center py-1">
                   {w.word}
