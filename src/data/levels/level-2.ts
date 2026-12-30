@@ -4,99 +4,23 @@ const level: WordLevelDefinition = {
   id: 'set-2',
   title: 'Meadow Path',
   lessons: 'Level 2',
-  summary: 'High-frequency words with silent letters and vowel shifts.',
+  summary: 'Short o and u sounds with -one and -ome word families.',
   words: [
     {
-      id: 'from',
-      word: 'from',
+      id: 'some',
+      word: 'some',
       parts: [
-        { text: 'f', isHeart: false },
-        { text: 'r', isHeart: false },
+        { text: 's', isHeart: false },
         { text: 'o', isHeart: true, note: 'says /u/' },
         { text: 'm', isHeart: false },
+        { text: 'e', isHeart: true, note: 'silent e' },
       ],
       sentences: [
-        'The card is from my teacher.',
-        'A squirrel ran from the tall oak tree.',
-        'We watched rain fall from the clouds.',
+        'May I share some grapes with you?',
+        'We painted some stars on dark paper.',
+        'Put some seeds inside the bird feeder.',
       ],
-      tip: 'The o says short /u/ like in up.',
-    },
-    {
-      id: 'your',
-      word: 'your',
-      parts: [
-        { text: 'y', isHeart: false },
-        { text: 'our', isHeart: true, note: 'says /or/' },
-      ],
-      sentences: [
-        'Put your coat on the hook.',
-        'Wave your hand when you hear the chime.',
-        'Remember to bring your snack box.',
-      ],
-      tip: 'The letters our team up to say /or/.',
-    },
-    {
-      id: 'they',
-      word: 'they',
-      parts: [
-        { text: 'th', isHeart: false },
-        { text: 'ey', isHeart: true, note: 'says long /a/' },
-      ],
-      sentences: [
-        'They built a tall block tower.',
-        'Soon they will walk down the path.',
-        'The birds sang while they built a nest.',
-      ],
-      tip: 'At the end, ey says long /a/.',
-    },
-    {
-      id: 'have',
-      word: 'have',
-      parts: [
-        { text: 'h', isHeart: false },
-        { text: 'a', isHeart: false },
-        { text: 'v', isHeart: false },
-        { text: 'e', isHeart: true, note: 'silent helper e' },
-      ],
-      sentences: [
-        'I have three red apples.',
-        'Do we have time for one more song?',
-        'You have a bright yellow umbrella.',
-      ],
-      tip: 'English words never end in v, so silent e helps out.',
-    },
-    {
-      id: 'love',
-      word: 'love',
-      parts: [
-        { text: 'l', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says /u/' },
-        { text: 'v', isHeart: false },
-        { text: 'e', isHeart: true, note: 'silent helper e' },
-      ],
-      sentences: [
-        'We love listening to stories.',
-        'I love jumping in crisp autumn leaves.',
-        'Our class will love this new game.',
-      ],
-      tip: 'The o says /u/ and the e keeps v company.',
-    },
-    {
-      id: 'give',
-      word: 'give',
-      parts: [
-        { text: 'g', isHeart: false },
-        { text: 'i', isHeart: false },
-        { text: 'v', isHeart: false },
-        { text: 'e', isHeart: true, note: 'silent helper e' },
-      ],
-      sentences: [
-        'Please give me the blue crayon.',
-        'Let us give the dog a fresh treat.',
-        'Grandma likes to give warm hugs.',
-      ],
-      tip: 'The e stays silent so the i stays short.',
+      tip: 'Rhymes with come: o says /u/ with a silent e.',
     },
     {
       id: 'come',
@@ -115,22 +39,6 @@ const level: WordLevelDefinition = {
       tip: 'The o says /u/ and the e at the end is silent.',
     },
     {
-      id: 'some',
-      word: 'some',
-      parts: [
-        { text: 's', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says /u/' },
-        { text: 'm', isHeart: false },
-        { text: 'e', isHeart: true, note: 'silent e' },
-      ],
-      sentences: [
-        'May I share some grapes with you?',
-        'We painted some stars on dark paper.',
-        'Put some seeds inside the bird feeder.',
-      ],
-      tip: 'Rhymes with come: o says /u/ with a silent e.',
-    },
-    {
       id: 'done',
       word: 'done',
       parts: [
@@ -147,6 +55,22 @@ const level: WordLevelDefinition = {
       tip: 'The o says /u/ and the e is quiet at the end.',
     },
     {
+      id: 'none',
+      word: 'none',
+      parts: [
+        { text: 'n', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'n', isHeart: false },
+        { text: 'e', isHeart: true, note: 'silent e' },
+      ],
+      sentences: [
+        'None of the cookies are left.',
+        'I found none of my blue socks.',
+        'None of the seeds have sprouted yet.',
+      ],
+      tip: 'The o says /u/ and the final e is silent.',
+    },
+    {
       id: 'one',
       word: 'one',
       parts: [
@@ -160,6 +84,84 @@ const level: WordLevelDefinition = {
         'He took one big step across the stone.',
       ],
       tip: 'It sneaks in a /w/ sound right at the start.',
+    },
+    {
+      id: 'once',
+      word: 'once',
+      parts: [
+        { text: 'o', isHeart: true, note: 'says /w/ /u/' },
+        { text: 'n', isHeart: false },
+        { text: 'ce', isHeart: true, note: 'says /s/' },
+      ],
+      sentences: [
+        'Once upon a time there was a fox.',
+        'Clap your hands once and then smile.',
+        'I saw a bright shooting star once.',
+      ],
+      tip: 'Like one, it starts with /w/ /u/ and ends with soft /s/.',
+    },
+    {
+      id: 'son',
+      word: 'son',
+      parts: [
+        { text: 's', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'n', isHeart: false },
+      ],
+      sentences: [
+        'Their son built a tall tower.',
+        'The farmer walked with his son.',
+        'My son loves to paint turtles.',
+      ],
+      tip: 'The o says short /u/ just like in sun.',
+    },
+    {
+      id: 'won',
+      word: 'won',
+      parts: [
+        { text: 'w', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'n', isHeart: false },
+      ],
+      sentences: [
+        'Our team won the relay race.',
+        'She won a shiny sticker for reading.',
+        'He won the game with one last move.',
+      ],
+      tip: 'The o says /u/; won sounds just like one.',
+    },
+    {
+      id: 'front',
+      word: 'front',
+      parts: [
+        { text: 'f', isHeart: false },
+        { text: 'r', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'n', isHeart: false },
+        { text: 't', isHeart: false },
+      ],
+      sentences: [
+        'The garden is in front of our house.',
+        'Please stand in front of the line.',
+        'A small bug sat on the front step.',
+      ],
+      tip: 'The o says short /u/ like in up.',
+    },
+    {
+      id: 'month',
+      word: 'month',
+      parts: [
+        { text: 'm', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'n', isHeart: false },
+        { text: 'th', isHeart: false },
+      ],
+      sentences: [
+        'We read a new book each month.',
+        'The month of May has many flowers.',
+        'Our class chart shows every month.',
+      ],
+      tip: 'The o says short /u/ before n and th.',
     },
   ],
 };

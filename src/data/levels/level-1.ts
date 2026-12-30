@@ -6,7 +6,6 @@ const level: WordLevelDefinition = {
   lessons: 'Level 1',
   summary: 'Core everyday heart words for beginning readers.',
   words: [
-    // Words in this level (reorder or add entries freely).
     {
       id: 'the',
       word: 'the',
@@ -52,19 +51,18 @@ const level: WordLevelDefinition = {
       tip: 'The letter s buzzes to say /z/.',
     },
     {
-      id: 'said',
-      word: 'said',
+      id: 'of',
+      word: 'of',
       parts: [
-        { text: 's', isHeart: false },
-        { text: 'ai', isHeart: true, note: 'says /e/ like in bed' },
-        { text: 'd', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'f', isHeart: true, note: 'says /v/' },
       ],
       sentences: [
-        'Sam said hello to his friend.',
-        'Mom said it was time for lunch.',
-        'Our teacher said great job today.',
+        'I drank a cold cup of milk.',
+        'We picked a basket of sweet pears.',
+        'She drew a picture of a fox.',
       ],
-      tip: 'In said, the team ai says short /e/.',
+      tip: 'Both letters are tricky: o says /u/ and f says /v/.',
     },
     {
       id: 'to',
@@ -95,20 +93,6 @@ const level: WordLevelDefinition = {
       tip: 'Just like to, the letter o says /oo/.',
     },
     {
-      id: 'of',
-      word: 'of',
-      parts: [
-        { text: 'o', isHeart: true, note: 'says /u/' },
-        { text: 'f', isHeart: true, note: 'says /v/' },
-      ],
-      sentences: [
-        'I drank a cold cup of milk.',
-        'We picked a basket of sweet pears.',
-        'She drew a picture of a fox.',
-      ],
-      tip: 'Both letters are tricky: o says /u/ and f says /v/.',
-    },
-    {
       id: 'was',
       word: 'was',
       parts: [
@@ -124,6 +108,53 @@ const level: WordLevelDefinition = {
       tip: 'The a says /u/ and the s buzzes /z/.',
     },
     {
+      id: 'what',
+      word: 'what',
+      parts: [
+        { text: 'wh', isHeart: false },
+        { text: 'a', isHeart: true, note: 'says /u/' },
+        { text: 't', isHeart: false },
+      ],
+      sentences: [
+        'What color is your new backpack?',
+        'Look what the tiny ants carried home.',
+        'What time does our story start?',
+      ],
+      tip: 'The letter a says short /u/ right after wh.',
+    },
+    {
+      id: 'want',
+      word: 'want',
+      parts: [
+        { text: 'w', isHeart: false },
+        { text: 'a', isHeart: true, note: 'says /o/' },
+        { text: 'n', isHeart: false },
+        { text: 't', isHeart: false },
+      ],
+      sentences: [
+        'I want to read this story.',
+        'Do you want a turn on the swing?',
+        'We want to build a tall sandcastle.',
+      ],
+      tip: 'The letter a says short /o/ like in hot.',
+    },
+    {
+      id: 'from',
+      word: 'from',
+      parts: [
+        { text: 'f', isHeart: false },
+        { text: 'r', isHeart: false },
+        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'm', isHeart: false },
+      ],
+      sentences: [
+        'The card is from my teacher.',
+        'A squirrel ran from the tall oak tree.',
+        'We watched rain fall from the clouds.',
+      ],
+      tip: 'The o says short /u/ like in up.',
+    },
+    {
       id: 'you',
       word: 'you',
       parts: [
@@ -136,20 +167,6 @@ const level: WordLevelDefinition = {
         'Thank you for sharing the blocks.',
       ],
       tip: 'The ou team says /oo/ right after y.',
-    },
-    {
-      id: 'are',
-      word: 'are',
-      parts: [
-        { text: 'ar', isHeart: false },
-        { text: 'e', isHeart: true, note: 'silent e' },
-      ],
-      sentences: [
-        'We are ready to read together.',
-        'Three little ducks are in the pond.',
-        'My shoes are dry by the door.',
-      ],
-      tip: 'You hear ar, and the e at the end is silent.',
     },
   ],
 };

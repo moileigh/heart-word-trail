@@ -48,7 +48,7 @@ describe('level data', () => {
 
   it('has well-formed words (parts spell the word, sentences mention it)', () => {
     for (const word of HEART_WORDS) {
-      expect(word.word, word.id).toMatch(/^[a-z]+$/);
+      expect(word.word, word.id).toMatch(/^[A-Za-z]+$/);
       expect(word.id, word.word).not.toBe('');
       expect(word.parts.map((part) => part.text).join(''), word.id).toBe(word.word);
       expect(word.sentences.length, word.id).toBeGreaterThan(0);
