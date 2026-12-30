@@ -13,4 +13,5 @@ npm run build
 ```
 
 Word levels live in `src/data/levels/level-*.ts` and are auto-discovered; see
-`src/data/levels/README.md` before editing or adding a level.
+`src/data/levels/README.md` before editing or adding a level. Run `npm run export:words`
+to refresh `word-list.csv` with the current word list.
