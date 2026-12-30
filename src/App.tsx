@@ -15,7 +15,7 @@ import {
   User,
   KeyRound,
 } from 'lucide-react';
-import { UFLI_WORDS, UfliWord, WORD_SETS, WordSetId, shuffle } from './data/ufliWords';
+import { FIRST_LEVEL_ID, UFLI_WORDS, UfliWord, WORD_SETS, WordSetId, shuffle } from './data/ufliWords';
 import {
   ActiveFullRound,
   MASTERY_STARS,
@@ -174,7 +174,7 @@ export default function App() {
       if (setId === 'mixed') return unlockedWords;
       const matches = unlockedWords.filter((w) => w.setId === setId);
       if (matches.length > 0) return matches;
-      return unlockedWords.filter((w) => w.setId === 'set-1');
+      return unlockedWords.filter((w) => w.setId === FIRST_LEVEL_ID);
     },
     [unlockedWords]
   );
@@ -674,7 +674,7 @@ export default function App() {
       activeRound: null,
     }));
     setProfileEpoch((e) => e + 1);
-    setSelectedSet('set-1');
+    setSelectedSet(FIRST_LEVEL_ID);
     setTestWords([]);
     setTestKnown([]);
     setTestMissed([]);

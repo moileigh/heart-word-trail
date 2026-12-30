@@ -1,4 +1,4 @@
-import { UFLI_WORDS, UfliWord, WordPart, shuffle } from './ufliWords';
+import { FIRST_LEVEL_ID, UFLI_WORDS, UfliWord, WordSetId, WORD_SETS, WordPart, shuffle } from './ufliWords';
 import { CODE_WORDS } from './codeWords';
 
 export type MiniGameId = 'bubble-pop' | 'tile-builder' | 'heart-detective' | 'sentence-bridge';
@@ -13,12 +13,8 @@ export type RoundStageId =
 
 export const MASTERY_STARS = 5;
 export const UNLOCK_NEXT_STARS = 2;
-export const ORDERED_LEVEL_IDS: Exclude<UfliWord['setId'], 'custom'>[] = [
-  'set-1',
-  'set-2',
-  'set-3',
-  'set-4',
-];
+// Level order comes from the auto-discovered files in src/data/levels/.
+export const ORDERED_LEVEL_IDS: WordSetId[] = WORD_SETS.map((set) => set.id);
 
 export interface WordProgress {
   attempts: number;
@@ -308,6 +304,7 @@ function decodeMastered5(bucket: number): number {
 
 function packToThreeWords(p: PlayerProgress): string {
   const allWords = [...UFLI_WORDS, ...(p.customWords || [])];
+  // Save-code format has 2 level bits, so portable codes cap the unlocked level at index 3.
   const levelIdx = Math.min(3, Math.max(0, getUnlockedLevelIndex(allWords, p.wordsMastered))); // 2 bits (0..3)
   const starsBucket = Math.min(63, Math.max(0, Math.round(p.totalStars / 20))); // 6 bits (0..1260)
   const rounds = Math.min(31, Math.max(0, Math.round(p.roundsCompleted))); // 5 bits (0..31)
@@ -635,7 +632,7 @@ export interface SelectSrsOptions {
 }
 
 /**
- * Returns the highest unlocked level index (0 = Level 1 only, 1 = Levels 1-2, ..., 3 = all 4 levels).
+ * Returns the highest unlocked level index (0 = Level 1 only, 1 = Levels 1-2, ...).
  * Level N+1 unlocks only once EVERY word in Level N has at least `UNLOCK_NEXT_STARS` (2) stars.
  */
 export function getUnlockedLevelIndex(
@@ -693,7 +690,7 @@ export function getUnlockedWords(
 export function findNextActiveSet(
   words: UfliWord[],
   wordsMastered: Record<string, WordProgress>
-): Exclude<UfliWord['setId'], 'custom'> | 'mixed' {
+): WordSetId | 'mixed' {
   const maxIdx = getUnlockedLevelIndex(words, wordsMastered);
   const unlockedSets = ORDERED_LEVEL_IDS.slice(0, maxIdx + 1);
   // Prefer the newest unlocked level that still has unstarred (0-star) words
@@ -708,7 +705,7 @@ export function findNextActiveSet(
       return s;
     }
   }
-  return maxIdx >= 1 ? 'mixed' : 'set-1';
+  return maxIdx >= 1 ? 'mixed' : FIRST_LEVEL_ID;
 }
 
 /**
