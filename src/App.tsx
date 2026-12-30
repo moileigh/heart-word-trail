@@ -1,18 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Volume2,
-  VolumeX,
-  Heart,
-  ArrowRight,
-  Sparkles,
-  BookOpen,
-  Blocks,
-  Compass,
-  Check,
-  Gift,
-  User,
-  KeyRound,
-} from 'lucide-react';
 import { FIRST_LEVEL_ID, HEART_WORDS, Word, WORD_SETS, WordSetId, shuffle } from './data/words';
 import {
   ActiveFullRound,
@@ -35,74 +21,27 @@ import {
 } from './data/stickers';
 import { playStickerUnlock, playVictory, speakText, stopSpeech } from './utils/audio';
 import { CelebrationBurst, BurstTrigger } from './components/CelebrationBurst';
-import { ActivityHeader } from './components/ActivityHeader';
 import { AppHeader } from './components/AppHeader';
 import { RoundSummaryView } from './components/RoundSummaryView';
 import type { NavView, ViewMode } from './appTypes';
-import { BubblePopGame } from './components/games/BubblePopGame';
-import { TileBuilderGame } from './components/games/TileBuilderGame';
-import { HeartDetectiveGame } from './components/games/HeartDetectiveGame';
-import { SentenceBridgeGame } from './components/games/SentenceBridgeGame';
-import { QuickCheckGame } from './components/QuickCheckGame';
-import { TeachWordCard } from './components/TeachWordCard';
+import {
+  FREE_PLAY_SIZE,
+  FULL_ROUND_STAGES,
+  GAME_WORDS_PER_STAGE,
+  MAX_TEACH_WORDS_PER_ROUND,
+  MINI_GAMES,
+  TEST_WORDS_PER_ROUND,
+} from './gameConfig';
+import { HomeView } from './views/HomeView';
+import { FullRoundView } from './views/FullRoundView';
+import { TestTransitionView } from './views/TestTransitionView';
+import { FreePlayView } from './views/FreePlayView';
 import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';
 import { StickerBookView } from './components/StickerBookView';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { heroWordTrailImg, mascotOwlImg } from './assets/images';
 
-const FREE_PLAY_SIZE = 8;
-const TEST_WORDS_PER_ROUND = 8;
-const MAX_TEACH_WORDS_PER_ROUND = 4;
-const GAME_WORDS_PER_STAGE = 6;
-
-// Exact requested order for one full round:
-const FULL_ROUND_STAGES: { id: RoundStageId; label: string }[] = [
-  { id: 'test', label: 'Test' },
-  { id: 'teach', label: 'Teach Words' },
-  { id: 'bubble-pop', label: 'Bubble Pop' },
-  { id: 'heart-detective', label: 'Heart Detective' },
-  { id: 'tile-builder', label: 'Tile Builder' },
-  { id: 'sentence-bridge', label: 'Sentence Bridge' },
-];
-
-const MINI_GAMES: {
-  id: MiniGameId;
-  title: string;
-  skill: string;
-  description: string;
-  icon: typeof BookOpen;
-}[] = [
-  {
-    id: 'bubble-pop',
-    title: 'Bubble Pop',
-    skill: 'Read & Listen',
-    description: 'Hear the heart word aloud and pop the floating meadow bubble that matches it.',
-    icon: Sparkles,
-  },
-  {
-    id: 'heart-detective',
-    title: 'Heart Detective',
-    skill: 'Spot Tricky Parts',
-    description: 'Tap the surprise letters that break the rule and stamp them with a red heart.',
-    icon: Heart,
-  },
-  {
-    id: 'tile-builder',
-    title: 'Tile Builder',
-    skill: 'Spell & Map',
-    description: 'Snap wooden maple letter tiles into sound boxes using your mouse, touch, or keyboard.',
-    icon: Blocks,
-  },
-  {
-    id: 'sentence-bridge',
-    title: 'Sentence Bridge',
-    skill: 'Read in Context',
-    description: 'Place the missing stepping stone word to complete each short storybook sentence.',
-    icon: Compass,
-  },
-];
 
 export default function App() {
   const [view, setView] = useState<ViewMode>('home');
@@ -400,16 +339,6 @@ export default function App() {
     const rest = unlockedWords.filter((w) => !familiarIds.has(w.id));
     return [...familiar, ...rest.slice(0, 8 - familiar.length)];
   }, [activeRound, unlockedWords]);
-
-  const resumeFullRound = () => {
-    if (!progress.activeRound) return;
-    stopSpeech();
-    if (progress.activeRound.stage === 'test') {
-      startFullRound(progress.activeRound.setId as WordSetId | 'mixed');
-      return;
-    }
-    setView('full-round');
-  };
 
   const advanceFullRoundStep = useCallback(() => {
     if (!activeRound) return;
@@ -763,468 +692,65 @@ export default function App() {
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-8 sm:py-10">
         {view === 'home' && (
-          <div className="flex flex-col gap-10 animate-slide-up">
-            {/* Hero Section */}
-            <section className="relative rounded-3xl overflow-hidden border border-line bg-[#EEF2EB] min-h-[280px] sm:min-h-[330px] flex items-center">
-              <img
-                src={heroWordTrailImg}
-                alt="Sunlit storybook garden stepping-stone trail"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-right"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-[#F6F7F4] via-[#F6F7F4]/92 to-[#F6F7F4]/10"
-              />
-              <div className="relative z-10 p-7 sm:p-11 max-w-xl flex flex-col gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl overflow-hidden border border-line bg-canvas shrink-0">
-                    <img
-                      src={mascotOwlImg}
-                      alt="Friendly owl guide wearing a teal scarf"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <p className="text-sm text-ink-muted">
-                    {progress.username
-                      ? `Welcome back, ${progress.username}`
-                      : 'Heart Words'}
-                  </p>
-                </div>
-                <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.08] [text-wrap:balance]">
-                  Play a full round and unlock mystery stickers.
-                </h1>
-                <p className="text-base text-ink-muted max-w-md leading-relaxed">
-                  Every round runs all 6 games in order: Test, Teach New Words, Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge.
-                </p>
-                <div className="pt-1 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => startFullRound()}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-base hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Start Full Round
-                    <ArrowRight size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setView('stickers')}
-                    className="text-sm font-semibold text-ink hover:text-teal transition-colors underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Sticker Album ({progress.unlockedStickers.length}/{STICKERS.length})
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            {/* Unopened Mystery Sticker Alert */}
-            {progress.pendingRevealIds.length > 0 && (
-              <section className="rounded-2xl border-2 border-amber/45 bg-amber-soft/65 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-surface border border-amber/30 text-amber flex items-center justify-center shrink-0">
-                    <Gift size={24} />
-                  </div>
-                  <div>
-                    <h2 className="font-display font-bold text-lg text-ink">
-                      {progress.pendingRevealIds.length === 1
-                        ? 'You earned a sticker!'
-                        : `You earned ${progress.pendingRevealIds.length} stickers!`}
-                    </h2>
-                    <p className="text-sm text-ink-muted">
-                      Open your Sticker Album to click and reveal what you got.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setView('stickers')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber text-white font-display font-semibold text-sm hover:opacity-95 wood-tile-amber cursor-pointer"
-                >
-                  Reveal Sticker
-                  <ArrowRight size={16} />
-                </button>
-              </section>
-            )}
-
-            {/* Resume Active Full Round Banner */}
-            {activeRound && activeRound.stage !== 'test' && (
-              <section className="rounded-2xl border border-teal/35 bg-teal-soft/45 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium text-teal tabular-nums">
-                    {activeRound.setTitle} · Step {curRoundStageIdx + 1} of 6 ({FULL_ROUND_STAGES[curRoundStageIdx].label})
-                  </p>
-                  <h2 className="font-display font-bold text-lg text-ink">
-                    Continue your round in progress
-                  </h2>
-                </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={resumeFullRound}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark wood-tile-teal cursor-pointer"
-                  >
-                    Continue Round
-                    <ArrowRight size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setProgress((prev) => ({ ...prev, activeRound: null }))
-                    }
-                    className="text-sm text-ink-muted hover:text-ink cursor-pointer"
-                  >
-                    Clear
-                  </button>
-                </div>
-              </section>
-            )}
-
-            {/* Clean Progress Summary & Toolbar */}
-            <section className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-              <div className="flex flex-wrap items-center gap-3 text-sm text-ink-muted tabular-nums">
-                <span className="font-semibold text-ink">{progress.totalStars} stars</span>
-                <span aria-hidden="true">·</span>
-                <span>{masteredCount} / {allWords.length} words mastered</span>
-                <span aria-hidden="true">·</span>
-                <span>{progress.unlockedStickers.length} / {STICKERS.length} stickers</span>
-                <span aria-hidden="true">·</span>
-                <span>Best streak {progress.bestStreak}</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={handleSwitchStudentClick}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <User size={15} />
-                  {progress.username ? `${progress.username} · Switch Student` : 'Switch Student'}
-                </button>
-                <span aria-hidden="true" className="text-line">|</span>
-                <button
-                  type="button"
-                  onClick={() => setShowProfileModal(true)}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <KeyRound size={15} />
-                  Save Code
-                </button>
-                <span aria-hidden="true" className="text-line">|</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-                  }
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Heart
-                    size={15}
-                    className={progress.showHeartHints ? 'text-heart fill-heart' : 'text-ink-muted'}
-                  />
-                  {progress.showHeartHints ? 'Heart hints on' : 'Heart hints off'}
-                </button>
-                <span aria-hidden="true" className="text-line">|</span>
-                <button
-                  type="button"
-                  onClick={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {progress.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                  {progress.muted ? 'Sound off' : 'Sound on'}
-                </button>
-              </div>
-            </section>
-
-            {/* 6-Stage Ordered Round Overview */}
-            <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col gap-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-display text-2xl font-bold text-ink">
-                    One round plays all 6 games in order
-                  </h2>
-                  <p className="text-sm text-ink-muted mt-1">
-                    Missed words from the Test are taught first, then practiced in every game before you reveal new stickers.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => startFullRound()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer"
-                >
-                  Play Full Round
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-              <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 border-t border-line pt-5">
-                {FULL_ROUND_STAGES.map((stage, idx) => (
-                  <li
-                    key={stage.id}
-                    className="rounded-xl bg-well/55 border border-line/80 p-3.5 flex flex-col gap-1"
-                  >
-                    <span className="text-xs font-semibold text-teal tabular-nums">
-                      Step {idx + 1}
-                    </span>
-                    <span className="font-display font-bold text-sm text-ink">
-                      {stage.label}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {/* Step 3: Free Play Individual Mini-Games */}
-            <section className="flex flex-col gap-4">
-              <h2 className="font-display text-2xl font-bold text-ink">
-                Or play a single game
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {MINI_GAMES.map((game) => {
-                  const Icon = game.icon;
-                  const plays = progress.gamesPlayed[game.id] || 0;
-                  return (
-                    <button
-                      key={game.id}
-                      type="button"
-                      onClick={() => startRound(game.id)}
-                      className="group text-left rounded-2xl bg-surface border border-line p-6 flex flex-col gap-4 transition-all duration-150 hover:border-teal hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="w-11 h-11 rounded-xl bg-teal-soft text-teal flex items-center justify-center shrink-0">
-                          <Icon size={22} />
-                        </div>
-                        <span className="text-xs text-ink-muted tabular-nums">
-                          {game.skill}
-                          {plays > 0 ? ` · ${plays} played` : ''}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <h3 className="font-display text-xl font-bold text-ink">
-                          {game.title}
-                        </h3>
-                        <p className="text-sm text-ink-muted leading-relaxed">
-                          {game.description}
-                        </p>
-                      </div>
-                      <div className="mt-auto pt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-teal">
-                        Play {game.title}
-                        <ArrowRight
-                          size={16}
-                          className="transition-transform duration-150 group-hover:translate-x-1"
-                        />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
+          <HomeView
+            progress={progress}
+            allWords={allWords}
+            masteredCount={masteredCount}
+            activeRound={activeRound}
+            curRoundStageIdx={curRoundStageIdx}
+            onStartFullRound={startFullRound}
+            onOpenStickers={() => setView('stickers')}
+            onResumeFullRound={() => setView('full-round')}
+            onClearActiveRound={() =>
+              setProgress((prev) => ({ ...prev, activeRound: null }))
+            }
+            onSwitchStudent={handleSwitchStudentClick}
+            onOpenSaveCode={() => setShowProfileModal(true)}
+            onToggleHeartHints={() =>
+              setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
+            }
+            onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
+            onStartGame={startRound}
+          />
         )}
 
         {/* --- FULL ORDERED ROUND (All 6 stages in order) --- */}
         {view === 'full-round' && activeRound && (
-          <div className="flex flex-col gap-6">
-            <ActivityHeader
-              title={`Step ${curRoundStageIdx + 1} of 6: ${FULL_ROUND_STAGES[curRoundStageIdx].label}`}
-              subtitle={
-                activeRound.setTitle +
-                (activeRound.stage !== 'test' && activeStageWordList.length > 0
-                  ? ` · Word ${activeRound.stageWordIndex + 1} of ${activeStageWordList.length}`
-                  : '')
-              }
-              stars={roundStars}
-              muted={progress.muted}
-              showHeartHints={progress.showHeartHints}
-              onToggleHints={() =>
-                setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-              }
-              onToggleMuted={() =>
-                setProgress((prev) => ({ ...prev, muted: !prev.muted }))
-              }
-            />
-
-            {/* 6-Stage Progress Track */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-medium">
-              {FULL_ROUND_STAGES.map((st, idx) => {
-                const skipped =
-                  st.id === 'teach' && activeRound.stage !== 'test' && teachWordsList.length === 0;
-                const done = idx < curRoundStageIdx && !skipped;
-                const active = idx === curRoundStageIdx;
-                return (
-                  <div key={st.id} className="flex flex-col gap-1">
-                    <div
-                      className={`h-2 rounded-full transition-colors ${
-                        done ? 'bg-teal' : active ? 'bg-amber' : skipped ? 'bg-teal/35' : 'bg-well'
-                      }`}
-                    />
-                    <span
-                      className={`truncate ${
-                        done
-                          ? 'text-teal'
-                          : active
-                            ? 'text-ink font-semibold'
-                            : skipped
-                              ? 'text-ink-muted/70'
-                              : 'text-ink-muted'
-                      }`}
-                    >
-                      {done ? '✓ ' : skipped ? '— ' : ''}{st.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {activeRound.stage === 'test' && (
-              <QuickCheckGame
-                words={testWords}
-                allPool={unlockedWords}
-                setTitle={activeRound.setTitle}
-                muted={progress.muted}
-                onComplete={handleTestComplete}
-                onExit={() => {
-                  stopSpeech();
-                  setView('home');
-                }}
-              />
-            )}
-
-            {activeRound.stage === 'teach' && currentFocusWord && (
-              <TeachWordCard
-                word={currentFocusWord}
-                queuePosition={activeRound.stageWordIndex + 1}
-                queueTotal={teachWordsList.length}
-                muted={progress.muted}
-                onReadyToPlay={advanceFullRoundStep}
-              />
-            )}
-
-            {activeRound.stage === 'bubble-pop' && currentFocusWord && (
-              <BubblePopGame
-                word={currentFocusWord}
-                pool={fullRoundDistractorPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={advanceFullRoundStep}
-                nextLabel={getNextButtonLabel()}
-              />
-            )}
-
-            {activeRound.stage === 'heart-detective' && currentFocusWord && (
-              <HeartDetectiveGame
-                word={currentFocusWord}
-                pool={fullRoundDistractorPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={advanceFullRoundStep}
-                nextLabel={getNextButtonLabel()}
-              />
-            )}
-
-            {activeRound.stage === 'tile-builder' && currentFocusWord && (
-              <TileBuilderGame
-                word={currentFocusWord}
-                pool={fullRoundDistractorPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={advanceFullRoundStep}
-                nextLabel={getNextButtonLabel()}
-              />
-            )}
-
-            {activeRound.stage === 'sentence-bridge' && currentFocusWord && (
-              <SentenceBridgeGame
-                word={currentFocusWord}
-                pool={fullRoundDistractorPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={advanceFullRoundStep}
-                nextLabel={getNextButtonLabel()}
-              />
-            )}
-          </div>
+          <FullRoundView
+            activeRound={activeRound}
+            progress={progress}
+            curRoundStageIdx={curRoundStageIdx}
+            activeStageWordList={activeStageWordList}
+            teachWordsList={teachWordsList}
+            currentFocusWord={currentFocusWord}
+            testWords={testWords}
+            unlockedWords={unlockedWords}
+            fullRoundDistractorPool={fullRoundDistractorPool}
+            roundStars={roundStars}
+            nextLabel={getNextButtonLabel()}
+            onToggleHints={() =>
+              setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
+            }
+            onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
+            onTestComplete={handleTestComplete}
+            onAdvanceStep={advanceFullRoundStep}
+            onWordResult={handleWordResult}
+            onExit={() => {
+              stopSpeech();
+              setView('home');
+            }}
+          />
         )}
 
         {/* --- Brief Transition After Stage 1 (Test) --- */}
         {view === 'test-transition' && activeRound && (
-          <div className="max-w-2xl mx-auto rounded-3xl border border-line bg-surface p-8 sm:p-10 flex flex-col items-center text-center gap-7 animate-pop-in">
-            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-teal/30 bg-canvas">
-              <img
-                src={mascotOwlImg}
-                alt="Owl mascot cheering"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover animate-float-gentle"
-              />
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-teal">
-                {teachWordsList.length === 0
-                  ? `Step 1 Complete · All ${MASTERY_STARS}-Star Words!`
-                  : 'Step 1 Complete · Next: Teach Words'}
-              </p>
-              <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-ink">
-                {teachWordsList.length === 0
-                  ? `Every word in this set already has ${MASTERY_STARS} stars!`
-                  : testMissed.length === 0
-                    ? `You aced the test! Let's review ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} and play.`
-                    : `Great try! Now let's learn ${teachWordsList.length} ${teachWordsList.length === 1 ? 'word' : 'words'} first.`}
-              </h1>
-            </div>
-
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-              <div className="rounded-2xl bg-teal-soft/55 border border-teal/25 p-5 flex flex-col gap-3">
-                <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal tabular-nums">
-                  <Check size={16} />
-                  Already Know ({testKnown.length})
-                </div>
-                {testKnown.length === 0 ? (
-                  <p className="text-sm text-ink-muted">We will practice every word together.</p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {testKnown.map((w) => (
-                      <span
-                        key={w.id}
-                        className="px-3 py-1 rounded-lg bg-surface border border-teal/20 font-reading font-bold text-base text-ink"
-                      >
-                        {w.word}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-2xl bg-heart-soft/55 border border-heart/25 p-5 flex flex-col gap-3">
-                <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-heart tabular-nums">
-                  <Heart size={15} className="fill-heart" />
-                  Ready to Practice ({focusWordsList.length} words)
-                </div>
-                <p className="text-sm text-ink leading-relaxed">
-                  {teachWordsList.length === 0
-                    ? `We skipped teaching ${MASTERY_STARS}-star words — jump straight into the 4 games for a fun review!`
-                    : testMissed.length === 0
-                      ? `We picked ${teachWordsList.length} non-mastered ${teachWordsList.length === 1 ? 'word' : 'words'} to practice, then fresh words rotate across every mini-game.`
-                      : `We will teach ${teachWordsList.length} tricky ${teachWordsList.length === 1 ? 'word' : 'words'} first, then rotate fresh sight words across all 4 mini-games.`}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setView('full-round')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-base hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer"
-            >
-              {teachWordsList.length === 0
-                ? 'Start Step 3: Bubble Pop'
-                : 'Start Step 2: Teach Words'}
-              <ArrowRight size={18} />
-            </button>
-          </div>
+          <TestTransitionView
+            testKnown={testKnown}
+            testMissed={testMissed}
+            teachWordsList={teachWordsList}
+            focusWordsList={focusWordsList}
+            onContinue={() => setView('full-round')}
+          />
         )}
 
         {/* --- Full Round Complete & Click-to-Reveal Mystery Stickers! --- */}
@@ -1246,78 +772,24 @@ export default function App() {
 
         {/* --- Free Play Standalone Game View --- */}
         {view === 'playing' && currentWord && (
-          <div className="flex flex-col gap-6">
-            <ActivityHeader
-              title={activeGameMeta.title}
-              subtitle={`${activeSetMeta.title} · Word ${wordIndex + 1} of ${roundWords.length}`}
-              stars={roundStars}
-              streak={roundStreak}
-              muted={progress.muted}
-              showHeartHints={progress.showHeartHints}
-              onToggleHints={() =>
-                setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-              }
-              onToggleMuted={() =>
-                setProgress((prev) => ({ ...prev, muted: !prev.muted }))
-              }
-            />
-
-            <div className="flex items-center gap-2" aria-label="Round progress">
-              {roundWords.map((w, idx) => (
-                <div
-                  key={`${w.id}-${idx}`}
-                  className={`h-2 flex-1 rounded-full transition-colors duration-200 ${
-                    idx < wordIndex
-                      ? 'bg-teal'
-                      : idx === wordIndex
-                        ? 'bg-amber'
-                        : 'bg-well'
-                  }`}
-                />
-              ))}
-            </div>
-
-            {activeGame === 'bubble-pop' && (
-              <BubblePopGame
-                word={currentWord}
-                pool={roundPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={handleNextFreePlayWord}
-              />
-            )}
-            {activeGame === 'tile-builder' && (
-              <TileBuilderGame
-                word={currentWord}
-                pool={roundPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={handleNextFreePlayWord}
-              />
-            )}
-            {activeGame === 'heart-detective' && (
-              <HeartDetectiveGame
-                word={currentWord}
-                pool={roundPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={handleNextFreePlayWord}
-              />
-            )}
-            {activeGame === 'sentence-bridge' && (
-              <SentenceBridgeGame
-                word={currentWord}
-                pool={roundPool}
-                muted={progress.muted}
-                showHeartHints={progress.showHeartHints}
-                onResult={handleWordResult}
-                onNext={handleNextFreePlayWord}
-              />
-            )}
-          </div>
+          <FreePlayView
+            progress={progress}
+            activeGame={activeGame}
+            activeGameTitle={activeGameMeta.title}
+            activeSetTitle={activeSetMeta.title}
+            wordIndex={wordIndex}
+            roundWords={roundWords}
+            currentWord={currentWord}
+            roundPool={roundPool}
+            roundStars={roundStars}
+            roundStreak={roundStreak}
+            onToggleHints={() =>
+              setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
+            }
+            onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
+            onWordResult={handleWordResult}
+            onNextWord={handleNextFreePlayWord}
+          />
         )}
 
         {/* --- Free Play Summary with Click-to-Reveal Mystery Stickers --- */}

@@ -11,7 +11,11 @@ interface TeachWordCardProps {
   onReadyToPlay: () => void;
 }
 
-export function TeachWordCard({
+export function TeachWordCard(props: TeachWordCardProps) {
+  return <TeachWordCardInner key={props.word.id} {...props} />;
+}
+
+function TeachWordCardInner({
   word,
   queuePosition,
   queueTotal,
@@ -36,10 +40,6 @@ export function TeachWordCard({
   if (!saidTogether) missingSteps.push('Say It Out Loud');
 
   useEffect(() => {
-    setTappedParts([]);
-    setHeardCount(0);
-    setHeardClicked(false);
-    setSaidTogether(false);
     const t = window.setTimeout(() => {
       speakText(`Let's learn the word ${word.word}. ${activeSentence}`, muted, 0.82);
     }, 220);

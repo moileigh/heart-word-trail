@@ -44,9 +44,6 @@ export function QuickCheckGame({
 
   useEffect(() => {
     if (!currentWord) return;
-    setLocked(false);
-    setPickedId(null);
-    setLastOutcome(null);
     const t = window.setTimeout(() => {
       speakText(currentWord.word, muted, 0.84);
     }, 200);
@@ -65,6 +62,9 @@ export function QuickCheckGame({
 
     window.setTimeout(() => {
       if (index + 1 < words.length) {
+        setLocked(false);
+        setPickedId(null);
+        setLastOutcome(null);
         setIndex((i) => i + 1);
       } else {
         onComplete(nextKnown, nextMissed);

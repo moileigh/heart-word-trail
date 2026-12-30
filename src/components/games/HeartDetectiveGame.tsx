@@ -13,14 +13,22 @@ interface GameProps {
   nextLabel?: string;
 }
 
-export function HeartDetectiveGame({ word, muted, onResult, onNext, nextLabel = 'Next Word' }: GameProps) {
+export function HeartDetectiveGame(props: GameProps) {
+  return <HeartDetectiveGameInner key={props.word.id} {...props} />;
+}
+
+function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'Next Word' }: GameProps) {
+  const totalHeartsNeeded = word.parts.filter((p) => p.isHeart).length;
   const [selected, setSelected] = useState<number[]>([]);
   const [solved, setSolved] = useState(false);
   const [firstTry, setFirstTry] = useState(true);
   const [shakeIdx, setShakeIdx] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState(() =>
+    totalHeartsNeeded === 1
+      ? 'Find 1 tricky letter box that breaks the sound rule!'
+      : `Find ${totalHeartsNeeded} tricky letter boxes that break the sound rule!`
+  );
 
-  const totalHeartsNeeded = word.parts.filter((p) => p.isHeart).length;
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
 
   const directionsText =
@@ -29,18 +37,9 @@ export function HeartDetectiveGame({ word, muted, onResult, onNext, nextLabel = 
       : `Tap Hear Word to listen. Say each letter sound. Then tap the ${totalHeartsNeeded} tricky boxes that do not make their normal sound to put red hearts on them!`;
 
   useEffect(() => {
-    setSelected([]);
-    setSolved(false);
-    setFirstTry(true);
-    setShakeIdx(null);
-    setFeedback(
-      totalHeartsNeeded === 1
-        ? 'Find 1 tricky letter box that breaks the sound rule!'
-        : `Find ${totalHeartsNeeded} tricky letter boxes that break the sound rule!`
-    );
     const t = window.setTimeout(() => speakText(word.word, muted, 0.8), 180);
     return () => window.clearTimeout(t);
-  }, [word, totalHeartsNeeded, muted]);
+  }, [word, muted]);
 
   const handleTap = (idx: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (solved || selected.includes(idx)) return;

@@ -15,6 +15,9 @@ export const UNLOCK_NEXT_STARS = 2;
 // Level order comes from the auto-discovered files in src/data/levels/.
 export const ORDERED_LEVEL_IDS: WordSetId[] = WORD_SETS.map((set) => set.id);
 
+export const masteredCount = (p: PlayerProgress) =>
+  Object.values(p.wordsMastered).filter((w) => w.stars >= MASTERY_STARS).length;
+
 export interface WordProgress {
   attempts: number;
   correct: number;

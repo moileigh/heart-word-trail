@@ -23,7 +23,11 @@ interface TileItem {
 
 const DECOY_LETTERS = ['a', 'e', 'i', 'o', 's', 't', 'n', 'r', 'l', 'd', 'h', 'w'];
 
-export function TileBuilderGame({
+export function TileBuilderGame(props: GameProps) {
+  return <TileBuilderGameInner key={props.word.id} {...props} />;
+}
+
+function TileBuilderGameInner({
   word,
   muted,
   showHeartHints,
@@ -68,16 +72,9 @@ export function TileBuilderGame({
   const [feedback, setFeedback] = useState('Build the word with wooden letter tiles or your keyboard.');
 
   useEffect(() => {
-    setTiles(makeInitialTiles());
-    setPlaced(Array.from({ length: letters.length }, () => null));
-    setSolved(false);
-    setFirstTry(true);
-    setShakeBoard(false);
-    setPeeking(false);
-    setFeedback('Build the word with wooden letter tiles or your keyboard.');
     const t = window.setTimeout(() => speakText(word.word, muted, 0.8), 180);
     return () => window.clearTimeout(t);
-  }, [word, letters.length, makeInitialTiles, muted]);
+  }, [word, muted]);
 
   const checkAttempt = useCallback(
     (nextPlaced: (TileItem | null)[]) => {

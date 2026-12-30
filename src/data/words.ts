@@ -1,6 +1,7 @@
 import type {
   Word,
   WordLevelDefinition,
+  WordPart,
   WordSetId,
   WordSetMeta,
 } from './wordTypes';
@@ -153,5 +154,37 @@ export function pickSafeDistractors(
     tryAdd(HEART_WORDS);
   }
   return chosen;
+}
+
+export function buildCustomWord(word: string, sentence: string, heartIndexes: number[]): Word {
+  const cleanWord = word.trim().toLowerCase();
+  const heartSet = new Set(heartIndexes);
+  const parts: WordPart[] = [];
+  for (let i = 0; i < cleanWord.length; i++) {
+    const ch = cleanWord[i];
+    const isHeart = heartSet.has(i);
+    if (parts.length > 0 && parts[parts.length - 1].isHeart === isHeart) {
+      parts[parts.length - 1].text += ch;
+    } else {
+      parts.push({
+        text: ch,
+        isHeart,
+        note: isHeart ? 'tricky part' : undefined,
+      });
+    }
+  }
+  const safeSentence =
+    sentence.trim().length > 0
+      ? sentence.trim()
+      : `Let us read the word ${cleanWord} together.`;
+  return {
+    id: `custom-${cleanWord}-${Date.now()}`,
+    word: cleanWord,
+    setId: 'custom',
+    lesson: 'Custom',
+    parts,
+    sentence: safeSentence,
+    tip: 'Practice this tricky part by heart!',
+  };
 }
 

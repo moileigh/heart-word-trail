@@ -14,7 +14,11 @@ interface GameProps {
   nextLabel?: string;
 }
 
-export function SentenceBridgeGame({
+export function SentenceBridgeGame(props: GameProps) {
+  return <SentenceBridgeGameInner key={props.word.id} {...props} />;
+}
+
+function SentenceBridgeGameInner({
   word,
   pool,
   muted,
@@ -40,10 +44,6 @@ export function SentenceBridgeGame({
   }, [word, pool]);
 
   useEffect(() => {
-    setSolved(false);
-    setFirstTry(true);
-    setWrongId(null);
-    setFeedback('Choose the stepping stone word that completes the sentence.');
     const spoken = `${before || ''} blank ${after || ''}`;
     const t = window.setTimeout(() => speakText(spoken, muted, 0.88), 200);
     return () => window.clearTimeout(t);

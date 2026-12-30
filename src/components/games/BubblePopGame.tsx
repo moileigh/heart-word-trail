@@ -24,7 +24,11 @@ const BUBBLE_SLOTS = [
   { left: '80%', top: '68%', size: 'w-24 h-24 sm:w-30 sm:h-30', delay: '1.4s' },
 ];
 
-export function BubblePopGame({
+export function BubblePopGame(props: GameProps) {
+  return <BubblePopGameInner key={props.word.id} {...props} />;
+}
+
+function BubblePopGameInner({
   word,
   pool,
   muted,
@@ -48,12 +52,6 @@ export function BubblePopGame({
   }, [word, pool]);
 
   useEffect(() => {
-    setSolved(false);
-    setFirstTry(true);
-    setPoppedId(null);
-    setWrongId(null);
-    setShowSentence(false);
-    setFeedback('Listen to the word, then pop the matching bubble.');
     const t = window.setTimeout(() => speakText(word.word, muted, 0.8), 180);
     return () => window.clearTimeout(t);
   }, [word, muted]);
