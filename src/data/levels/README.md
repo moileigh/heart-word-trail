@@ -13,5 +13,6 @@ and ordered naturally by filename (`level-1`, `level-2`, ..., `level-10`), so:
 Every word needs: `id` (unique), `word`, `lesson`, `parts`, `sentence`, optional
 `sentences`, and `tip`.
 
-Note: the portable 3-word save code stores the unlocked level in 2 bits, so that
-format caps at the first 4 levels. Local profiles keep full per-level progress.
+Note: the portable CVCC save code uses 3 words for the first 4 levels, then switches
+to 4 words (up to 8 levels) or 5 words (up to 16 levels) automatically. Local profiles
+keep full per-level progress.

@@ -17,7 +17,8 @@ import {
   isLevelUnlocked,
   selectSrsWords,
 } from '../stickers';
-import { needsPortableV2 } from '../saveCodes';
+import { CODE_WORDS } from '../codeWords';
+import { getSaveCodeWordCount } from '../saveCodes';
 
 function teachAll(words: Word[], stars: number): Record<string, WordProgress> {
   return Object.fromEntries(
@@ -133,7 +134,7 @@ describe('save codes', () => {
       ...defaultProgress('Ada'),
       wordsMastered: teachAll(HEART_WORDS.slice(0, 29), MASTERY_STARS),
     };
-    expect(needsPortableV2(progress)).toBe(false);
+    expect(getSaveCodeWordCount(progress)).toBe(3);
 
     const code = encodeSaveCode(progress);
     expect(code.split('-')).toHaveLength(3);
@@ -147,100 +148,113 @@ describe('save codes', () => {
     ).toHaveLength(29);
   });
 
-  it('flags progress that would be clamped by the compact format', () => {
-    expect(needsPortableV2(defaultProgress('Ada'), 3)).toBe(false);
-    expect(needsPortableV2(defaultProgress('Ada'), 4)).toBe(true);
-    expect(needsPortableV2({ ...defaultProgress('Ada'), totalStars: 1260 })).toBe(false);
-    expect(needsPortableV2({ ...defaultProgress('Ada'), totalStars: 1280 })).toBe(true);
-    expect(needsPortableV2({ ...defaultProgress('Ada'), roundsCompleted: 31 })).toBe(false);
-    expect(needsPortableV2({ ...defaultProgress('Ada'), roundsCompleted: 32 })).toBe(true);
-    expect(needsPortableV2({ ...defaultProgress('Ada'), bestStreak: 90 })).toBe(false);
-    expect(needsPortableV2({ ...defaultProgress('Ada'), bestStreak: 96 })).toBe(true);
+  it('decodes pre-existing 3-word codes unchanged', () => {
+    window.localStorage.clear();
+    const decoded = decodeSaveCode('bust-muck-hack');
+    expect(decoded).not.toBeNull();
+    expect(decoded).toMatchObject({
+      totalStars: 400,
+      roundsCompleted: 5,
+      bestStreak: 30,
+    });
     expect(
-      needsPortableV2({
+      Object.values(decoded!.wordsMastered).filter((w) => w.stars >= MASTERY_STARS),
+    ).toHaveLength(3);
+  });
+
+  it('uses 4 words when progress outgrows the compact format and 5 beyond that', () => {
+    expect(getSaveCodeWordCount(defaultProgress('Ada'), 3)).toBe(3);
+    expect(getSaveCodeWordCount(defaultProgress('Ada'), 4)).toBe(4);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), totalStars: 1260 })).toBe(3);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), totalStars: 1280 })).toBe(4);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), roundsCompleted: 31 })).toBe(3);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), roundsCompleted: 32 })).toBe(4);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), bestStreak: 90 })).toBe(3);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), bestStreak: 96 })).toBe(4);
+    expect(
+      getSaveCodeWordCount({
         ...defaultProgress('Ada'),
         wordsMastered: teachAll(HEART_WORDS.slice(0, 30), MASTERY_STARS),
       }),
-    ).toBe(true);
+    ).toBe(4);
+
+    expect(getSaveCodeWordCount(defaultProgress('Ada'), 7)).toBe(4);
+    expect(getSaveCodeWordCount(defaultProgress('Ada'), 8)).toBe(5);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), totalStars: 2540 })).toBe(4);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), totalStars: 2560 })).toBe(5);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), roundsCompleted: 63 })).toBe(4);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), roundsCompleted: 64 })).toBe(5);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), bestStreak: 186 })).toBe(4);
+    expect(getSaveCodeWordCount({ ...defaultProgress('Ada'), bestStreak: 192 })).toBe(5);
   });
 
-  it('switches to full-fidelity HWT2 codes when progress outgrows 3 words', () => {
+  it('encodes 4-word CVCC codes for larger profiles', () => {
     window.localStorage.clear();
-    const customWord = buildCustomWord('Zap', 'We zap the bug.', [0]);
     const progress: PlayerProgress = {
       ...defaultProgress('Ada'),
       totalStars: 2345,
       roundsCompleted: 40,
-      srsRoundCounter: 37,
-      quickChecksCompleted: 12,
-      wordsTaughtCount: 55,
       bestStreak: 101,
-      currentStreak: 7,
       wordsMastered: teachAll(HEART_WORDS.slice(0, 30), MASTERY_STARS),
-      gamesPlayed: {
-        'bubble-pop': 3,
-        'heart-detective': 4,
-        'tile-builder': 5,
-        'sentence-bridge': 6,
-      },
-      unlockedStickers: ['first-step'],
-      pendingRevealIds: ['first-step'],
-      customWords: [customWord],
-      muted: true,
-      showHeartHints: false,
     };
 
     const code = encodeSaveCode(progress);
-    expect(code.startsWith('HWT2-')).toBe(true);
+    const words = code.split('-');
+    expect(words).toHaveLength(4);
+    expect(words.every((word) => CODE_WORDS.includes(word))).toBe(true);
 
-    const decoded = decodeSaveCode(code);
+    // Decode mathematically as if written down and retyped on another device.
+    window.localStorage.clear();
+    const decoded = decodeSaveCode(words.join(' '));
     expect(decoded).not.toBeNull();
-    expect(decoded).toMatchObject({
-      username: 'Ada',
-      totalStars: 2345,
-      roundsCompleted: 40,
-      srsRoundCounter: 37,
-      quickChecksCompleted: 12,
-      wordsTaughtCount: 55,
-      bestStreak: 101,
-      currentStreak: 7,
-      muted: true,
-      showHeartHints: false,
-    });
-    expect(decoded!.gamesPlayed).toEqual(progress.gamesPlayed);
-    expect(decoded!.unlockedStickers).toEqual(['first-step']);
-    expect(decoded!.pendingRevealIds).toEqual(['first-step']);
-    expect(decoded!.customWords.map((word) => word.word)).toEqual(['zap']);
+    expect(decoded!.totalStars).toBe(2340);
+    expect(decoded!.roundsCompleted).toBe(40);
+    expect(decoded!.bestStreak).toBe(102);
+    expect(decoded!.srsRoundCounter).toBe(40);
     expect(
       Object.values(decoded!.wordsMastered).filter((w) => w.stars >= MASTERY_STARS),
     ).toHaveLength(30);
   });
 
-  it('rejects malformed HWT2 save codes', () => {
+  it('encodes 5-word CVCC codes for very large profiles', () => {
+    window.localStorage.clear();
     const progress: PlayerProgress = {
       ...defaultProgress('Ada'),
+      totalStars: 4000,
+      roundsCompleted: 70,
+      bestStreak: 200,
+      wordsMastered: teachAll(HEART_WORDS.slice(0, 30), MASTERY_STARS),
+    };
+
+    const code = encodeSaveCode(progress);
+    const words = code.split('-');
+    expect(words).toHaveLength(5);
+    expect(words.every((word) => CODE_WORDS.includes(word))).toBe(true);
+
+    window.localStorage.clear();
+    const decoded = decodeSaveCode(words.join('-'));
+    expect(decoded).not.toBeNull();
+    expect(decoded!.totalStars).toBe(4000);
+    expect(decoded!.roundsCompleted).toBe(70);
+    expect(decoded!.bestStreak).toBe(198);
+    expect(
+      Object.values(decoded!.wordsMastered).filter((w) => w.stars >= MASTERY_STARS),
+    ).toHaveLength(30);
+  });
+
+  it('rejects malformed 4-word and 5-word save codes', () => {
+    const progress: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      roundsCompleted: 70,
       wordsMastered: teachAll(HEART_WORDS.slice(0, 30), MASTERY_STARS),
     };
     const code = encodeSaveCode(progress);
-    const tampered = code.slice(0, -1) + (code.endsWith('A') ? 'B' : 'A');
+    const words = code.split('-');
+    const replacement = CODE_WORDS[(CODE_WORDS.indexOf(words[4]) + 1) % CODE_WORDS.length];
+    const tampered = [...words.slice(0, 4), replacement].join('-');
     expect(decodeSaveCode(tampered)).toBeNull();
     expect(decodeSaveCode('HWT2-not-valid')).toBeNull();
-
-    const envelope = (payload: unknown) => {
-      const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-      let sum = 0;
-      for (let i = 0; i < body.length; i++) {
-        sum = (sum * 31 + body.charCodeAt(i)) % 1296;
-      }
-      return `HWT2-${body}.${sum.toString(36).toUpperCase().padStart(2, '0')}`;
-    };
-    expect(decodeSaveCode(envelope({ v: 1 }))).toBeNull();
-
-    const minimal = decodeSaveCode(envelope({ v: 2, u: 'Mina' }));
-    expect(minimal).not.toBeNull();
-    expect(minimal!.username).toBe('Mina');
-    expect(minimal!.totalStars).toBe(0);
-    expect(minimal!.wordsMastered).toEqual({});
+    expect(decodeSaveCode('not-a-real-code')).toBeNull();
   });
 
   it('still decodes legacy HWT1 save codes', () => {

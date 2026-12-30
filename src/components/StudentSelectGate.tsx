@@ -219,7 +219,7 @@ export function StudentSelectGate({
                     Load or refresh a student with a save code
                   </label>
                   <p className="text-xs text-ink-muted">
-                    Coming from another browser? Enter the code and pick (or type) the student&apos;s name to update their old profile on this device.
+                    Coming from another browser? Type the 3 to 5 words from the save code and pick (or type) the student&apos;s name to update their old profile on this device.
                   </p>
                 </div>
 
@@ -259,7 +259,7 @@ export function StudentSelectGate({
                     type="text"
                     value={codeInput}
                     onChange={(e) => setCodeInput(e.target.value)}
-                    placeholder="lamp pond gift or HWT2-..."
+                    placeholder="e.g. lamp pond gift"
                     autoCapitalize="none"
                     autoCorrect="off"
                     className="flex-1 px-4 py-2.5 rounded-xl border border-line bg-canvas font-reading text-base text-ink focus:outline-2 focus:outline-amber"
