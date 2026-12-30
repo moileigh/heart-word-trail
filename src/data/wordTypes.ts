@@ -13,8 +13,7 @@ export interface Word {
   word: string;
   setId: WordSetId;
   parts: WordPart[];
-  sentence: string;
-  sentences?: string[]; // Multiple varied sentences so Sentence Bridge & clues stay fresh
+  sentences: string[]; // First is the primary sentence; extra entries keep games and clues fresh
   tip: string;
 }
 

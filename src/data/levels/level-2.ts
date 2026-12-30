@@ -15,7 +15,6 @@ const level: WordLevelDefinition = {
         { text: 'o', isHeart: true, note: 'says /u/' },
         { text: 'm', isHeart: false },
       ],
-      sentence: 'The card is from my teacher.',
       sentences: [
         'The card is from my teacher.',
         'A squirrel ran from the tall oak tree.',
@@ -30,7 +29,6 @@ const level: WordLevelDefinition = {
         { text: 'y', isHeart: false },
         { text: 'our', isHeart: true, note: 'says /or/' },
       ],
-      sentence: 'Put your coat on the hook.',
       sentences: [
         'Put your coat on the hook.',
         'Wave your hand when you hear the chime.',
@@ -45,7 +43,6 @@ const level: WordLevelDefinition = {
         { text: 'th', isHeart: false },
         { text: 'ey', isHeart: true, note: 'says long /a/' },
       ],
-      sentence: 'They built a tall block tower.',
       sentences: [
         'They built a tall block tower.',
         'Soon they will walk down the path.',
@@ -62,7 +59,6 @@ const level: WordLevelDefinition = {
         { text: 'v', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent helper e' },
       ],
-      sentence: 'I have three red apples.',
       sentences: [
         'I have three red apples.',
         'Do we have time for one more song?',
@@ -79,7 +75,6 @@ const level: WordLevelDefinition = {
         { text: 'v', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent helper e' },
       ],
-      sentence: 'We love listening to stories.',
       sentences: [
         'We love listening to stories.',
         'I love jumping in crisp autumn leaves.',
@@ -96,7 +91,6 @@ const level: WordLevelDefinition = {
         { text: 'v', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent helper e' },
       ],
-      sentence: 'Please give me the blue crayon.',
       sentences: [
         'Please give me the blue crayon.',
         'Let us give the dog a fresh treat.',
@@ -113,7 +107,6 @@ const level: WordLevelDefinition = {
         { text: 'm', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent e' },
       ],
-      sentence: 'Come look at the tiny frog.',
       sentences: [
         'Come look at the tiny frog.',
         'Did your cousin come to the picnic?',
@@ -130,7 +123,6 @@ const level: WordLevelDefinition = {
         { text: 'm', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent e' },
       ],
-      sentence: 'May I share some grapes with you?',
       sentences: [
         'May I share some grapes with you?',
         'We painted some stars on dark paper.',
@@ -147,7 +139,6 @@ const level: WordLevelDefinition = {
         { text: 'n', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent e' },
       ],
-      sentence: 'Our puzzle is finally done.',
       sentences: [
         'Our puzzle is finally done.',
         'Ring the bell when you are done.',
@@ -163,7 +154,6 @@ const level: WordLevelDefinition = {
         { text: 'n', isHeart: false },
         { text: 'e', isHeart: true, note: 'silent e' },
       ],
-      sentence: 'Only one bird sat on the branch.',
       sentences: [
         'Only one bird sat on the branch.',
         'Pick one sticker from the gold box.',

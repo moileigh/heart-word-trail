@@ -40,10 +40,8 @@ export const HEART_WORDS: Word[] = WORD_LEVELS.flatMap((level) =>
 const lastSentenceIdxByWord = new Map<string, number>();
 
 export function pickFreshSentence(wordObj: Word): string {
-  const list =
-    wordObj.sentences && wordObj.sentences.length > 0
-      ? wordObj.sentences
-      : [wordObj.sentence];
+  const list = wordObj.sentences;
+  if (list.length === 0) return `Let us read the word ${wordObj.word}.`;
   if (list.length === 1) return list[0];
   const prevIdx = lastSentenceIdxByWord.get(wordObj.id);
   const candidates = list
@@ -55,7 +53,7 @@ export function pickFreshSentence(wordObj: Word): string {
 }
 
 export function blankSentence(wordObj: Word, sentenceOverride?: string): { before: string; after: string; sentence: string } {
-  const active = sentenceOverride || wordObj.sentence;
+  const active = sentenceOverride || wordObj.sentences[0] || wordObj.word;
   const regex = new RegExp(`\\b${wordObj.word}\\b`, 'i');
   const match = regex.exec(active);
   if (!match) {
@@ -182,7 +180,7 @@ export function buildCustomWord(word: string, sentence: string, heartIndexes: nu
     word: cleanWord,
     setId: 'custom',
     parts,
-    sentence: safeSentence,
+    sentences: [safeSentence],
     tip: 'Practice this tricky part by heart!',
   };
 }

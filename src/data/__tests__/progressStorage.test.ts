@@ -55,6 +55,47 @@ describe('progress storage', () => {
     expect(loadProfiles()).toEqual({});
   });
 
+  it('migrates legacy custom word sentences into a sentence list', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        username: 'Ada',
+        customWords: [
+          {
+            id: 'custom-magic',
+            word: 'magic',
+            setId: 'custom',
+            parts: [],
+            sentence: 'We did magic!',
+            tip: 'Practice this tricky part by heart!',
+          },
+          {
+            id: 'custom-zap',
+            word: 'zap',
+            setId: 'custom',
+            parts: [],
+            sentences: ['We zap the bug.'],
+            tip: 'Practice this tricky part by heart!',
+          },
+          {
+            id: 'custom-empty',
+            word: 'empty',
+            setId: 'custom',
+            parts: [],
+            sentence: '   ',
+            tip: 'Practice this tricky part by heart!',
+          },
+        ],
+      }),
+    );
+
+    const loaded = loadProgress();
+    expect(loaded.customWords).toHaveLength(2);
+    expect(loaded.customWords[0].sentences).toEqual(['We did magic!']);
+    expect(loaded.customWords[0]).not.toHaveProperty('sentence');
+    expect(loaded.customWords[1].sentences).toEqual(['We zap the bug.']);
+  });
+
   it('backfills legacy progress fields and active round focus words', () => {
     window.localStorage.setItem(
       STORAGE_KEY,

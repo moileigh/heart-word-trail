@@ -97,7 +97,7 @@ describe('selection and custom words', () => {
     expect(word.setId).toBe('custom');
     expect(word.parts.map((part) => part.text).join('')).toBe('magic');
     expect(word.parts.filter((part) => part.isHeart).map((part) => part.text)).toEqual(['m', 'c']);
-    expect(word.sentence).toBe('We did magic!');
+    expect(word.sentences).toEqual(['We did magic!']);
   });
 });
 
@@ -269,7 +269,16 @@ describe('save codes', () => {
       g: { 'bubble-pop': 2 },
       k: ['first-step'],
       p: [],
-      c: [],
+      c: [
+        {
+          id: 'custom-zap',
+          word: 'zap',
+          setId: 'custom',
+          parts: [],
+          sentence: 'We zap the bug.',
+          tip: 'Practice this tricky part by heart!',
+        },
+      ],
     };
     const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
     let sum = 0;
@@ -285,6 +294,7 @@ describe('save codes', () => {
     expect(decoded!.roundsCompleted).toBe(4);
     expect(decoded!.bestStreak).toBe(18);
     expect(decoded!.unlockedStickers).toEqual(['first-step']);
+    expect(decoded!.customWords[0].sentences).toEqual(['We zap the bug.']);
   });
 });
 

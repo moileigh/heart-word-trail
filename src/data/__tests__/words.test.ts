@@ -51,9 +51,10 @@ describe('level data', () => {
       expect(word.word, word.id).toMatch(/^[a-z]+$/);
       expect(word.id, word.word).not.toBe('');
       expect(word.parts.map((part) => part.text).join(''), word.id).toBe(word.word);
-      expect(word.sentence.trim(), word.id).not.toBe('');
+      expect(word.sentences.length, word.id).toBeGreaterThan(0);
       expect(word.tip.trim(), word.id).not.toBe('');
-      for (const sentence of [word.sentence, ...(word.sentences ?? [])]) {
+      for (const sentence of word.sentences) {
+        expect(sentence.trim(), word.id).not.toBe('');
         expect(sentence, word.id).toMatch(new RegExp(`\\b${word.word}\\b`, 'i'));
       }
     }
@@ -87,8 +88,8 @@ describe('word helpers', () => {
   });
 
   it('pickFreshSentence returns listed sentences and avoids consecutive repeats', () => {
-    const word = HEART_WORDS.find((candidate) => (candidate.sentences?.length ?? 0) > 1)!;
-    const allowed = new Set([word.sentence, ...(word.sentences ?? [])]);
+    const word = HEART_WORDS.find((candidate) => candidate.sentences.length > 1)!;
+    const allowed = new Set(word.sentences);
     let previous: string | undefined;
     for (let i = 0; i < 12; i++) {
       const sentence = pickFreshSentence(word);

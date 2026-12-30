@@ -273,12 +273,18 @@ export function WordBankView({
           </div>
 
           <div className="flex flex-col items-center sm:items-start gap-3 max-w-md text-center sm:text-left">
-            <p className="text-lg font-reading text-ink">{selectedWord.sentence}</p>
+            <p className="text-lg font-reading text-ink">{selectedWord.sentences[0]}</p>
             <p className="text-sm text-ink-muted">{selectedWord.tip}</p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => speakText(`${selectedWord.word}. ${selectedWord.sentence}`, progress.muted, 0.85)}
+                onClick={() =>
+                  speakText(
+                    `${selectedWord.word}. ${selectedWord.sentences[0] ?? ''}`,
+                    progress.muted,
+                    0.85,
+                  )
+                }
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors cursor-pointer"
               >
                 <Volume2 size={16} />

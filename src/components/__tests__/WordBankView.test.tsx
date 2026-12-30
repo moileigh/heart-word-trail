@@ -30,7 +30,7 @@ describe('WordBankView', () => {
     expect(created).toMatchObject({
       word: 'could',
       setId: 'custom',
-      sentence: 'We could bake cookies.',
+      sentences: ['We could bake cookies.'],
     });
     expect(created.parts.filter((part) => part.isHeart).map((part) => part.text)).toEqual(['o']);
   });

@@ -14,7 +14,6 @@ const level: WordLevelDefinition = {
         { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
         { text: 'd', isHeart: false },
       ],
-      sentence: 'We should tidy up the craft mat.',
       sentences: [
         'We should tidy up the craft mat.',
         'You should wear boots in the snow.',
@@ -31,7 +30,6 @@ const level: WordLevelDefinition = {
         { text: 'n', isHeart: false },
         { text: 'y', isHeart: false },
       ],
-      sentence: 'How many stars are in the jar?',
       sentences: [
         'How many stars are in the jar?',
         'So many flowers bloomed in spring.',
@@ -47,7 +45,6 @@ const level: WordLevelDefinition = {
         { text: 'n', isHeart: false },
         { text: 'y', isHeart: false },
       ],
-      sentence: 'Do you have any extra pencils?',
       sentences: [
         'Do you have any extra pencils?',
         'I did not spill any paint today.',
@@ -64,7 +61,6 @@ const level: WordLevelDefinition = {
         { text: 'r', isHeart: false },
         { text: 'y', isHeart: false },
       ],
-      sentence: 'That was a very tall jump.',
       sentences: [
         'That was a very tall jump.',
         'The kitten curled up in a very soft bed.',
@@ -82,7 +78,6 @@ const level: WordLevelDefinition = {
         { text: 'n', isHeart: false },
         { text: 'd', isHeart: false },
       ],
-      sentence: 'My friend shared a sweet pear.',
       sentences: [
         'My friend shared a sweet pear.',
         'A good friend listens when you talk.',
@@ -98,7 +93,6 @@ const level: WordLevelDefinition = {
         { text: 'eo', isHeart: true, note: 'says long /e/' },
         { text: 'ple', isHeart: false },
       ],
-      sentence: 'Many people waved at the parade.',
       sentences: [
         'Many people waved at the parade.',
         'Kind people help carry heavy bags.',
@@ -115,7 +109,6 @@ const level: WordLevelDefinition = {
         { text: 't', isHeart: false },
         { text: 'er', isHeart: false },
       ],
-      sentence: 'Please water the fern by the window.',
       sentences: [
         'Please water the fern by the window.',
         'Cold water splashed on our warm feet.',
@@ -131,7 +124,6 @@ const level: WordLevelDefinition = {
         { text: 'au', isHeart: true, note: 'says short /a/' },
         { text: 'gh', isHeart: true, note: 'says /f/' },
       ],
-      sentence: 'The silly frog made us laugh.',
       sentences: [
         'The silly frog made us laugh.',
         'Her funny joke made everyone laugh aloud.',
@@ -149,7 +141,6 @@ const level: WordLevelDefinition = {
         { text: 's', isHeart: true, note: 'says /z/' },
         { text: 'e', isHeart: true, note: 'silent e' },
       ],
-      sentence: 'We smiled because the sun came out.',
       sentences: [
         'We smiled because the sun came out.',
         'Put on your hat because it is windy.',
@@ -166,7 +157,6 @@ const level: WordLevelDefinition = {
         { text: 'ai', isHeart: true, note: 'says short /e/' },
         { text: 'n', isHeart: false },
       ],
-      sentence: 'Let us read that page again.',
       sentences: [
         'Let us read that page again.',
         'The little bird sang its song again.',

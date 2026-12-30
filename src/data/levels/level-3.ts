@@ -14,7 +14,6 @@ const level: WordLevelDefinition = {
         { text: 'n', isHeart: false },
         { text: 'ce', isHeart: true, note: 'says /s/' },
       ],
-      sentence: 'Once upon a time there was a fox.',
       sentences: [
         'Once upon a time there was a fox.',
         'Clap your hands once and then smile.',
@@ -30,7 +29,6 @@ const level: WordLevelDefinition = {
         { text: 'w', isHeart: true, note: 'silent w' },
         { text: 'o', isHeart: true, note: 'says /oo/' },
       ],
-      sentence: 'I see two ducks in the pond.',
       sentences: [
         'I see two ducks in the pond.',
         'We baked two trays of warm muffins.',
@@ -46,7 +44,6 @@ const level: WordLevelDefinition = {
         { text: 'oe', isHeart: true, note: 'says /u/' },
         { text: 's', isHeart: true, note: 'says /z/' },
       ],
-      sentence: 'Does the bus stop at the corner?',
       sentences: [
         'Does the bus stop at the corner?',
         'What sound does a sleepy owl make?',
@@ -61,7 +58,6 @@ const level: WordLevelDefinition = {
         { text: 'w', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says /er/' },
       ],
-      sentence: 'They were planting seeds today.',
       sentences: [
         'They were planting seeds today.',
         'The frogs were hopping by the brook.',
@@ -76,7 +72,6 @@ const level: WordLevelDefinition = {
         { text: 'th', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says /air/' },
       ],
-      sentence: 'Look over there by the oak tree.',
       sentences: [
         'Look over there by the oak tree.',
         'My red mittens are resting over there.',
@@ -91,7 +86,6 @@ const level: WordLevelDefinition = {
         { text: 'wh', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says /air/' },
       ],
-      sentence: 'Where did my red hat go?',
       sentences: [
         'Where did my red hat go?',
         'Do you know where the scissors belong?',
@@ -107,7 +101,6 @@ const level: WordLevelDefinition = {
         { text: 'a', isHeart: true, note: 'says /u/' },
         { text: 't', isHeart: false },
       ],
-      sentence: 'What color is your new backpack?',
       sentences: [
         'What color is your new backpack?',
         'Look what the tiny ants carried home.',
@@ -122,7 +115,6 @@ const level: WordLevelDefinition = {
         { text: 'wh', isHeart: true, note: 'says /h/' },
         { text: 'o', isHeart: true, note: 'says /oo/' },
       ],
-      sentence: 'Who knocked on the wooden door?',
       sentences: [
         'Who knocked on the wooden door?',
         'Guess who drew the smiling turtle.',
@@ -138,7 +130,6 @@ const level: WordLevelDefinition = {
         { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
         { text: 'd', isHeart: false },
       ],
-      sentence: 'She could hear the rain outside.',
       sentences: [
         'She could hear the rain outside.',
         'I wish we could fly like a swallow.',
@@ -154,7 +145,6 @@ const level: WordLevelDefinition = {
         { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
         { text: 'd', isHeart: false },
       ],
-      sentence: 'Would you like to paint with me?',
       sentences: [
         'Would you like to paint with me?',
         'The puppy would chase its fluffy tail.',

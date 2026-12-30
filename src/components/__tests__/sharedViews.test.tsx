@@ -17,7 +17,7 @@ const sampleWord: Word = {
     { text: 'th', isHeart: false },
     { text: 'e', isHeart: true, note: 'says /u/' },
   ],
-  sentence: 'The cat sat.',
+  sentences: ['The cat sat.'],
   tip: 'Remember the tricky e.',
 };
 

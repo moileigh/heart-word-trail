@@ -1,4 +1,5 @@
 import { ActiveFullRound, MASTERY_STARS, PlayerProgress, WordProgress } from './progressTypes';
+import { Word } from './words';
 
 const STORAGE_KEY = 'heart-word-trail-progress-v1';
 const PROFILES_KEY = 'heart-word-trail-profiles-v1';
@@ -27,6 +28,27 @@ export function defaultProgress(username = ''): PlayerProgress {
     showHeartHints: true,
     activeRound: null,
   };
+}
+
+function normalizeStoredCustomWords(raw: unknown): Word[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Word[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { sentence, ...rest } = entry as Partial<Word> & { sentence?: unknown };
+    const existing = Array.isArray(rest.sentences)
+      ? rest.sentences.filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      : [];
+    const sentences =
+      existing.length > 0
+        ? existing
+        : typeof sentence === 'string' && sentence.trim().length > 0
+          ? [sentence.trim()]
+          : [];
+    if (sentences.length === 0) continue;
+    out.push({ ...(rest as Word), sentences });
+  }
+  return out;
 }
 
 export function normalizeProgress(parsed: Partial<PlayerProgress> | null | undefined): PlayerProgress {
@@ -99,7 +121,7 @@ export function normalizeProgress(parsed: Partial<PlayerProgress> | null | undef
     wordsMastered,
     unlockedStickers: Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [],
     pendingRevealIds: Array.isArray(parsed.pendingRevealIds) ? parsed.pendingRevealIds : [],
-    customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
+    customWords: normalizeStoredCustomWords(parsed.customWords),
     activeRound,
   };
 }
