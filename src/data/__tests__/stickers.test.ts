@@ -299,9 +299,91 @@ describe('save codes', () => {
 });
 
 describe('sticker catalog', () => {
-  it('has unique sticker ids', () => {
+  it('has unique sticker ids and valid progress getters', () => {
     const ids = STICKERS.map((sticker) => sticker.id);
     expect(ids.length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
+
+    const fresh = defaultProgress('Ada');
+    for (const sticker of STICKERS) {
+      const progress = sticker.getProgress(fresh);
+      expect(progress.current).toBeGreaterThanOrEqual(0);
+      expect(progress.target).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps Round 1 paced to 1 sticker and lets strong readers earn every sticker without Teach', () => {
+    const round1: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      roundsCompleted: 1,
+      quickChecksCompleted: 1,
+      totalStars: 40,
+      bestStreak: 12,
+      gamesPlayed: {
+        'bubble-pop': 1,
+        'heart-detective': 1,
+        'tile-builder': 1,
+        'sentence-bridge': 1,
+      },
+      wordsMastered: teachAll(HEART_WORDS.slice(0, 10), 2),
+    };
+    expect(STICKERS.filter((s) => s.check(round1)).map((s) => s.id)).toEqual(['first-step']);
+
+    const strongReader: PlayerProgress = {
+      ...defaultProgress('Max'),
+      wordsTaughtCount: 0,
+      roundsCompleted: 40,
+      quickChecksCompleted: 35,
+      totalStars: 1200,
+      bestStreak: 90,
+      gamesPlayed: {
+        'bubble-pop': 25,
+        'heart-detective': 25,
+        'tile-builder': 25,
+        'sentence-bridge': 25,
+      },
+      wordsMastered: teachAll(HEART_WORDS, MASTERY_STARS),
+    };
+    expect(STICKERS.filter((s) => !s.check(strongReader)).map((s) => s.id)).toEqual([]);
+  });
+
+  it('generates shiny level stickers dynamically and awards the grand crown when all words are 5★', () => {
+    const levelShinies = STICKERS.filter((s) => s.rarity === 'shiny');
+    expect(levelShinies).toHaveLength(WORD_SETS.length);
+    expect(levelShinies.map((s) => s.id)).toEqual(WORD_SETS.map((set) => `shiny-level-${set.id}`));
+
+    for (const set of WORD_SETS) {
+      const levelWords = wordsInLevel(set.id);
+      const almostDone: PlayerProgress = {
+        ...defaultProgress('Sam'),
+        wordsMastered: teachAll(levelWords.slice(0, -1), MASTERY_STARS),
+      };
+      const done: PlayerProgress = {
+        ...defaultProgress('Sam'),
+        wordsMastered: teachAll(levelWords, MASTERY_STARS),
+      };
+      const shiny = STICKERS.find((s) => s.id === `shiny-level-${set.id}`)!;
+      expect(shiny.name).toBe(`${set.title} Star`);
+      expect(shiny.check(almostDone)).toBe(false);
+      expect(STICKERS.filter((s) => s.rarity && s.check(done)).map((s) => s.id)).toEqual([
+        shiny.id,
+      ]);
+      expect(shiny.getProgress(done)).toMatchObject({
+        current: levelWords.length,
+        target: levelWords.length,
+      });
+    }
+
+    const allDone: PlayerProgress = {
+      ...defaultProgress('Sam'),
+      wordsMastered: teachAll(HEART_WORDS, MASTERY_STARS),
+    };
+    const grand = STICKERS.find((s) => s.rarity === 'grand-shiny');
+    expect(grand).toBeDefined();
+    expect(grand!.check(allDone)).toBe(true);
+    expect(grand!.getProgress(allDone)).toMatchObject({
+      current: HEART_WORDS.length,
+      target: HEART_WORDS.length,
+    });
   });
 });

@@ -1,4 +1,71 @@
+const SHINY_LEVEL_PALETTES = [
+  { rim: '#D79A24', fill: '#F2B84B', gem: '#CF3E57', light: '#FFF7D6' }, // Level 1: Early Trail (Honey Gold)
+  { rim: '#155850', fill: '#4AA89D', gem: '#F2B84B', light: '#E1F7F4' }, // Level 2: Meadow Path (Meadow Teal)
+  { rim: '#2E6288', fill: '#64A6D6', gem: '#CF3E57', light: '#EAF6FF' }, // Level 3: Fern Ridge (Sky Blue)
+  { rim: '#8E3552', fill: '#D86C84', gem: '#F2B84B', light: '#FCECF1' }, // Level 4: Summit View (Berry Rose)
+  { rim: '#1D5E43', fill: '#4AA478', gem: '#E0911F', light: '#E4F5EC' }, // Level 5: Pine Hollow (Pine Emerald)
+  { rim: '#1D6A74', fill: '#55B8C4', gem: '#CF3E57', light: '#E2F7FA' }, // Level 6: River Bend (River Aqua)
+  { rim: '#5B3E78', fill: '#9B7CC2', gem: '#F2B84B', light: '#F1EAF9' }, // Level 7: Whispering Woods (Woodland Plum)
+  { rim: '#A8511C', fill: '#EE9353', gem: '#1E7469', light: '#FDF0E5' }, // Level 8: Windy Ridge (Sunset Apricot)
+  { rim: '#2B3E75', fill: '#6C84C9', gem: '#F2B84B', light: '#EAEFFA' }, // Level 9: Moonlit Peak (Twilight Indigo)
+  { rim: '#8A452C', fill: '#D88A66', gem: '#1E7469', light: '#FAEEE8' }, // Level 10: Calendar Clearing (Copper)
+];
+
 export function StickerArt({ id, className = 'w-14 h-14' }: { id: string; className?: string }) {
+  if (id === 'shiny-all-words') {
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="grand-crown-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFE17D" />
+            <stop offset="35%" stopColor="#F5A6BE" />
+            <stop offset="68%" stopColor="#7FD8CC" />
+            <stop offset="100%" stopColor="#F2B84B" />
+          </linearGradient>
+          <linearGradient id="grand-halo" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFF6D6" />
+            <stop offset="50%" stopColor="#FCE8EC" />
+            <stop offset="100%" stopColor="#E1F0ED" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="27" fill="url(#grand-halo)" stroke="#C97D10" strokeWidth="2.5" />
+        <path d="M12 43L16 20l10 10 6-14 6 14 10-10 4 23H12z" fill="url(#grand-crown-grad)" stroke="#8F5508" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="12" y="42" width="40" height="7" rx="3" fill="#F2B84B" stroke="#8F5508" strokeWidth="2" />
+        <path d="M32 39c-3.2-2.4-4.8-4.5-4.8-6.4 0-1.5 1.2-2.6 2.6-2.6.9 0 1.6.4 2.2 1.2.6-.8 1.3-1.2 2.2-1.2 1.4 0 2.6 1.1 2.6 2.6 0 1.9-1.6 4-4.8 6.4z" fill="#CF3E57" />
+        <circle cx="16" cy="18" r="2.6" fill="#FFFFFF" stroke="#C97D10" strokeWidth="1.5" />
+        <circle cx="32" cy="13" r="3" fill="#FFFFFF" stroke="#C97D10" strokeWidth="1.5" />
+        <circle cx="48" cy="18" r="2.6" fill="#FFFFFF" stroke="#C97D10" strokeWidth="1.5" />
+        <path d="M8 14l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4z" fill="#F2B84B" />
+        <path d="M56 10l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5 1.5-3z" fill="#CF3E57" />
+      </svg>
+    );
+  }
+
+  if (id.startsWith('shiny-level-')) {
+    const levelNumMatch = id.match(/(\d+)$/);
+    const idx = levelNumMatch ? Math.max(0, Number(levelNumMatch[1]) - 1) : 0;
+    const palette = SHINY_LEVEL_PALETTES[idx % SHINY_LEVEL_PALETTES.length];
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <circle cx="32" cy="32" r="25" fill={palette.light} stroke={palette.rim} strokeWidth="2.5" />
+        <polygon
+          points="32,10 38.2,23.2 52.8,25 42.2,35.2 44.8,49.6 32,42.6 19.2,49.6 21.8,35.2 11.2,25 25.8,23.2"
+          fill={palette.fill}
+          stroke={palette.rim}
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <polygon
+          points="32,20 35.4,27.2 43.2,28.2 37.5,33.6 38.9,41.4 32,37.6 25.1,41.4 26.5,33.6 20.8,28.2 28.6,27.2"
+          fill={palette.light}
+          opacity="0.7"
+        />
+        <circle cx="32" cy="32" r="4.5" fill={palette.gem} stroke="#FFFFFF" strokeWidth="1.5" />
+        <path d="M51 11l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5 1.5-3z" fill={palette.rim} />
+      </svg>
+    );
+  }
+
   switch (id) {
     case 'word-check-hero':
       return (

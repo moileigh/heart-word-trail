@@ -22,6 +22,7 @@ export {
   saveProgress,
 } from './progressStorage';
 export { STICKERS } from './stickerCatalog';
+export type { StickerDef, StickerProgress, StickerRarity } from './stickerCatalog';
 export { decodeSaveCode, encodeSaveCode } from './saveCodes';
 export {
   applyWordSrs,
