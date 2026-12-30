@@ -12,6 +12,7 @@ export type RoundStageId =
 
 export const MASTERY_STARS = 5;
 export const UNLOCK_NEXT_STARS = 2;
+export const UNLOCK_LEVEL_RATIO = 0.8;
 // Words at 4★ or 5★ must pass a no-Peek spelling check in the Test.
 export const SPELLING_REVIEW_STARS = MASTERY_STARS - 1;
 // Level order comes from the auto-discovered files in src/data/levels/.

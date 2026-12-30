@@ -79,4 +79,31 @@ describe('WordBankView', () => {
 
     expect(onDeleteCustomWord).toHaveBeenCalledWith(custom.id);
   });
+
+  it('shows partial 80% unlock progress on locked level tabs and cards', async () => {
+    const user = userEvent.setup();
+    const level1Words = (await import('../../data/words')).HEART_WORDS.filter(
+      (w) => w.setId === 'set-1',
+    );
+    const wordsMastered = Object.fromEntries(
+      level1Words.slice(0, 5).map((w) => [
+        w.id,
+        { attempts: 2, correct: 2, stars: 2, box: 2 },
+      ]),
+    );
+    render(
+      <WordBankView
+        progress={{ ...defaultProgress('Ada'), wordsMastered }}
+        onAddCustomWord={vi.fn()}
+        onDeleteCustomWord={vi.fn()}
+        onPracticeSet={vi.fn()}
+        onResetWordBank={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/11 of \d+ words unlocked/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /level 2:/i }));
+    expect(screen.getByText(/level 2 joins your practice pool at 80% of level 1/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/5 \/ 8 ready at 2★/i).length).toBeGreaterThan(0);
+  });
 });

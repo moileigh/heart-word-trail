@@ -19,6 +19,7 @@ export {
   MASTERY_STARS,
   ORDERED_LEVEL_IDS,
   SPELLING_REVIEW_STARS,
+  UNLOCK_LEVEL_RATIO,
   UNLOCK_NEXT_STARS,
   masteredCount,
 } from './progressTypes';
@@ -35,6 +36,8 @@ export { decodeSaveCode, encodeSaveCode } from './saveCodes';
 export {
   applyWordSrs,
   findNextActiveSet,
+  getLevelUnlockProgress,
+  getLevelUnlockRequirement,
   getUnlockedLevelIndex,
   getUnlockedWords,
   isLevelUnlocked,
@@ -42,5 +45,5 @@ export {
   selectSrsWords,
   selectTeachCandidates,
 } from './srs';
-export type { SelectSrsOptions } from './srs';
+export type { LevelUnlockProgress, SelectSrsOptions } from './srs';
 export { buildCustomWord } from './words';

@@ -7,7 +7,9 @@ import {
   PlayerProgress,
   UNLOCK_NEXT_STARS,
   buildCustomWord,
+  getLevelUnlockProgress,
   getUnlockedLevelIndex,
+  getUnlockedWords,
   isLevelUnlocked,
 } from '../data/stickers';
 import { speakText } from '../utils/audio';
@@ -37,10 +39,21 @@ export function WordBankView({
   const [heartIndexes, setHeartIndexes] = useState<number[]>([]);
 
   const allWords = [...HEART_WORDS, ...progress.customWords];
+  const unlockedWords = getUnlockedWords(allWords, progress.wordsMastered);
   const unlockedLevelIdx = getUnlockedLevelIndex(allWords, progress.wordsMastered);
   const visibleWords =
     filterSet === 'all' ? allWords : allWords.filter((w) => w.setId === filterSet);
   const filterUnlocked = filterSet === 'all' || isLevelUnlocked(filterSet, allWords, progress.wordsMastered);
+  const lockedFilterIdx =
+    !filterUnlocked && filterSet !== 'all' && filterSet !== 'custom'
+      ? ORDERED_LEVEL_IDS.indexOf(filterSet)
+      : -1;
+  const lockedPrevLevelId =
+    lockedFilterIdx > 0 ? ORDERED_LEVEL_IDS[lockedFilterIdx - 1] : null;
+  const lockedPrevProgress =
+    lockedPrevLevelId && lockedPrevLevelId !== 'custom'
+      ? getLevelUnlockProgress(lockedPrevLevelId, allWords, progress.wordsMastered)
+      : null;
 
   const toggleHeartIndex = (idx: number) => {
     setHeartIndexes((prev) =>
@@ -80,7 +93,10 @@ export function WordBankView({
             {progress.username
               ? `Showing stars and custom words for ${progress.username}. `
               : 'Each student can start their own fresh word bank under Name / Save Code. '}
-            Tap any card to hear the word aloud and see its tricky heart letters.
+            <span className="tabular-nums font-medium text-ink">
+              {unlockedWords.length} of {allWords.length} words unlocked
+            </span>{' '}
+            in your practice pool. Tap any unlocked card to hear it aloud.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -308,6 +324,36 @@ export function WordBankView({
         </div>
       )}
 
+      {/* Locked Level Unlock Progress Banner */}
+      {!filterUnlocked && lockedPrevProgress && lockedFilterIdx > 0 && (
+        <div className="rounded-2xl border border-line bg-surface p-5 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Lock size={15} className="text-ink-muted" />
+              <span>
+                Level {lockedFilterIdx + 1} joins your practice pool at 80% of Level {lockedFilterIdx}
+              </span>
+            </div>
+            <span className="text-sm font-semibold text-teal tabular-nums">
+              {lockedPrevProgress.ready} / {lockedPrevProgress.required} ready at {UNLOCK_NEXT_STARS}★
+            </span>
+          </div>
+          <div className="h-2.5 w-full rounded-full bg-well overflow-hidden">
+            <div
+              className="h-full rounded-full bg-teal transition-all duration-300"
+              style={{
+                width: `${Math.min(
+                  100,
+                  lockedPrevProgress.required > 0
+                    ? Math.round((lockedPrevProgress.ready / lockedPrevProgress.required) * 100)
+                    : 100
+                )}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Word Grid */}
       {visibleWords.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-surface/60 p-10 text-center text-ink-muted">
@@ -321,6 +367,11 @@ export function WordBankView({
             );
             const wordLocked = w.setId !== 'custom' && levelIdx > unlockedLevelIdx;
             if (wordLocked) {
+              const prevLevelId = levelIdx > 0 ? ORDERED_LEVEL_IDS[levelIdx - 1] : null;
+              const prevProgress =
+                prevLevelId && prevLevelId !== 'custom'
+                  ? getLevelUnlockProgress(prevLevelId, allWords, progress.wordsMastered)
+                  : null;
               return (
                 <div
                   key={w.id}
@@ -330,8 +381,10 @@ export function WordBankView({
                   <span className="text-xs font-semibold">
                     Level {levelIdx + 1} Locked
                   </span>
-                  <span className="text-[11px] leading-tight">
-                    Get {UNLOCK_NEXT_STARS}★ on Level {levelIdx}
+                  <span className="text-[11px] leading-tight tabular-nums">
+                    {prevProgress
+                      ? `${prevProgress.ready} / ${prevProgress.required} ready at ${UNLOCK_NEXT_STARS}★`
+                      : `Get ${UNLOCK_NEXT_STARS}★ on Level ${levelIdx}`}
                   </span>
                 </div>
               );

@@ -12,6 +12,8 @@ import {
   defaultProgress,
   encodeSaveCode,
   findNextActiveSet,
+  getLevelUnlockProgress,
+  getLevelUnlockRequirement,
   getUnlockedLevelIndex,
   getUnlockedWords,
   isLevelUnlocked,
@@ -47,19 +49,42 @@ describe('level progression', () => {
     expect(findNextActiveSet(HEART_WORDS, mastered)).toBe(FIRST_LEVEL_ID);
   });
 
-  it('unlocks the next level only when every word in the previous level has enough stars', () => {
-    const firstLevel = wordsInLevel(FIRST_LEVEL_ID);
-    const almost = teachAll(firstLevel.slice(0, -1), UNLOCK_NEXT_STARS);
-    expect(getUnlockedLevelIndex(HEART_WORDS, almost)).toBe(0);
+  it('computes 80% rounded-down unlock requirements (minimum 1 for tiny levels)', () => {
+    expect(getLevelUnlockRequirement(0)).toBe(0);
+    expect(getLevelUnlockRequirement(1)).toBe(1);
+    expect(getLevelUnlockRequirement(4)).toBe(3);
+    expect(getLevelUnlockRequirement(8)).toBe(6);
+    expect(getLevelUnlockRequirement(10)).toBe(8);
+    expect(getLevelUnlockRequirement(11)).toBe(8);
+    expect(getLevelUnlockRequirement(19)).toBe(15);
+  });
 
-    const ready = teachAll(firstLevel, UNLOCK_NEXT_STARS);
+  it('unlocks the next level once 80% (rounded down) of the previous level reaches 2★', () => {
+    const firstLevel = wordsInLevel(FIRST_LEVEL_ID);
+    const required = getLevelUnlockRequirement(firstLevel.length);
+    const almost = teachAll(firstLevel.slice(0, required - 1), UNLOCK_NEXT_STARS);
+    expect(getUnlockedLevelIndex(HEART_WORDS, almost)).toBe(0);
+    expect(getLevelUnlockProgress(FIRST_LEVEL_ID, HEART_WORDS, almost)).toEqual({
+      ready: required - 1,
+      required,
+      total: firstLevel.length,
+      unlocked: false,
+    });
+
+    const ready = teachAll(firstLevel.slice(0, required), UNLOCK_NEXT_STARS);
     const nextIdx = Math.min(1, ORDERED_LEVEL_IDS.length - 1);
     expect(getUnlockedLevelIndex(HEART_WORDS, ready)).toBe(nextIdx);
+    expect(getLevelUnlockProgress(FIRST_LEVEL_ID, HEART_WORDS, ready)).toEqual({
+      ready: required,
+      required,
+      total: firstLevel.length,
+      unlocked: true,
+    });
     if (WORD_SETS.length > 1) {
       expect(isLevelUnlocked(WORD_SETS[1].id, HEART_WORDS, ready)).toBe(true);
       const unlockedWords = getUnlockedWords(HEART_WORDS, ready);
       expect(unlockedWords.some((w) => w.setId === WORD_SETS[1].id)).toBe(true);
-      expect(findNextActiveSet(HEART_WORDS, ready)).toBe(WORD_SETS[1].id);
+      expect(findNextActiveSet(HEART_WORDS, ready)).toBe('mixed');
     }
   });
 
@@ -89,6 +114,97 @@ describe('selection and custom words', () => {
     expect(picked).toHaveLength(4);
     expect(new Set(picked.map((word) => word.id)).size).toBe(4);
     expect(picked.every((word) => pool.includes(word))).toBe(true);
+  });
+
+  it('reserves up to 2 slots for earlier-level stragglers (<2★) when newer levels unlock', () => {
+    const level1 = wordsInLevel(ORDERED_LEVEL_IDS[0]);
+    const level2 = wordsInLevel(ORDERED_LEVEL_IDS[1]);
+    const stragglers = level1.slice(0, 2);
+    const readyLevel1 = level1.slice(2);
+    const wordsMastered: Record<string, WordProgress> = {
+      ...teachAll(readyLevel1, UNLOCK_NEXT_STARS),
+      [stragglers[0].id]: {
+        attempts: 1,
+        correct: 1,
+        stars: 1,
+        box: 1,
+        lastSeenRound: 2,
+        dueAfterRound: 3,
+      },
+      [stragglers[1].id]: {
+        attempts: 1,
+        correct: 0,
+        stars: 0,
+        box: 0,
+        lastSeenRound: 2,
+        dueAfterRound: 3,
+      },
+    };
+    const pool = [...level1, ...level2];
+    const picked = selectSrsWords(
+      pool,
+      { wordsMastered, srsRoundCounter: 5 },
+      8,
+      { reservedStragglers: 2, minDueSpelling: 1 },
+    );
+    const pickedIds = new Set(picked.map((w) => w.id));
+    expect(picked).toHaveLength(8);
+    expect(pickedIds.has(stragglers[0].id)).toBe(true);
+    expect(pickedIds.has(stragglers[1].id)).toBe(true);
+    expect(picked.some((w) => w.setId === ORDERED_LEVEL_IDS[1])).toBe(true);
+  });
+
+  it('deterministically includes the most overdue 4★/5★ word for spelling check-ins', () => {
+    const level1 = wordsInLevel(ORDERED_LEVEL_IDS[0]);
+    const level2 = wordsInLevel(ORDERED_LEVEL_IDS[1]);
+    const oldestFourStar = level1[0];
+    const newerFiveStar = level1[1];
+    const wordsMastered: Record<string, WordProgress> = {
+      ...teachAll(level1.slice(2), UNLOCK_NEXT_STARS),
+      [oldestFourStar.id]: {
+        attempts: 4,
+        correct: 4,
+        stars: 4,
+        box: 4,
+        lastSeenRound: 1,
+        dueAfterRound: 2,
+      },
+      [newerFiveStar.id]: {
+        attempts: 5,
+        correct: 5,
+        stars: 5,
+        box: 5,
+        lastSeenRound: 4,
+        dueAfterRound: 6,
+      },
+    };
+    const picked = selectSrsWords(
+      [...level1, ...level2],
+      { wordsMastered, srsRoundCounter: 10 },
+      8,
+      { reservedStragglers: 2, minDueSpelling: 1 },
+    );
+    expect(picked.some((w) => w.id === oldestFourStar.id)).toBe(true);
+  });
+
+  it('prioritizes due words with lowest stars and oldest due/seen round when filling slots', () => {
+    const words = HEART_WORDS.slice(0, 6);
+    const wordsMastered: Record<string, WordProgress> = {
+      [words[0].id]: { attempts: 1, correct: 1, stars: 1, box: 1, lastSeenRound: 1, dueAfterRound: 2 },
+      [words[1].id]: { attempts: 2, correct: 2, stars: 2, box: 2, lastSeenRound: 1, dueAfterRound: 2 },
+      [words[2].id]: { attempts: 2, correct: 2, stars: 2, box: 2, lastSeenRound: 3, dueAfterRound: 4 },
+      [words[3].id]: { attempts: 3, correct: 3, stars: 3, box: 3, lastSeenRound: 1, dueAfterRound: 2 },
+      [words[4].id]: { attempts: 1, correct: 1, stars: 1, box: 1, lastSeenRound: 5, dueAfterRound: 20 },
+      [words[5].id]: { attempts: 2, correct: 2, stars: 2, box: 2, lastSeenRound: 5, dueAfterRound: 20 },
+    };
+    const picked = selectSrsWords(
+      words,
+      { wordsMastered, srsRoundCounter: 5 },
+      3,
+      { reservedStragglers: 0, minDueSpelling: 0 },
+    );
+    const pickedIds = new Set(picked.map((w) => w.id));
+    expect(pickedIds).toEqual(new Set([words[0].id, words[1].id, words[2].id]));
   });
 
   it('buildCustomWord marks heart letters and joins parts into the word', () => {

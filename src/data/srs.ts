@@ -3,6 +3,8 @@ import {
   MASTERY_STARS,
   ORDERED_LEVEL_IDS,
   PlayerProgress,
+  SPELLING_REVIEW_STARS,
+  UNLOCK_LEVEL_RATIO,
   UNLOCK_NEXT_STARS,
   WordProgress,
 } from './progressTypes';
@@ -75,19 +77,60 @@ export function markWordMissedSrs(
 }
 
 export interface SelectSrsOptions {
+  /** Slots reserved for under-2★ words (prioritizing earlier-level stragglers first). */
+  reservedStragglers?: number;
+  /** Due 4★/5★ words guaranteed for no-Peek spelling check-ins whenever due. */
+  minDueSpelling?: number;
+  /** Optional minimum count of 0★ words (legacy alias; unused when reservedStragglers is set). */
   minUnstarred?: number;
+  /** Maximum number of due 4★/5★ review words reserved in Step 3. */
   maxMastered?: number;
   excludeIds?: string[];
   anchorIds?: string[];
-  /** Optional larger list (e.g. full word bank) to draw unstarred words from if `pool` is running out of non-5-star words. */
+  /** Optional larger list (e.g. unlocked pool) to top up when `pool` is smaller than `count`. */
   overflowPool?: Word[];
-  /** Probability (0..1) of sneaking in up to `maxMastered` due 5-star word for review. */
+  /** Probability (0..1) of reserving due 4★/5★ spelling checks. Defaults to 1 (always when due). */
   masteredChance?: number;
+}
+
+export interface LevelUnlockProgress {
+  ready: number;
+  required: number;
+  total: number;
+  unlocked: boolean;
+}
+
+/**
+ * Words required at `UNLOCK_NEXT_STARS` (2★) to unlock the next level:
+ * 80% rounded down, with a minimum of 1 so tiny levels cannot auto-unlock.
+ */
+export function getLevelUnlockRequirement(levelWordCount: number): number {
+  if (levelWordCount <= 0) return 0;
+  return Math.max(1, Math.floor(levelWordCount * UNLOCK_LEVEL_RATIO));
+}
+
+export function getLevelUnlockProgress(
+  levelId: Exclude<WordSetId, 'custom'>,
+  words: Word[],
+  wordsMastered: Record<string, WordProgress>
+): LevelUnlockProgress {
+  const levelWords = words.filter((w) => w.setId === levelId);
+  const total = levelWords.length;
+  const required = getLevelUnlockRequirement(total);
+  const ready = levelWords.filter(
+    (w) => getWordStars(wordsMastered, w.id) >= UNLOCK_NEXT_STARS
+  ).length;
+  return {
+    ready,
+    required,
+    total,
+    unlocked: total === 0 || ready >= required,
+  };
 }
 
 /**
  * Returns the highest unlocked level index (0 = Level 1 only, 1 = Levels 1-2, ...).
- * Level N+1 unlocks only once EVERY word in Level N has at least `UNLOCK_NEXT_STARS` (2) stars.
+ * Level N+1 unlocks once 80% (rounded down, min 1) of Level N reaches `UNLOCK_NEXT_STARS` (2★).
  */
 export function getUnlockedLevelIndex(
   words: Word[],
@@ -95,15 +138,9 @@ export function getUnlockedLevelIndex(
 ): number {
   let unlockedIdx = 0;
   for (let i = 0; i < ORDERED_LEVEL_IDS.length - 1; i++) {
-    const levelWords = words.filter((w) => w.setId === ORDERED_LEVEL_IDS[i]);
-    if (levelWords.length === 0) {
-      unlockedIdx = i + 1;
-      continue;
-    }
-    const allReady = levelWords.every(
-      (w) => getWordStars(wordsMastered, w.id) >= UNLOCK_NEXT_STARS
-    );
-    if (allReady) {
+    const levelId = ORDERED_LEVEL_IDS[i];
+    if (levelId === 'custom') continue;
+    if (getLevelUnlockProgress(levelId, words, wordsMastered).unlocked) {
       unlockedIdx = i + 1;
     } else {
       break;
@@ -126,7 +163,7 @@ export function isLevelUnlocked(
 
 /**
  * Returns ONLY words from currently unlocked levels (plus custom words).
- * Keeps harder levels locked until every earlier-level word reaches 2+ stars.
+ * Harder levels join the shared pool once 80% (rounded down) of the previous level reaches 2★.
  */
 export function getUnlockedWords(
   allWords: Word[],
@@ -138,36 +175,26 @@ export function getUnlockedWords(
 }
 
 /**
- * Finds the highest-priority UNLOCKED level that still has unstarred or non-5-star words.
- * Never skips ahead into locked levels!
+ * Returns the default round target set: the unified unlocked pool ('mixed') once
+ * 2+ levels are unlocked, or the first level when only Level 1 is unlocked.
  */
 export function findNextActiveSet(
   words: Word[],
   wordsMastered: Record<string, WordProgress>
 ): WordSetId | 'mixed' {
   const maxIdx = getUnlockedLevelIndex(words, wordsMastered);
-  const unlockedSets = ORDERED_LEVEL_IDS.slice(0, maxIdx + 1);
-  // Prefer the newest unlocked level that still has unstarred (0-star) words
-  for (let i = unlockedSets.length - 1; i >= 0; i--) {
-    const s = unlockedSets[i];
-    if (words.some((w) => w.setId === s && getWordStars(wordsMastered, w.id) === 0)) {
-      return s;
-    }
-  }
-  for (const s of unlockedSets) {
-    if (words.some((w) => w.setId === s && getWordStars(wordsMastered, w.id) < MASTERY_STARS)) {
-      return s;
-    }
-  }
   return maxIdx >= 1 ? 'mixed' : FIRST_LEVEL_ID;
 }
 
 /**
- * Selects a varied batch of words using spaced repetition:
- * 1. Guarantees at least `minUnstarred` (default 3) words with 0 stars (drawing from `overflowPool` if `pool` runs out).
- * 2. Optionally includes up to `maxMastered` (default 1) DUE 5-star word for spaced review.
- * 3. Prioritizes non-excluded due 1-4 star words and additional unstarred words from `pool`, then `overflowPool`.
- * 4. Falls back to remaining 5-star words only when literally no non-5-star words remain.
+ * Selects a varied batch from the unlocked pool using spaced repetition:
+ * 1. Reserves up to `reservedStragglers` (default 2) slots for under-2★ words,
+ *    prioritizing due earlier-level stragglers so left-behind words never slip away.
+ * 2. Reserves up to `minDueSpelling` (default 1) slot for a due 4★/5★ word so
+ *    independent spelling checks stay regular.
+ * 3. Fills remaining slots across the pool by: due now → lowest stars →
+ *    oldest due round → least recently seen (random tie-break).
+ * 4. Tops up from `overflowPool` only if `pool` is smaller than `count`.
  */
 export function selectSrsWords(
   pool: Word[],
@@ -176,31 +203,36 @@ export function selectSrsWords(
   opts: SelectSrsOptions = {}
 ): Word[] {
   const {
-    minUnstarred = 3,
+    reservedStragglers = 2,
+    minDueSpelling,
     maxMastered = 1,
     excludeIds = [],
     anchorIds = [],
     overflowPool = [],
-    masteredChance = 0.25,
+    masteredChance = 1,
   } = opts;
+  const dueSpellingTarget =
+    minDueSpelling !== undefined ? minDueSpelling : Math.max(0, maxMastered);
   if (pool.length === 0 && overflowPool.length === 0) return [];
   if (count <= 0) return [];
 
-  const combinedPool: Word[] = [];
-  const seenCombined = new Set<string>();
+  const primaryPool: Word[] = [];
+  const primaryIds = new Set<string>();
   for (const w of pool) {
-    if (!seenCombined.has(w.id)) {
-      seenCombined.add(w.id);
-      combinedPool.push(w);
+    if (!primaryIds.has(w.id)) {
+      primaryIds.add(w.id);
+      primaryPool.push(w);
     }
   }
+  const extraOverflow: Word[] = [];
+  const combinedIds = new Set(primaryIds);
   for (const w of overflowPool) {
-    if (!seenCombined.has(w.id)) {
-      seenCombined.add(w.id);
-      combinedPool.push(w);
+    if (!combinedIds.has(w.id)) {
+      combinedIds.add(w.id);
+      extraOverflow.push(w);
     }
   }
-
+  const combinedPool = [...primaryPool, ...extraOverflow];
   const targetCount = Math.min(count, combinedPool.length);
   const currentRound = progress.srsRoundCounter || 0;
   const excludeSet = new Set(excludeIds);
@@ -208,21 +240,51 @@ export function selectSrsWords(
   const picked: Word[] = [];
   const pickedIds = new Set<string>();
 
-  const sortBySrsAge = (items: Word[], preferNotExcluded = true) =>
+  const levelIndexMap = new Map<string, number>();
+  ORDERED_LEVEL_IDS.forEach((id, idx) => levelIndexMap.set(id, idx));
+
+  const starsOf = (w: Word) => getWordStars(progress.wordsMastered, w.id);
+  const dueOf = (w: Word) => progress.wordsMastered[w.id]?.dueAfterRound ?? 0;
+  const seenOf = (w: Word) => progress.wordsMastered[w.id]?.lastSeenRound ?? -1;
+  const isDue = (w: Word) => dueOf(w) <= currentRound;
+  const levelRank = (w: Word) => levelIndexMap.get(w.setId) ?? ORDERED_LEVEL_IDS.length;
+  const excludedRank = (w: Word) => (excludeSet.has(w.id) ? 1 : 0);
+
+  const sortStragglers = (items: Word[]) =>
     shuffle(items).sort((a, b) => {
-      if (preferNotExcluded) {
-        const aEx = excludeSet.has(a.id) ? 1 : 0;
-        const bEx = excludeSet.has(b.id) ? 1 : 0;
-        if (aEx !== bEx) return aEx - bEx;
-      }
-      const wa = progress.wordsMastered[a.id];
-      const wb = progress.wordsMastered[b.id];
-      const dueA = wa?.dueAfterRound ?? 0;
-      const dueB = wb?.dueAfterRound ?? 0;
-      if (dueA !== dueB) return dueA - dueB;
-      const seenA = wa?.lastSeenRound ?? -1;
-      const seenB = wb?.lastSeenRound ?? -1;
-      return seenA - seenB;
+      const exDiff = excludedRank(a) - excludedRank(b);
+      if (exDiff !== 0) return exDiff;
+      const dueFlagDiff = (isDue(a) ? 0 : 1) - (isDue(b) ? 0 : 1);
+      if (dueFlagDiff !== 0) return dueFlagDiff;
+      const lvlDiff = levelRank(a) - levelRank(b);
+      if (lvlDiff !== 0) return lvlDiff;
+      const starDiff = starsOf(a) - starsOf(b);
+      if (starDiff !== 0) return starDiff;
+      const dueDiff = dueOf(a) - dueOf(b);
+      if (dueDiff !== 0) return dueDiff;
+      return seenOf(a) - seenOf(b);
+    });
+
+  const sortByOldestDue = (items: Word[]) =>
+    shuffle(items).sort((a, b) => {
+      const exDiff = excludedRank(a) - excludedRank(b);
+      if (exDiff !== 0) return exDiff;
+      const dueDiff = dueOf(a) - dueOf(b);
+      if (dueDiff !== 0) return dueDiff;
+      return seenOf(a) - seenOf(b);
+    });
+
+  const sortByUnifiedPriority = (items: Word[]) =>
+    shuffle(items).sort((a, b) => {
+      const exDiff = excludedRank(a) - excludedRank(b);
+      if (exDiff !== 0) return exDiff;
+      const dueFlagDiff = (isDue(a) ? 0 : 1) - (isDue(b) ? 0 : 1);
+      if (dueFlagDiff !== 0) return dueFlagDiff;
+      const starDiff = starsOf(a) - starsOf(b);
+      if (starDiff !== 0) return starDiff;
+      const dueDiff = dueOf(a) - dueOf(b);
+      if (dueDiff !== 0) return dueDiff;
+      return seenOf(a) - seenOf(b);
     });
 
   const add = (w: Word) => {
@@ -232,98 +294,52 @@ export function selectSrsWords(
     return true;
   };
 
-  const poolIdSet = new Set(pool.map((w) => w.id));
-  const extraOverflow = combinedPool.filter((w) => !poolIdSet.has(w.id));
-
-  // Partition primary pool & overflow pool by mastery level
-  const unstarredPool = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) === 0);
-  const unstarredOverflow = extraOverflow.filter((w) => getWordStars(progress.wordsMastered, w.id) === 0);
-  const learningPool = pool.filter((w) => {
-    const s = getWordStars(progress.wordsMastered, w.id);
-    return s > 0 && s < MASTERY_STARS;
-  });
-  const learningOverflow = extraOverflow.filter((w) => {
-    const s = getWordStars(progress.wordsMastered, w.id);
-    return s > 0 && s < MASTERY_STARS;
-  });
-  const dueLearningPool = learningPool.filter(
-    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
-  );
-  const futureLearningPool = learningPool.filter(
-    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) > currentRound
-  );
-  const dueLearningOverflow = learningOverflow.filter(
-    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
-  );
-  const futureLearningOverflow = learningOverflow.filter(
-    (w) => (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) > currentRound
-  );
-  const masteredPool = pool.filter((w) => getWordStars(progress.wordsMastered, w.id) >= MASTERY_STARS);
-  const dueMasteredPool = combinedPool.filter(
-    (w) =>
-      getWordStars(progress.wordsMastered, w.id) >= MASTERY_STARS &&
-      (progress.wordsMastered[w.id]?.dueAfterRound ?? 0) <= currentRound
-  );
-
-  // Step 1: Guarantee at least `minUnstarred` zero-star words (primary pool first, then overflow further down the list!)
-  const unstarredPoolSorted = sortBySrsAge(unstarredPool, true);
-  const unstarredOverflowSorted = sortBySrsAge(unstarredOverflow, true);
-  let unstarredPicked = 0;
-  for (const w of unstarredPoolSorted) {
-    if (unstarredPicked >= minUnstarred || picked.length >= targetCount) break;
-    if (add(w)) unstarredPicked += 1;
-  }
-  for (const w of unstarredOverflowSorted) {
-    if (unstarredPicked >= minUnstarred || picked.length >= targetCount) break;
-    if (add(w)) unstarredPicked += 1;
+  // Step 0: Include any anchored non-mastered words if explicitly requested.
+  if (anchorSet.size > 0) {
+    const anchored = shuffle(
+      combinedPool.filter((w) => anchorSet.has(w.id) && starsOf(w) < MASTERY_STARS)
+    );
+    for (const w of anchored) add(w);
   }
 
-  // Step 2: Include anchored words (e.g. newly taught non-mastered words) if room remains
-  const anchored = shuffle(
-    combinedPool.filter(
-      (w) => anchorSet.has(w.id) && !pickedIds.has(w.id) && getWordStars(progress.wordsMastered, w.id) < MASTERY_STARS
-    )
-  );
-  for (const w of anchored) {
-    add(w);
-  }
-
-  // Step 3: Occasionally sneak in at most `maxMastered` (default 1) DUE 5-star word for review
-  if (maxMastered > 0 && dueMasteredPool.length > 0 && Math.random() < masteredChance) {
-    const dueMasteredSorted = sortBySrsAge(dueMasteredPool, true);
-    let masteredPicked = 0;
-    for (const w of dueMasteredSorted) {
-      if (masteredPicked >= maxMastered || picked.length >= targetCount) break;
-      if (add(w)) masteredPicked += 1;
+  // Step 1: Reserve up to `reservedStragglers` slots for under-2★ words (earlier levels first).
+  if (reservedStragglers > 0) {
+    const stragglers = sortStragglers(
+      primaryPool.filter((w) => starsOf(w) < UNLOCK_NEXT_STARS && !pickedIds.has(w.id))
+    );
+    let stragglerCount = 0;
+    for (const w of stragglers) {
+      if (stragglerCount >= reservedStragglers || picked.length >= targetCount) break;
+      if (add(w)) stragglerCount += 1;
     }
   }
 
-  // Step 4: Fill with non-excluded due 1-4 star words, then non-excluded extra unstarred words (primary pool)
-  const dueLearningPoolSorted = sortBySrsAge(dueLearningPool, true);
-  for (const w of dueLearningPoolSorted) {
-    if (!excludeSet.has(w.id)) add(w);
-  }
-  for (const w of unstarredPoolSorted) {
-    if (!excludeSet.has(w.id)) add(w);
+  // Step 2: Deterministically include due 4★/5★ spelling check-ins whenever due.
+  if (dueSpellingTarget > 0 && Math.random() < masteredChance) {
+    const dueSpelling = sortByOldestDue(
+      primaryPool.filter(
+        (w) => starsOf(w) >= SPELLING_REVIEW_STARS && isDue(w) && !pickedIds.has(w.id)
+      )
+    );
+    let spellingCount = 0;
+    for (const w of dueSpelling) {
+      if (spellingCount >= dueSpellingTarget || picked.length >= targetCount) break;
+      if (add(w)) spellingCount += 1;
+    }
   }
 
-  // Step 5: Pull additional unstarred words from further down the list BEFORE repeating 5-star words
-  for (const w of unstarredOverflowSorted) {
-    if (!excludeSet.has(w.id)) add(w);
-  }
-
-  // Step 6: Fill with remaining non-5-star words (due/future learning & remaining unstarred)
-  for (const w of dueLearningPoolSorted) add(w);
-  for (const w of sortBySrsAge(futureLearningPool, true)) add(w);
-  for (const w of unstarredPoolSorted) add(w);
-  for (const w of unstarredOverflowSorted) add(w);
-  for (const w of sortBySrsAge(dueLearningOverflow, true)) add(w);
-  for (const w of sortBySrsAge(futureLearningOverflow, true)) add(w);
-
-  // Step 7: Only use 5-star mastered words to fill remaining slots when no non-5-star words are left
-  for (const w of sortBySrsAge(masteredPool, true)) add(w);
-  for (const w of sortBySrsAge(extraOverflow.filter((x) => getWordStars(progress.wordsMastered, x.id) >= MASTERY_STARS), true)) {
+  // Step 3: Fill remaining slots from the primary pool (due now → lowest ★ → oldest due/seen).
+  for (const w of sortByUnifiedPriority(primaryPool)) {
+    if (picked.length >= targetCount) break;
     add(w);
+  }
+
+  // Step 4: Only draw from overflowPool if the primary pool was smaller than targetCount.
+  if (picked.length < targetCount && extraOverflow.length > 0) {
+    for (const w of sortByUnifiedPriority(extraOverflow)) {
+      if (picked.length >= targetCount) break;
+      add(w);
+    }
   }
 
   return shuffle(picked);

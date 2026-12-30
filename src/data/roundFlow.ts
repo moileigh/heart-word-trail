@@ -8,7 +8,6 @@ import {
   SPELLING_REVIEW_STARS,
   STICKERS,
   TestAnswer,
-  UNLOCK_NEXT_STARS,
   applyWordSrs,
   markWordMissedSrs,
 } from './stickers';
@@ -68,30 +67,25 @@ interface TargetSetParams {
   wordsMastered: PlayerProgress['wordsMastered'];
 }
 
-/** Picks the level to play, falling back to the next unlocked level when needed. */
+/**
+ * Resolves the target set: honors an explicit unlocked `setOverride` (e.g. Word Bank's
+ * "Practice this level") or sticky custom list, and otherwise uses the unified unlocked pool.
+ */
 export function resolveRoundTargetSet({
   selectedSet,
   setOverride,
   allWords,
-  unlockedWords,
   wordsMastered,
 }: TargetSetParams): WordSetId | 'mixed' {
-  let targetSet = setOverride ?? selectedSet;
-  if (!isLevelUnlocked(targetSet, allWords, wordsMastered)) {
-    targetSet = findNextActiveSet(allWords, wordsMastered);
+  if (setOverride !== undefined) {
+    return isLevelUnlocked(setOverride, allWords, wordsMastered)
+      ? setOverride
+      : findNextActiveSet(allWords, wordsMastered);
   }
-  // If no explicit set override and the current set is completely 2★+ or mastered,
-  // advance to the next active unlocked set.
-  if (!setOverride && targetSet !== 'mixed' && targetSet !== 'custom') {
-    const curPool = getPoolForSet(targetSet, unlockedWords);
-    const allAtUnlockStars = curPool.every(
-      (word) => (wordsMastered[word.id]?.stars || 0) >= UNLOCK_NEXT_STARS,
-    );
-    if (allAtUnlockStars) {
-      targetSet = findNextActiveSet(allWords, wordsMastered);
-    }
+  if (selectedSet === 'custom') {
+    return 'custom';
   }
-  return targetSet;
+  return findNextActiveSet(allWords, wordsMastered);
 }
 
 export interface FullRoundStart {
@@ -119,7 +113,7 @@ export function createFullRoundStart({
     pool,
     progress,
     Math.min(TEST_WORDS_PER_ROUND, unlockedWords.length),
-    { minUnstarred: 3, maxMastered: 1, overflowPool: unlockedWords, masteredChance: 0.25 },
+    { reservedStragglers: 2, minDueSpelling: 1, overflowPool: unlockedWords },
   );
   return {
     targetSet,
@@ -365,11 +359,10 @@ export function createFreePlayStart({
     progress,
     Math.min(FREE_PLAY_SIZE, unlockedWords.length),
     {
-      minUnstarred: 3,
-      maxMastered: 1,
+      reservedStragglers: 2,
+      minDueSpelling: 1,
       excludeIds: lastFreePlayIds,
       overflowPool: unlockedWords,
-      masteredChance: 0.25,
     },
   );
   return {

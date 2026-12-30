@@ -92,18 +92,18 @@ describe('round start selection', () => {
     expect(targetSet).toBe(FIRST_LEVEL_ID);
   });
 
-  it('auto-advances a completed unlocked set unless an explicit override is given', () => {
+  it('defaults normal rounds to the unified unlocked pool once Level 2 unlocks, unless an explicit override is given', () => {
     const firstLevel = wordsInLevel(FIRST_LEVEL_ID);
-    const wordsMastered = teachAll(firstLevel, UNLOCK_NEXT_STARS);
+    const wordsMastered = teachAll(firstLevel.slice(0, 8), UNLOCK_NEXT_STARS);
     const unlockedWords = getUnlockedWords(HEART_WORDS, wordsMastered);
 
-    const autoTarget = resolveRoundTargetSet({
+    const unifiedTarget = resolveRoundTargetSet({
       selectedSet: FIRST_LEVEL_ID,
       allWords: HEART_WORDS,
       unlockedWords,
       wordsMastered,
     });
-    expect(autoTarget).toBe(WORD_SETS[1].id);
+    expect(unifiedTarget).toBe('mixed');
 
     const pinnedTarget = resolveRoundTargetSet({
       selectedSet: FIRST_LEVEL_ID,
