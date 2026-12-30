@@ -284,7 +284,7 @@ const level: WordLevelDefinition = {
       id: 'october',
       word: 'October',
       parts: [
-        { text: 'O', isHeart: true, note: 'says the vowel sound in hot' },
+        { text: 'O', isHeart: false },
         { text: 'c', isHeart: false },
         { text: 't', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in go' },
