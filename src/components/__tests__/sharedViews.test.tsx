@@ -15,7 +15,7 @@ const sampleWord: Word = {
   setId: 'set-1',
   parts: [
     { text: 'th', isHeart: false },
-    { text: 'e', isHeart: true, note: 'says /u/' },
+    { text: 'e', isHeart: true, note: 'says the vowel sound in up' },
   ],
   sentences: ['The cat sat.'],
   tip: 'Remember the tricky e.',
@@ -192,12 +192,12 @@ describe('HeartWordDisplay', () => {
     const { rerender } = render(<HeartWordDisplay word={sampleWord} showNotes />);
     expect(screen.getByText('th')).toBeInTheDocument();
     expect(screen.getByText('e')).toBeInTheDocument();
-    expect(screen.getByText('says /u/')).toBeInTheDocument();
+    expect(screen.getByText('says the vowel sound in up')).toBeInTheDocument();
     expect(screen.getByLabelText('tricky heart sound')).toBeInTheDocument();
 
     rerender(<HeartWordDisplay word={sampleWord} showNotes hideHearts />);
     expect(screen.queryByLabelText('tricky heart sound')).not.toBeInTheDocument();
-    expect(screen.queryByText('says /u/')).not.toBeInTheDocument();
+    expect(screen.queryByText('says the vowel sound in up')).not.toBeInTheDocument();
   });
 });
 

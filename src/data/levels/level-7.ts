@@ -11,7 +11,7 @@ const level: WordLevelDefinition = {
       word: 'walk',
       parts: [
         { text: 'w', isHeart: false },
-        { text: 'al', isHeart: true, note: 'silent l, says /aw/' },
+        { text: 'al', isHeart: true, note: 'says the vowel sound in saw, with a silent l' },
         { text: 'k', isHeart: false },
       ],
       sentences: [
@@ -19,14 +19,14 @@ const level: WordLevelDefinition = {
         'The dog likes to walk by the river.',
         'I walk slowly across the mossy rocks.',
       ],
-      tip: 'The l in al is silent and a says /aw/.',
+      tip: 'The al says the vowel sound in saw, with a silent l.',
     },
     {
       id: 'talk',
       word: 'talk',
       parts: [
         { text: 't', isHeart: false },
-        { text: 'al', isHeart: true, note: 'silent l, says /aw/' },
+        { text: 'al', isHeart: true, note: 'says the vowel sound in saw, with a silent l' },
         { text: 'k', isHeart: false },
       ],
       sentences: [
@@ -34,14 +34,14 @@ const level: WordLevelDefinition = {
         'We talk about our favorite animals at lunch.',
         'The two friends talk while they draw.',
       ],
-      tip: 'The l in al is silent and a says /aw/.',
+      tip: 'The al says the vowel sound in saw, with a silent l.',
     },
     {
       id: 'half',
       word: 'half',
       parts: [
         { text: 'h', isHeart: false },
-        { text: 'al', isHeart: true, note: 'silent l, says short /a/' },
+        { text: 'al', isHeart: true, note: 'says the vowel sound in cat, with a silent l' },
         { text: 'f', isHeart: false },
       ],
       sentences: [
@@ -49,14 +49,14 @@ const level: WordLevelDefinition = {
         'Half the class painted a mural.',
         'She poured half the juice into a cup.',
       ],
-      tip: 'The l is silent and the a says short /a/.',
+      tip: 'The al says the vowel sound in cat, with a silent l.',
     },
     {
       id: 'could',
       word: 'could',
       parts: [
         { text: 'c', isHeart: false },
-        { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
+        { text: 'oul', isHeart: true, note: 'says the vowel sound in book, with a silent l' },
         { text: 'd', isHeart: false },
       ],
       sentences: [
@@ -64,14 +64,14 @@ const level: WordLevelDefinition = {
         'I wish we could fly like a swallow.',
         'He could jump over the shallow puddle.',
       ],
-      tip: 'Look at the silent l inside oul — it makes /oo/.',
+      tip: 'The oul says the vowel sound in book, with a silent l.',
     },
     {
       id: 'would',
       word: 'would',
       parts: [
         { text: 'w', isHeart: false },
-        { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
+        { text: 'oul', isHeart: true, note: 'says the vowel sound in book, with a silent l' },
         { text: 'd', isHeart: false },
       ],
       sentences: [
@@ -79,14 +79,14 @@ const level: WordLevelDefinition = {
         'The puppy would chase its fluffy tail.',
         'Would a snail win a fast race?',
       ],
-      tip: 'Same oul heart pattern as could, with a silent l.',
+      tip: 'The oul says the vowel sound in book, with a silent l.',
     },
     {
       id: 'should',
       word: 'should',
       parts: [
         { text: 'sh', isHeart: false },
-        { text: 'oul', isHeart: true, note: 'silent l, says /oo/' },
+        { text: 'oul', isHeart: true, note: 'says the vowel sound in book, with a silent l' },
         { text: 'd', isHeart: false },
       ],
       sentences: [
@@ -94,7 +94,7 @@ const level: WordLevelDefinition = {
         'You should wear boots in the snow.',
         'Where should we hang this painting?',
       ],
-      tip: 'Completes the could, would, should family.',
+      tip: 'The oul says the vowel sound in book, with a silent l.',
     },
     {
       id: 'often',
@@ -102,7 +102,7 @@ const level: WordLevelDefinition = {
       parts: [
         { text: 'o', isHeart: false },
         { text: 'f', isHeart: false },
-        { text: 't', isHeart: true, note: 'silent t' },
+        { text: 't', isHeart: true, note: 'is silent' },
         { text: 'e', isHeart: false },
         { text: 'n', isHeart: false },
       ],
@@ -111,7 +111,7 @@ const level: WordLevelDefinition = {
         'I often draw birds in my notebook.',
         'She often helps water the classroom plants.',
       ],
-      tip: 'The t is silent in often.',
+      tip: 'The t is silent.',
     },
     {
       id: 'answer',
@@ -120,7 +120,7 @@ const level: WordLevelDefinition = {
         { text: 'a', isHeart: false },
         { text: 'n', isHeart: false },
         { text: 's', isHeart: false },
-        { text: 'w', isHeart: true, note: 'silent w' },
+        { text: 'w', isHeart: true, note: 'is silent' },
         { text: 'er', isHeart: false },
       ],
       sentences: [
@@ -128,14 +128,14 @@ const level: WordLevelDefinition = {
         'I raised my hand to answer.',
         'Her answer made everyone smile.',
       ],
-      tip: 'The w is silent in answer.',
+      tip: 'The w is silent.',
     },
     {
       id: 'hour',
       word: 'hour',
       parts: [
-        { text: 'h', isHeart: true, note: 'silent h' },
-        { text: 'our', isHeart: true, note: 'says /our/' },
+        { text: 'h', isHeart: true, note: 'is silent' },
+        { text: 'our', isHeart: true, note: 'says the same sound as our' },
       ],
       sentences: [
         'We played outside for an hour.',
@@ -149,30 +149,30 @@ const level: WordLevelDefinition = {
       word: 'laugh',
       parts: [
         { text: 'l', isHeart: false },
-        { text: 'au', isHeart: true, note: 'says short /a/' },
-        { text: 'gh', isHeart: true, note: 'says /f/' },
+        { text: 'au', isHeart: true, note: 'says the vowel sound in cat' },
+        { text: 'gh', isHeart: true, note: 'says the sound at the start of fish' },
       ],
       sentences: [
         'The silly frog made us laugh.',
         'Her funny joke made everyone laugh aloud.',
         'I heard a happy laugh on the playground.',
       ],
-      tip: 'The team au says short /a/ and gh says /f/.',
+      tip: 'The au says the vowel sound in cat, and the gh says the sound at the start of fish.',
     },
     {
       id: 'two',
       word: 'two',
       parts: [
         { text: 't', isHeart: false },
-        { text: 'w', isHeart: true, note: 'silent w' },
-        { text: 'o', isHeart: true, note: 'says /oo/' },
+        { text: 'w', isHeart: true, note: 'is silent' },
+        { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
       ],
       sentences: [
         'I see two ducks in the pond.',
         'We baked two trays of warm muffins.',
         'She tied two ribbons on her hat.',
       ],
-      tip: 'The w is silent like in twice, and o says /oo/.',
+      tip: 'The w is silent, and the o says the vowel sound in moon.',
     },
   ],
 };

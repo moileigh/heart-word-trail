@@ -59,6 +59,18 @@ describe('level data', () => {
       }
     }
   });
+
+  it('uses spoken-friendly notes and tips without slash phoneme notation', () => {
+    for (const word of HEART_WORDS) {
+      const heartParts = word.parts.filter((part) => part.isHeart);
+      expect(heartParts.length, word.id).toBeGreaterThan(0);
+      for (const part of heartParts) {
+        expect(part.note?.trim(), `${word.id}:${part.text}`).toBeTruthy();
+        expect(part.note, `${word.id}:${part.text}`).not.toContain('/');
+      }
+      expect(word.tip, word.id).not.toContain('/');
+    }
+  });
 });
 
 describe('word helpers', () => {

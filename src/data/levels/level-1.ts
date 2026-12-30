@@ -11,7 +11,7 @@ const level: WordLevelDefinition = {
       word: 'the',
       parts: [
         { text: 'th', isHeart: false },
-        { text: 'e', isHeart: true, note: 'says /u/' },
+        { text: 'e', isHeart: true, note: 'says the vowel sound in up' },
       ],
       sentences: [
         'The cat sat on the warm mat.',
@@ -19,28 +19,28 @@ const level: WordLevelDefinition = {
         'Please close the wooden door gently.',
         'We found a shiny shell near the pond.',
       ],
-      tip: 'Remember the e says a soft /u/ sound at the end.',
+      tip: 'The e says the vowel sound in up.',
     },
     {
       id: 'is',
       word: 'is',
       parts: [
         { text: 'i', isHeart: false },
-        { text: 's', isHeart: true, note: 'says /z/' },
+        { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
       ],
       sentences: [
         'This book is fun to read.',
         'My little dog is asleep in the sun.',
         'Today is a bright and breezy morning.',
       ],
-      tip: 'The letter s buzzes like a bee to say /z/.',
+      tip: 'The s says the sound at the start of zoo.',
     },
     {
       id: 'as',
       word: 'as',
       parts: [
         { text: 'a', isHeart: false },
-        { text: 's', isHeart: true, note: 'says /z/' },
+        { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
       ],
       sentences: [
         'She ran as fast as the wind.',
@@ -48,71 +48,71 @@ const level: WordLevelDefinition = {
         'He smiled as soon as the bell rang.',
         'Jump high as you can on the grass.',
       ],
-      tip: 'The letter s buzzes to say /z/.',
+      tip: 'The s says the sound at the start of zoo.',
     },
     {
       id: 'of',
       word: 'of',
       parts: [
-        { text: 'o', isHeart: true, note: 'says /u/' },
-        { text: 'f', isHeart: true, note: 'says /v/' },
+        { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
+        { text: 'f', isHeart: true, note: 'says the sound at the start of van' },
       ],
       sentences: [
         'I drank a cold cup of milk.',
         'We picked a basket of sweet pears.',
         'She drew a picture of a fox.',
       ],
-      tip: 'Both letters are tricky: o says /u/ and f says /v/.',
+      tip: 'The o says the vowel sound in up, and the f says the sound at the start of van.',
     },
     {
       id: 'to',
       word: 'to',
       parts: [
         { text: 't', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says /oo/' },
+        { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
       ],
       sentences: [
         'We walked to the sunny park.',
         'Hand the red crayon to your partner.',
         'I like to draw smiling owls.',
       ],
-      tip: 'The single o says /oo/ like in moon.',
+      tip: 'The o says the vowel sound in moon.',
     },
     {
       id: 'do',
       word: 'do',
       parts: [
         { text: 'd', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says /oo/' },
+        { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
       ],
       sentences: [
         'What game do you want to play?',
         'Please do your best on the puzzle.',
         'We can do a happy dance now.',
       ],
-      tip: 'Just like to, the letter o says /oo/.',
+      tip: 'The o says the vowel sound in moon.',
     },
     {
       id: 'was',
       word: 'was',
       parts: [
         { text: 'w', isHeart: false },
-        { text: 'a', isHeart: true, note: 'says /u/' },
-        { text: 's', isHeart: true, note: 'says /z/' },
+        { text: 'a', isHeart: true, note: 'says the vowel sound in up' },
+        { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
       ],
       sentences: [
         'The puppy was happy to see us.',
         'My blue kite was high in the sky.',
         'That story was so silly and fun.',
       ],
-      tip: 'The a says /u/ and the s buzzes /z/.',
+      tip: 'The a says the vowel sound in up, and the s says the sound at the start of zoo.',
     },
     {
       id: 'what',
       word: 'what',
       parts: [
         { text: 'wh', isHeart: false },
-        { text: 'a', isHeart: true, note: 'says /u/' },
+        { text: 'a', isHeart: true, note: 'says the vowel sound in up' },
         { text: 't', isHeart: false },
       ],
       sentences: [
@@ -120,14 +120,14 @@ const level: WordLevelDefinition = {
         'Look what the tiny ants carried home.',
         'What time does our story start?',
       ],
-      tip: 'The letter a says short /u/ right after wh.',
+      tip: 'The a says the vowel sound in up.',
     },
     {
       id: 'want',
       word: 'want',
       parts: [
         { text: 'w', isHeart: false },
-        { text: 'a', isHeart: true, note: 'says /o/' },
+        { text: 'a', isHeart: true, note: 'says the vowel sound in hot' },
         { text: 'n', isHeart: false },
         { text: 't', isHeart: false },
       ],
@@ -136,7 +136,7 @@ const level: WordLevelDefinition = {
         'Do you want a turn on the swing?',
         'We want to build a tall sandcastle.',
       ],
-      tip: 'The letter a says short /o/ like in hot.',
+      tip: 'The a says the vowel sound in hot.',
     },
     {
       id: 'from',
@@ -144,7 +144,7 @@ const level: WordLevelDefinition = {
       parts: [
         { text: 'f', isHeart: false },
         { text: 'r', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says /u/' },
+        { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
         { text: 'm', isHeart: false },
       ],
       sentences: [
@@ -152,21 +152,21 @@ const level: WordLevelDefinition = {
         'A squirrel ran from the tall oak tree.',
         'We watched rain fall from the clouds.',
       ],
-      tip: 'The o says short /u/ like in up.',
+      tip: 'The o says the vowel sound in up.',
     },
     {
       id: 'you',
       word: 'you',
       parts: [
         { text: 'y', isHeart: false },
-        { text: 'ou', isHeart: true, note: 'says /oo/' },
+        { text: 'ou', isHeart: true, note: 'says the vowel sound in moon' },
       ],
       sentences: [
         'Did you find the hidden key?',
         'I saved a sunny seat for you.',
         'Thank you for sharing the blocks.',
       ],
-      tip: 'The ou team says /oo/ right after y.',
+      tip: 'The ou says the vowel sound in moon.',
     },
   ],
 };

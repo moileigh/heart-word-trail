@@ -20,15 +20,27 @@ const server = await createServer({
 
 try {
   const { WORD_LEVELS } = await server.ssrLoadModule('/src/data/words.ts');
-  const rows = ['level,level_title,word,heart_parts,sentences,tip'];
+  const rows = ['level,level_title,word,heart_parts,heart_notes,sentences,tip'];
 
   WORD_LEVELS.forEach((level, index) => {
     for (const word of level.words) {
       const heartParts = word.parts
         .map((part) => (part.isHeart ? `[${part.text}]` : part.text))
         .join('');
+      const heartNotes = word.parts
+        .filter((part) => part.isHeart)
+        .map((part) => `${part.text}: ${part.note ?? ''}`)
+        .join(' | ');
       rows.push(
-        [index + 1, level.title, word.word, heartParts, word.sentences.join(' | '), word.tip]
+        [
+          index + 1,
+          level.title,
+          word.word,
+          heartParts,
+          heartNotes,
+          word.sentences.join(' | '),
+          word.tip,
+        ]
           .map(csvCell)
           .join(','),
       );
