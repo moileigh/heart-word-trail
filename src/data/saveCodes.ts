@@ -44,6 +44,29 @@ function decodeMastered5(bucket: number): number {
   return 38;
 }
 
+const THREE_WORD_MAX_LEVEL_INDEX = 3;
+const THREE_WORD_MAX_MASTERED = 29;
+const THREE_WORD_MAX_STARS_BUCKET = 63;
+const THREE_WORD_MAX_ROUNDS = 31;
+const THREE_WORD_MAX_STREAK_BUCKET = 15;
+
+/**
+ * The compact 3-word code only has 2 level bits and exact mastery counts up to 29.
+ * When progress no longer fits safely, switch to the full-fidelity HWT2 format
+ * instead of silently clamping or bucketing it.
+ */
+export function needsPortableV2(p: PlayerProgress, levelIdxOverride?: number): boolean {
+  const allWords = [...HEART_WORDS, ...(p.customWords || [])];
+  const levelIdx = levelIdxOverride ?? getUnlockedLevelIndex(allWords, p.wordsMastered);
+  return (
+    levelIdx > THREE_WORD_MAX_LEVEL_INDEX ||
+    masteredCount(p) > THREE_WORD_MAX_MASTERED ||
+    Math.round(p.totalStars / 20) > THREE_WORD_MAX_STARS_BUCKET ||
+    Math.round(p.roundsCompleted) > THREE_WORD_MAX_ROUNDS ||
+    Math.round(p.bestStreak / 6) > THREE_WORD_MAX_STREAK_BUCKET
+  );
+}
+
 function packToThreeWords(p: PlayerProgress): string {
   const allWords = [...HEART_WORDS, ...(p.customWords || [])];
   // Save-code format has 2 level bits, so portable codes cap the unlocked level at index 3.
@@ -164,6 +187,9 @@ function loadWordCodeStore(): Record<string, Partial<PlayerProgress>> {
 }
 
 export function encodeSaveCode(p: PlayerProgress): string {
+  if (needsPortableV2(p)) {
+    return encodePortableV2(p);
+  }
   const code = packToThreeWords(p);
   if (typeof window !== 'undefined') {
     try {
@@ -180,6 +206,87 @@ export function encodeSaveCode(p: PlayerProgress): string {
     }
   }
   return code;
+}
+
+interface PortableV2Payload {
+  v: 2;
+  u?: string;
+  s?: number;
+  r?: number;
+  q?: number;
+  t?: number;
+  b?: number;
+  cs?: number;
+  m?: Record<string, WordProgress>;
+  g?: Partial<Record<MiniGameId, number>>;
+  k?: string[];
+  p?: string[];
+  c?: Word[];
+  mu?: boolean;
+  sh?: boolean;
+}
+
+function toBase64Url(input: string): string {
+  const bytes = new TextEncoder().encode(input);
+  let binary = '';
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function encodePortableV2(p: PlayerProgress): string {
+  const payload: PortableV2Payload = {
+    v: 2,
+    u: p.username,
+    s: p.totalStars,
+    r: p.roundsCompleted,
+    q: p.quickChecksCompleted,
+    t: p.wordsTaughtCount,
+    b: p.bestStreak,
+    cs: p.currentStreak ?? 0,
+    m: p.wordsMastered,
+    g: p.gamesPlayed,
+    k: p.unlockedStickers,
+    p: p.pendingRevealIds,
+    c: p.customWords,
+    mu: p.muted,
+    sh: p.showHeartHints,
+  };
+  const body = toBase64Url(JSON.stringify(payload));
+  return `HWT2-${body}.${legacyChecksum(body)}`;
+}
+
+function decodePortableV2(trimmed: string): PlayerProgress | null {
+  try {
+    const cleaned = trimmed.replace(/\s+/g, '').slice(5);
+    const dotIdx = cleaned.lastIndexOf('.');
+    if (dotIdx === -1) return null;
+    const body = cleaned.slice(0, dotIdx);
+    const check = cleaned.slice(dotIdx + 1).toUpperCase();
+    if (legacyChecksum(body) !== check) return null;
+    const json = JSON.parse(fromBase64Url(body)) as Partial<PortableV2Payload>;
+    if (!json || json.v !== 2) return null;
+    return normalizeProgress({
+      username: typeof json.u === 'string' ? json.u : '',
+      totalStars: typeof json.s === 'number' ? json.s : 0,
+      roundsCompleted: typeof json.r === 'number' ? json.r : 0,
+      quickChecksCompleted: typeof json.q === 'number' ? json.q : 0,
+      wordsTaughtCount: typeof json.t === 'number' ? json.t : 0,
+      bestStreak: typeof json.b === 'number' ? json.b : 0,
+      currentStreak: typeof json.cs === 'number' ? json.cs : 0,
+      wordsMastered: json.m || {},
+      gamesPlayed: json.g as PlayerProgress['gamesPlayed'] | undefined,
+      unlockedStickers: Array.isArray(json.k) ? json.k : [],
+      pendingRevealIds: Array.isArray(json.p) ? json.p : [],
+      customWords: Array.isArray(json.c) ? json.c : [],
+      muted: typeof json.mu === 'boolean' ? json.mu : false,
+      showHeartHints: typeof json.sh === 'boolean' ? json.sh : true,
+      activeRound: null,
+    });
+  } catch {
+    return null;
+  }
 }
 
 function legacyChecksum(str: string): string {
@@ -204,6 +311,11 @@ function fromBase64Url(input: string): string {
 export function decodeSaveCode(rawCode: string): PlayerProgress | null {
   const trimmed = rawCode.trim();
   if (!trimmed) return null;
+
+  // Full-fidelity versioned code used when progress outgrows the compact 3-word format
+  if (trimmed.slice(0, 5).toUpperCase() === 'HWT2-') {
+    return decodePortableV2(trimmed);
+  }
 
   // Support legacy HWT1-... codes seamlessly
   if (trimmed.startsWith('HWT1-')) {

@@ -14,11 +14,13 @@ Run `npm run check` (TypeScript, ESLint, and Vitest) and `npm run build`. Keep a
 - `src/data/progressTypes.ts` — progress, round, and level progression types/constants.
 - `src/data/progressStorage.ts` — localStorage load/save and progress normalization.
 - `src/data/stickerCatalog.ts` — sticker definitions and unlock conditions.
-- `src/data/saveCodes.ts` — portable 3-word and legacy save codes.
+- `src/data/saveCodes.ts` — portable 3-word, full-fidelity HWT2 fallback, and legacy save codes.
+- `src/data/roundFlow.ts` — pure full-round/free-play transitions, scoring, SRS updates, stickers.
 - `src/data/srs.ts` — spaced-repetition scheduling, word selection, and level unlocking.
 - `src/data/stickers.ts` — public facade re-exporting progress, stickers, SRS, and save codes.
 - `src/components/` — shared UI such as `AppHeader`, `ActivityHeader`, and `RoundSummaryView`.
 - `src/views/` — page-level views (`HomeView`, `FullRoundView`, `FreePlayView`, `TestTransitionView`).
+- `src/hooks/useRoundEngine.ts` — React hook wiring round state and `roundFlow` into the app.
 - `src/gameConfig.ts` — mini-game metadata and round stage/word-count constants.
 - `src/data/__tests__/`, `src/components/__tests__/`, and `src/__tests__/` — Vitest unit,
   component, and app smoke tests. `npm run test:coverage` enforces global coverage thresholds.

@@ -30,6 +30,7 @@ export function PlayerCodeModal({
   const [profilesVersion, setProfilesVersion] = useState(0);
 
   const saveCode = useMemo(() => encodeSaveCode(progress), [progress]);
+  const isFullCode = saveCode.startsWith('HWT2-');
   const savedProfiles = useMemo(() => {
     void profilesVersion;
     return Object.entries(loadProfiles()).sort((a, b) =>
@@ -285,7 +286,7 @@ export function PlayerCodeModal({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
               <KeyRound size={16} className="text-amber" />
-              Your 3-word save code
+              {isFullCode ? 'Your full save code' : 'Your 3-word save code'}
             </span>
             <button
               type="button"
@@ -293,40 +294,48 @@ export function PlayerCodeModal({
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline cursor-pointer"
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? 'Copied!' : 'Copy Words'}
+              {copied ? 'Copied!' : 'Copy Code'}
             </button>
           </div>
           <div className="rounded-2xl border-2 border-amber/35 bg-amber-soft/60 px-4 py-4 flex flex-wrap items-center justify-center gap-3">
-            {saveCode.split('-').map((word, idx) => (
-              <span
-                key={`${word}-${idx}`}
-                className="px-4 py-2 rounded-xl bg-surface border border-amber/30 font-reading font-bold text-2xl text-ink shadow-xs"
-              >
-                {word}
-              </span>
-            ))}
+            {isFullCode ? (
+              <code className="w-full px-4 py-3 rounded-xl bg-surface border border-amber/30 font-mono text-xs text-ink break-all select-all">
+                {saveCode}
+              </code>
+            ) : (
+              saveCode.split('-').map((word, idx) => (
+                <span
+                  key={`${word}-${idx}`}
+                  className="px-4 py-2 rounded-xl bg-surface border border-amber/30 font-reading font-bold text-2xl text-ink shadow-xs"
+                >
+                  {word}
+                </span>
+              ))
+            )}
           </div>
           <p className="text-xs text-ink-muted">
-            Write down these 3 easy words to pick up your stars, stickers, and progress on another computer or tablet.
+            {isFullCode
+              ? 'Copy this full save code to restore your exact stars, stickers, custom words, and progress on another computer or tablet.'
+              : 'Write down these 3 easy words to pick up your stars, stickers, and progress on another computer or tablet.'}
           </p>
         </div>
 
         {/* Section 3: Load / Refresh with Save Code */}
         <form onSubmit={handleImportCode} className="flex flex-col gap-2.5">
           <label className="text-sm font-semibold text-ink">
-            Load or refresh with a 3-word save code
+            Load or refresh with a save code
           </label>
           <p className="text-xs text-ink-muted">
             {progress.username
               ? `Brought a code from another browser? Enter it here to refresh "${progress.username}" on this device.`
-              : 'Enter a 3-word code from another browser to restore your progress.'}
+              : 'Enter a save code from another browser to restore your progress.'}
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              placeholder="e.g. lamp pond gift"
+              placeholder="e.g. lamp pond gift or HWT2-..."
               autoCapitalize="none"
               autoCorrect="off"
               className="flex-1 px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-base font-reading text-ink focus:outline-2 focus:outline-teal"

@@ -56,7 +56,7 @@ export function StudentSelectGate({
     e.preventDefault();
     const decoded = decodeSaveCode(codeInput);
     if (!decoded) {
-      setErrorMsg('That 3-word save code looks incomplete or has a typo.');
+      setErrorMsg('That save code looks incomplete or has a typo.');
       return;
     }
     setErrorMsg(null);
@@ -209,14 +209,14 @@ export function StudentSelectGate({
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber hover:underline cursor-pointer"
               >
                 <KeyRound size={15} />
-                Have a 3-word save code?
+                Have a save code?
               </button>
             ) : (
               <form onSubmit={handleLoadCode} className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-sm font-semibold text-ink inline-flex items-center gap-1.5">
                     <KeyRound size={15} className="text-amber" />
-                    Load or refresh a student with a 3-word save code
+                    Load or refresh a student with a save code
                   </label>
                   <p className="text-xs text-ink-muted">
                     Coming from another browser? Enter the code and pick (or type) the student&apos;s name to update their old profile on this device.
@@ -259,7 +259,7 @@ export function StudentSelectGate({
                     type="text"
                     value={codeInput}
                     onChange={(e) => setCodeInput(e.target.value)}
-                    placeholder="e.g. lamp pond gift"
+                    placeholder="lamp pond gift or HWT2-..."
                     autoCapitalize="none"
                     autoCorrect="off"
                     className="flex-1 px-4 py-2.5 rounded-xl border border-line bg-canvas font-reading text-base text-ink focus:outline-2 focus:outline-amber"

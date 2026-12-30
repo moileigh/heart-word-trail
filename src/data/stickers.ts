@@ -3,7 +3,7 @@
 // - progressTypes.ts: shared types and constants
 // - progressStorage.ts: localStorage persistence and normalization
 // - stickerCatalog.ts: sticker definitions and unlock conditions
-// - saveCodes.ts: portable 3-word and legacy save codes
+// - saveCodes.ts: portable 3-word, full-fidelity HWT2, and legacy save codes
 // - srs.ts: spaced repetition, word selection, and level unlocking
 
 export type {
