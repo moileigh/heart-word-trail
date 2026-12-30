@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'are',
       word: 'are',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'ar', isHeart: false },
         { text: 'e', isHeart: true, note: 'is silent' },
@@ -23,6 +24,7 @@ const level: WordLevelDefinition = {
     {
       id: 'were',
       word: 'were',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says the vowel sound in her' },
@@ -37,6 +39,7 @@ const level: WordLevelDefinition = {
     {
       id: 'where',
       word: 'where',
+      distractorGroups: ['nominal', 'preposition'],
       parts: [
         { text: 'wh', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says the vowel sound in hair' },
@@ -51,6 +54,7 @@ const level: WordLevelDefinition = {
     {
       id: 'there',
       word: 'there',
+      distractorGroups: ['nominal', 'preposition'],
       parts: [
         { text: 'th', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says the vowel sound in hair' },
@@ -65,6 +69,7 @@ const level: WordLevelDefinition = {
     {
       id: 'their',
       word: 'their',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'th', isHeart: false },
         { text: 'eir', isHeart: true, note: 'says the vowel sound in hair' },
@@ -79,6 +84,7 @@ const level: WordLevelDefinition = {
     {
       id: 'here',
       word: 'here',
+      distractorGroups: ['nominal', 'preposition'],
       parts: [
         { text: 'h', isHeart: false },
         { text: 'ere', isHeart: true, note: 'says the vowel sound in ear' },
@@ -93,6 +99,7 @@ const level: WordLevelDefinition = {
     {
       id: 'four',
       word: 'four',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'f', isHeart: false },
         { text: 'our', isHeart: true, note: 'says the vowel sound in for' },
@@ -107,6 +114,7 @@ const level: WordLevelDefinition = {
     {
       id: 'your',
       word: 'your',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'y', isHeart: false },
         { text: 'our', isHeart: true, note: 'says the vowel sound in for' },
@@ -121,6 +129,7 @@ const level: WordLevelDefinition = {
     {
       id: 'water',
       word: 'water',
+      distractorGroups: ['verbal', 'nominal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'a', isHeart: true, note: 'says the vowel sound in saw' },
@@ -137,6 +146,7 @@ const level: WordLevelDefinition = {
     {
       id: 'through',
       word: 'through',
+      distractorGroups: ['preposition'],
       parts: [
         { text: 'thr', isHeart: false },
         { text: 'ough', isHeart: true, note: 'says the vowel sound in moon' },
@@ -151,6 +161,7 @@ const level: WordLevelDefinition = {
     {
       id: 'thought',
       word: 'thought',
+      distractorGroups: ['verbal', 'nominal'],
       parts: [
         { text: 'th', isHeart: false },
         { text: 'ough', isHeart: true, note: 'says the vowel sound in saw' },

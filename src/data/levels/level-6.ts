@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'they',
       word: 'they',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'th', isHeart: false },
         { text: 'ey', isHeart: true, note: 'says the vowel sound in cake' },
@@ -23,6 +24,7 @@ const level: WordLevelDefinition = {
     {
       id: 'eight',
       word: 'eight',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'eigh', isHeart: true, note: 'says the vowel sound in cake' },
         { text: 't', isHeart: false },
@@ -37,6 +39,7 @@ const level: WordLevelDefinition = {
     {
       id: 'people',
       word: 'people',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'p', isHeart: false },
         { text: 'eo', isHeart: true, note: 'says the vowel sound in me' },
@@ -52,6 +55,7 @@ const level: WordLevelDefinition = {
     {
       id: 'eye',
       word: 'eye',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'ey', isHeart: true, note: 'says the vowel sound in bike' },
         { text: 'e', isHeart: true, note: 'is silent' },
@@ -66,6 +70,7 @@ const level: WordLevelDefinition = {
     {
       id: 'either',
       word: 'either',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'ei', isHeart: true, note: 'says the vowel sound in me or bike' },
         { text: 'ther', isHeart: false },
@@ -80,6 +85,7 @@ const level: WordLevelDefinition = {
     {
       id: 'neither',
       word: 'neither',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'n', isHeart: false },
         { text: 'ei', isHeart: true, note: 'says the vowel sound in me or bike' },
@@ -95,6 +101,7 @@ const level: WordLevelDefinition = {
     {
       id: 'move',
       word: 'move',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'm', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
@@ -111,6 +118,7 @@ const level: WordLevelDefinition = {
     {
       id: 'lose',
       word: 'lose',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'l', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },

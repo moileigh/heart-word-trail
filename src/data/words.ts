@@ -6,7 +6,14 @@ import type {
   WordSetMeta,
 } from './wordTypes';
 
-export type { Word, WordLevelDefinition, WordPart, WordSetId, WordSetMeta } from './wordTypes';
+export type {
+  DistractorGroup,
+  Word,
+  WordLevelDefinition,
+  WordPart,
+  WordSetId,
+  WordSetMeta,
+} from './wordTypes';
 
 // Auto-discovers every src/data/levels/level-*.ts file, ordered naturally by filename
 // (level-1, level-2, ..., level-9, level-10). To add a level, drop in a new file.
@@ -125,14 +132,15 @@ export function areHomophones(a: string, b: string): boolean {
   return HOMOPHONE_GROUPS.some((group) => group.includes(ka) && group.includes(kb));
 }
 
-/**
- * Picks up to `count` distractors from `pool` (falling back to HEART_WORDS if needed),
- * ensuring no distractor is the target word or a homophone of the target or another distractor.
- */
-export function pickSafeDistractors(
+export function sharesDistractorGroup(a: Word, b: Word): boolean {
+  return a.distractorGroups.some((group) => b.distractorGroups.includes(group));
+}
+
+function pickDistractors(
   target: Word,
   pool: Word[],
-  count: number
+  count: number,
+  isUnsafe: (candidate: Word) => boolean
 ): Word[] {
   const chosen: Word[] = [];
   const tryAdd = (candidates: Word[]) => {
@@ -140,6 +148,7 @@ export function pickSafeDistractors(
       if (chosen.length >= count) break;
       if (candidate.id === target.id) continue;
       if (areHomophones(candidate.word, target.word)) continue;
+      if (isUnsafe(candidate)) continue;
       if (chosen.some((c) => c.id === candidate.id || areHomophones(c.word, candidate.word))) {
         continue;
       }
@@ -152,6 +161,33 @@ export function pickSafeDistractors(
     tryAdd(HEART_WORDS);
   }
   return chosen;
+}
+
+/**
+ * Picks up to `count` distractors from `pool` (falling back to HEART_WORDS if needed),
+ * ensuring no distractor is the target word or a homophone of the target or another distractor.
+ */
+export function pickSafeDistractors(
+  target: Word,
+  pool: Word[],
+  count: number
+): Word[] {
+  return pickDistractors(target, pool, count, () => false);
+}
+
+/**
+ * Picks distractors for fill-in-the-blank sentences. In addition to the audio-safety
+ * checks, words sharing a distractor group with the target are excluded so every
+ * wrong choice is clearly wrong in that sentence slot.
+ */
+export function pickSentenceDistractors(
+  target: Word,
+  pool: Word[],
+  count: number
+): Word[] {
+  return pickDistractors(target, pool, count, (candidate) =>
+    sharesDistractorGroup(target, candidate)
+  );
 }
 
 export function buildCustomWord(word: string, sentence: string, heartIndexes: number[]): Word {
@@ -182,6 +218,7 @@ export function buildCustomWord(word: string, sentence: string, heartIndexes: nu
     parts,
     sentences: [safeSentence],
     tip: 'Practice this tricky part by heart!',
+    distractorGroups: [],
   };
 }
 

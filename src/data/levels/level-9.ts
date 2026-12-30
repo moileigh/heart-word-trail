@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'because',
       word: 'because',
+      distractorGroups: ['conjunction'],
       parts: [
         { text: 'be', isHeart: false },
         { text: 'c', isHeart: false },
@@ -26,6 +27,7 @@ const level: WordLevelDefinition = {
     {
       id: 'friend',
       word: 'friend',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'f', isHeart: false },
         { text: 'r', isHeart: false },
@@ -43,6 +45,7 @@ const level: WordLevelDefinition = {
     {
       id: 'every',
       word: 'every',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'e', isHeart: false },
         { text: 'v', isHeart: false },
@@ -58,6 +61,7 @@ const level: WordLevelDefinition = {
     {
       id: 'very',
       word: 'very',
+      distractorGroups: ['nominal', 'verbal'],
       parts: [
         { text: 'v', isHeart: false },
         { text: 'e', isHeart: true, note: 'says the vowel sound in hair before r' },
@@ -74,6 +78,7 @@ const level: WordLevelDefinition = {
     {
       id: 'only',
       word: 'only',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'o', isHeart: true, note: 'says the vowel sound in go' },
         { text: 'n', isHeart: false },
@@ -90,6 +95,7 @@ const level: WordLevelDefinition = {
     {
       id: 'sorry',
       word: 'sorry',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 's', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in saw' },
@@ -106,6 +112,7 @@ const level: WordLevelDefinition = {
     {
       id: 'busy',
       word: 'busy',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'b', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in sit' },
@@ -122,6 +129,7 @@ const level: WordLevelDefinition = {
     {
       id: 'pretty',
       word: 'pretty',
+      distractorGroups: ['nominal', 'verbal'],
       parts: [
         { text: 'p', isHeart: false },
         { text: 'r', isHeart: false },

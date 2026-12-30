@@ -116,6 +116,44 @@ describe('SentenceBridgeGame', () => {
     await user.click(screen.getByRole('button', { name: /next word/i }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
+
+  it('does not offer a same-group word such as was for is', () => {
+    const isWord = HEART_WORDS.find((candidate) => candidate.id === 'is')!;
+    render(
+      <SentenceBridgeGame
+        word={isWord}
+        pool={HEART_WORDS}
+        muted
+        showHeartHints
+        onResult={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'is' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'was' })).not.toBeInTheDocument();
+  });
+
+  it('uses non-calendar distractors for calendar words even with a calendar-only pool', () => {
+    const calendarWords = HEART_WORDS.filter((candidate) => candidate.setId === 'set-10');
+    const monday = calendarWords.find((candidate) => candidate.id === 'monday')!;
+    render(
+      <SentenceBridgeGame
+        word={monday}
+        pool={calendarWords}
+        muted
+        showHeartHints
+        onResult={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Monday' })).toBeInTheDocument();
+    for (const other of calendarWords) {
+      if (other.id === monday.id) continue;
+      expect(screen.queryByRole('button', { name: other.word })).not.toBeInTheDocument();
+    }
+  });
 });
 
 describe('TileBuilderGame', () => {

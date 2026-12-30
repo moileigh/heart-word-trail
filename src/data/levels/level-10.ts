@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'monday',
       word: 'Monday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'M', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
@@ -26,6 +27,7 @@ const level: WordLevelDefinition = {
     {
       id: 'tuesday',
       word: 'Tuesday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'T', isHeart: false },
         { text: 'ue', isHeart: true, note: 'says the vowel sound in moon' },
@@ -43,6 +45,7 @@ const level: WordLevelDefinition = {
     {
       id: 'wednesday',
       word: 'Wednesday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'W', isHeart: false },
         { text: 'e', isHeart: false },
@@ -63,6 +66,7 @@ const level: WordLevelDefinition = {
     {
       id: 'thursday',
       word: 'Thursday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'Th', isHeart: false },
         { text: 'ur', isHeart: true, note: 'says the vowel sound in her' },
@@ -80,6 +84,7 @@ const level: WordLevelDefinition = {
     {
       id: 'friday',
       word: 'Friday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'F', isHeart: false },
         { text: 'r', isHeart: false },
@@ -97,6 +102,7 @@ const level: WordLevelDefinition = {
     {
       id: 'saturday',
       word: 'Saturday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'S', isHeart: false },
         { text: 'a', isHeart: false },
@@ -115,6 +121,7 @@ const level: WordLevelDefinition = {
     {
       id: 'sunday',
       word: 'Sunday',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'S', isHeart: false },
         { text: 'u', isHeart: false },
@@ -132,6 +139,7 @@ const level: WordLevelDefinition = {
     {
       id: 'january',
       word: 'January',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'J', isHeart: false },
         { text: 'a', isHeart: false },
@@ -150,6 +158,7 @@ const level: WordLevelDefinition = {
     {
       id: 'february',
       word: 'February',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'F', isHeart: false },
         { text: 'e', isHeart: false },
@@ -169,6 +178,7 @@ const level: WordLevelDefinition = {
     {
       id: 'march',
       word: 'March',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'M', isHeart: false },
         { text: 'ar', isHeart: true, note: 'says the vowel sound in car' },
@@ -184,6 +194,7 @@ const level: WordLevelDefinition = {
     {
       id: 'april',
       word: 'April',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'A', isHeart: true, note: 'says the vowel sound in cake' },
         { text: 'p', isHeart: false },
@@ -201,6 +212,7 @@ const level: WordLevelDefinition = {
     {
       id: 'may',
       word: 'May',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'M', isHeart: false },
         { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
@@ -215,6 +227,7 @@ const level: WordLevelDefinition = {
     {
       id: 'june',
       word: 'June',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'J', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in moon' },
@@ -231,6 +244,7 @@ const level: WordLevelDefinition = {
     {
       id: 'july',
       word: 'July',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'J', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in moon' },
@@ -247,6 +261,7 @@ const level: WordLevelDefinition = {
     {
       id: 'august',
       word: 'August',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'Au', isHeart: true, note: 'says the vowel sound in saw' },
         { text: 'g', isHeart: false },
@@ -263,6 +278,7 @@ const level: WordLevelDefinition = {
     {
       id: 'september',
       word: 'September',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'S', isHeart: false },
         { text: 'e', isHeart: false },
@@ -283,6 +299,7 @@ const level: WordLevelDefinition = {
     {
       id: 'october',
       word: 'October',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'O', isHeart: false },
         { text: 'c', isHeart: false },
@@ -301,6 +318,7 @@ const level: WordLevelDefinition = {
     {
       id: 'november',
       word: 'November',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'N', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in go' },
@@ -320,6 +338,7 @@ const level: WordLevelDefinition = {
     {
       id: 'december',
       word: 'December',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'D', isHeart: false },
         { text: 'e', isHeart: true, note: 'says the vowel sound in me' },

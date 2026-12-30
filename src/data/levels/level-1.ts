@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'the',
       word: 'the',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'th', isHeart: false },
         { text: 'e', isHeart: true, note: 'says the vowel sound in up' },
@@ -24,6 +25,7 @@ const level: WordLevelDefinition = {
     {
       id: 'is',
       word: 'is',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'i', isHeart: false },
         { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
@@ -38,6 +40,7 @@ const level: WordLevelDefinition = {
     {
       id: 'as',
       word: 'as',
+      distractorGroups: ['nominal', 'conjunction'],
       parts: [
         { text: 'a', isHeart: false },
         { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
@@ -53,6 +56,7 @@ const level: WordLevelDefinition = {
     {
       id: 'of',
       word: 'of',
+      distractorGroups: ['preposition'],
       parts: [
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
         { text: 'f', isHeart: true, note: 'says the sound at the start of van' },
@@ -67,6 +71,7 @@ const level: WordLevelDefinition = {
     {
       id: 'to',
       word: 'to',
+      distractorGroups: ['preposition'],
       parts: [
         { text: 't', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
@@ -81,6 +86,7 @@ const level: WordLevelDefinition = {
     {
       id: 'do',
       word: 'do',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'd', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
@@ -95,6 +101,7 @@ const level: WordLevelDefinition = {
     {
       id: 'was',
       word: 'was',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'a', isHeart: true, note: 'says the vowel sound in up' },
@@ -110,6 +117,7 @@ const level: WordLevelDefinition = {
     {
       id: 'what',
       word: 'what',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'wh', isHeart: false },
         { text: 'a', isHeart: true, note: 'says the vowel sound in up' },
@@ -125,6 +133,7 @@ const level: WordLevelDefinition = {
     {
       id: 'want',
       word: 'want',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'a', isHeart: true, note: 'says the vowel sound in hot' },
@@ -141,6 +150,7 @@ const level: WordLevelDefinition = {
     {
       id: 'from',
       word: 'from',
+      distractorGroups: ['preposition'],
       parts: [
         { text: 'f', isHeart: false },
         { text: 'r', isHeart: false },
@@ -157,6 +167,7 @@ const level: WordLevelDefinition = {
     {
       id: 'you',
       word: 'you',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'y', isHeart: false },
         { text: 'ou', isHeart: true, note: 'says the vowel sound in moon' },

@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'walk',
       word: 'walk',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'al', isHeart: true, note: 'says the vowel sound in saw, with a silent l' },
@@ -24,6 +25,7 @@ const level: WordLevelDefinition = {
     {
       id: 'talk',
       word: 'talk',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 't', isHeart: false },
         { text: 'al', isHeart: true, note: 'says the vowel sound in saw, with a silent l' },
@@ -39,6 +41,7 @@ const level: WordLevelDefinition = {
     {
       id: 'half',
       word: 'half',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'h', isHeart: false },
         { text: 'al', isHeart: true, note: 'says the vowel sound in cat, with a silent l' },
@@ -54,6 +57,7 @@ const level: WordLevelDefinition = {
     {
       id: 'could',
       word: 'could',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'c', isHeart: false },
         { text: 'oul', isHeart: true, note: 'says the vowel sound in book, with a silent l' },
@@ -69,6 +73,7 @@ const level: WordLevelDefinition = {
     {
       id: 'would',
       word: 'would',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'oul', isHeart: true, note: 'says the vowel sound in book, with a silent l' },
@@ -84,6 +89,7 @@ const level: WordLevelDefinition = {
     {
       id: 'should',
       word: 'should',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'sh', isHeart: false },
         { text: 'oul', isHeart: true, note: 'says the vowel sound in book, with a silent l' },
@@ -99,6 +105,7 @@ const level: WordLevelDefinition = {
     {
       id: 'often',
       word: 'often',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'o', isHeart: false },
         { text: 'f', isHeart: false },
@@ -116,6 +123,7 @@ const level: WordLevelDefinition = {
     {
       id: 'answer',
       word: 'answer',
+      distractorGroups: ['verbal', 'nominal'],
       parts: [
         { text: 'a', isHeart: false },
         { text: 'n', isHeart: false },
@@ -133,6 +141,7 @@ const level: WordLevelDefinition = {
     {
       id: 'hour',
       word: 'hour',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'h', isHeart: true, note: 'is silent' },
         { text: 'our', isHeart: true, note: 'says the same sound as our' },
@@ -147,6 +156,7 @@ const level: WordLevelDefinition = {
     {
       id: 'laugh',
       word: 'laugh',
+      distractorGroups: ['verbal', 'nominal'],
       parts: [
         { text: 'l', isHeart: false },
         { text: 'au', isHeart: true, note: 'says the vowel sound in cat' },
@@ -162,6 +172,7 @@ const level: WordLevelDefinition = {
     {
       id: 'two',
       word: 'two',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 't', isHeart: false },
         { text: 'w', isHeart: true, note: 'is silent' },

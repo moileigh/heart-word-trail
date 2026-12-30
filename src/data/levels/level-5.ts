@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'sure',
       word: 'sure',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 's', isHeart: true, note: 'says the sound at the start of ship' },
         { text: 'ure', isHeart: true, note: 'says the vowel sound in tour' },
@@ -23,6 +24,7 @@ const level: WordLevelDefinition = {
     {
       id: 'push',
       word: 'push',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'p', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in book' },
@@ -38,6 +40,7 @@ const level: WordLevelDefinition = {
     {
       id: 'pull',
       word: 'pull',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'p', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in book' },
@@ -53,6 +56,7 @@ const level: WordLevelDefinition = {
     {
       id: 'full',
       word: 'full',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'f', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in book' },
@@ -68,6 +72,7 @@ const level: WordLevelDefinition = {
     {
       id: 'put',
       word: 'put',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'p', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in book' },
@@ -83,6 +88,7 @@ const level: WordLevelDefinition = {
     {
       id: 'have',
       word: 'have',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'h', isHeart: false },
         { text: 'a', isHeart: false },
@@ -99,6 +105,7 @@ const level: WordLevelDefinition = {
     {
       id: 'give',
       word: 'give',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'g', isHeart: false },
         { text: 'i', isHeart: false },
@@ -115,6 +122,7 @@ const level: WordLevelDefinition = {
     {
       id: 'live',
       word: 'live',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'l', isHeart: false },
         { text: 'i', isHeart: false },
@@ -131,6 +139,7 @@ const level: WordLevelDefinition = {
     {
       id: 'love',
       word: 'love',
+      distractorGroups: ['verbal'],
       parts: [
         { text: 'l', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
@@ -147,6 +156,7 @@ const level: WordLevelDefinition = {
     {
       id: 'above',
       word: 'above',
+      distractorGroups: ['preposition'],
       parts: [
         { text: 'a', isHeart: true, note: 'says the vowel sound in up' },
         { text: 'b', isHeart: false },

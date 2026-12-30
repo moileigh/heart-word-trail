@@ -8,6 +8,8 @@ import {
   blankSentence,
   pickFreshSentence,
   pickSafeDistractors,
+  pickSentenceDistractors,
+  sharesDistractorGroup,
   shuffle,
 } from '../words';
 
@@ -53,11 +55,27 @@ describe('level data', () => {
       expect(word.parts.map((part) => part.text).join(''), word.id).toBe(word.word);
       expect(word.sentences.length, word.id).toBeGreaterThan(0);
       expect(word.tip.trim(), word.id).not.toBe('');
+      expect(word.distractorGroups.length, word.id).toBeGreaterThan(0);
       for (const sentence of word.sentences) {
         expect(sentence.trim(), word.id).not.toBe('');
         expect(sentence, word.id).toMatch(new RegExp(`\\b${word.word}\\b`, 'i'));
       }
     }
+  });
+
+  it('groups all calendar words together and copulas is/was together', () => {
+    const calendarWords = HEART_WORDS.filter((word) => word.setId === 'set-10');
+    expect(calendarWords).toHaveLength(19);
+    for (const word of calendarWords) {
+      for (const other of calendarWords) {
+        if (word.id !== other.id) {
+          expect(sharesDistractorGroup(word, other), `${word.id} / ${other.id}`).toBe(true);
+        }
+      }
+    }
+    const is = HEART_WORDS.find((word) => word.id === 'is')!;
+    const was = HEART_WORDS.find((word) => word.id === 'was')!;
+    expect(sharesDistractorGroup(is, was)).toBe(true);
   });
 
   it('uses spoken-friendly notes and tips without slash phoneme notation', () => {
@@ -126,6 +144,29 @@ describe('word helpers', () => {
     for (const word of chosen) {
       expect(word.id).not.toBe(target.id);
       expect(areHomophones(word.word, target.word)).toBe(false);
+    }
+  });
+
+  it('pickSentenceDistractors avoids same-group words, including calendar words', () => {
+    const calendarWords = HEART_WORDS.filter((word) => word.setId === 'set-10');
+    for (const target of calendarWords) {
+      const chosen = pickSentenceDistractors(target, calendarWords, 3);
+      expect(chosen).toHaveLength(3);
+      expect(new Set(chosen.map((word) => word.id)).size).toBe(3);
+      for (const word of chosen) {
+        expect(word.id).not.toBe(target.id);
+        expect(word.setId, `${target.id} / ${word.id}`).not.toBe('set-10');
+        expect(sharesDistractorGroup(target, word)).toBe(false);
+        expect(areHomophones(word.word, target.word)).toBe(false);
+      }
+    }
+
+    const is = HEART_WORDS.find((word) => word.id === 'is')!;
+    const was = HEART_WORDS.find((word) => word.id === 'was')!;
+    for (let i = 0; i < 20; i++) {
+      const chosen = pickSentenceDistractors(is, HEART_WORDS, 3);
+      expect(chosen.map((word) => word.id)).not.toContain(was.id);
+      expect(chosen.every((word) => !sharesDistractorGroup(is, word))).toBe(true);
     }
   });
 });

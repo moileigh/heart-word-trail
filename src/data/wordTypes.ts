@@ -2,6 +2,11 @@
 
 export type WordSetId = string;
 
+// Words in the same distractor group can fit the same grammatical/semantic slot
+// (for example, days of the week or is/was), so Sentence Bridge never offers
+// one as a wrong choice for another.
+export type DistractorGroup = 'nominal' | 'verbal' | 'preposition' | 'conjunction';
+
 export interface WordPart {
   text: string;
   isHeart: boolean;
@@ -15,6 +20,7 @@ export interface Word {
   parts: WordPart[];
   sentences: string[]; // First is the primary sentence; extra entries keep games and clues fresh
   tip: string;
+  distractorGroups: DistractorGroup[];
 }
 
 export interface WordSetMeta {

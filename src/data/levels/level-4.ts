@@ -9,6 +9,7 @@ const level: WordLevelDefinition = {
     {
       id: 'other',
       word: 'other',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
         { text: 'th', isHeart: false },
@@ -24,6 +25,7 @@ const level: WordLevelDefinition = {
     {
       id: 'another',
       word: 'another',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'a', isHeart: true, note: 'says the vowel sound in up' },
         { text: 'n', isHeart: false },
@@ -41,6 +43,7 @@ const level: WordLevelDefinition = {
     {
       id: 'mother',
       word: 'mother',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'm', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
@@ -57,6 +60,7 @@ const level: WordLevelDefinition = {
     {
       id: 'brother',
       word: 'brother',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'b', isHeart: false },
         { text: 'r', isHeart: false },
@@ -74,6 +78,7 @@ const level: WordLevelDefinition = {
     {
       id: 'nothing',
       word: 'nothing',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'n', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
@@ -91,6 +96,7 @@ const level: WordLevelDefinition = {
     {
       id: 'into',
       word: 'into',
+      distractorGroups: ['preposition'],
       parts: [
         { text: 'i', isHeart: false },
         { text: 'n', isHeart: false },
@@ -107,6 +113,7 @@ const level: WordLevelDefinition = {
     {
       id: 'who',
       word: 'who',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'wh', isHeart: true, note: 'says the sound at the start of hat' },
         { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
@@ -121,6 +128,7 @@ const level: WordLevelDefinition = {
     {
       id: 'whose',
       word: 'whose',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'wh', isHeart: true, note: 'says the sound at the start of hat' },
         { text: 'o', isHeart: true, note: 'says the vowel sound in moon' },
@@ -136,6 +144,7 @@ const level: WordLevelDefinition = {
     {
       id: 'women',
       word: 'women',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in sit' },
@@ -153,6 +162,7 @@ const level: WordLevelDefinition = {
     {
       id: 'woman',
       word: 'woman',
+      distractorGroups: ['nominal'],
       parts: [
         { text: 'w', isHeart: false },
         { text: 'o', isHeart: true, note: 'says the vowel sound in book' },

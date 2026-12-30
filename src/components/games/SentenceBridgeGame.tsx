@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Check, ArrowRight } from 'lucide-react';
-import { Word, blankSentence, pickFreshSentence, pickSafeDistractors, shuffle } from '../../data/words';
+import {
+  Word,
+  blankSentence,
+  pickFreshSentence,
+  pickSentenceDistractors,
+  shuffle,
+} from '../../data/words';
 import { playCorrect, playWrong, speakText } from '../../utils/audio';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 
@@ -39,7 +45,7 @@ function SentenceBridgeGameInner({
   );
 
   const choices = useMemo(() => {
-    const distractors = pickSafeDistractors(word, pool, 3);
+    const distractors = pickSentenceDistractors(word, pool, 3);
     return shuffle([word, ...distractors]);
   }, [word, pool]);
 
