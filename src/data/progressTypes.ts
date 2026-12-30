@@ -12,6 +12,8 @@ export type RoundStageId =
 
 export const MASTERY_STARS = 5;
 export const UNLOCK_NEXT_STARS = 2;
+// Words at 4★ or 5★ must pass a no-Peek spelling check in the Test.
+export const SPELLING_REVIEW_STARS = MASTERY_STARS - 1;
 // Level order comes from the auto-discovered files in src/data/levels/.
 export const ORDERED_LEVEL_IDS: WordSetId[] = WORD_SETS.map((set) => set.id);
 
@@ -27,6 +29,14 @@ export interface WordProgress {
   dueAfterRound?: number;
 }
 
+export type TestAnswerMode = 'recognize' | 'spell';
+
+export interface TestAnswer {
+  word: Word;
+  correct: boolean;
+  mode: TestAnswerMode;
+}
+
 export interface ActiveFullRound {
   setId: string;
   setTitle: string;
@@ -39,7 +49,6 @@ export interface ActiveFullRound {
 
 export interface PlayerProgress {
   username: string;
-  totalStars: number;
   roundsCompleted: number;
   srsRoundCounter: number;
   quickChecksCompleted: number;

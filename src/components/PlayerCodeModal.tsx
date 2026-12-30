@@ -5,6 +5,7 @@ import {
   decodeSaveCode,
   encodeSaveCode,
   loadProfiles,
+  masteredCount,
   removeProfile,
 } from '../data/stickers';
 
@@ -34,7 +35,7 @@ export function PlayerCodeModal({
   const savedProfiles = useMemo(() => {
     void profilesVersion;
     return Object.entries(loadProfiles()).sort((a, b) =>
-      (b[1].totalStars || 0) - (a[1].totalStars || 0)
+      masteredCount(b[1]) - masteredCount(a[1])
     );
   }, [profilesVersion]);
 
@@ -102,7 +103,7 @@ export function PlayerCodeModal({
     setNameInput(profile.username);
     setStatusMsg({
       kind: 'ok',
-      text: `Loaded ${profile.username || 'player'} (${profile.totalStars} stars).`,
+      text: `Loaded ${profile.username || 'player'} (${masteredCount(profile)} words mastered).`,
     });
   };
 
@@ -148,7 +149,7 @@ export function PlayerCodeModal({
     setProfilesVersion((v) => v + 1);
     setStatusMsg({
       kind: 'ok',
-      text: `Refreshed "${targetName}" (${refreshed.totalStars} stars, ${refreshed.unlockedStickers.length} stickers)!`,
+      text: `Refreshed "${targetName}" (${masteredCount(refreshed)} words mastered, ${refreshed.unlockedStickers.length} stickers)!`,
     });
   };
 
@@ -257,7 +258,7 @@ export function PlayerCodeModal({
                       onClick={() => handleSwitchProfile(p)}
                       className="cursor-pointer tabular-nums"
                     >
-                      {p.username} · {p.totalStars}★
+                      {p.username} · {masteredCount(p)} mastered
                     </button>
                     {!isCurrent && (
                       <button
@@ -308,7 +309,7 @@ export function PlayerCodeModal({
             ))}
           </div>
           <p className="text-xs text-ink-muted">
-            Write down these {saveCodeWords.length} easy words to pick up your stars, stickers, and
+            Write down these {saveCodeWords.length} easy words to pick up your stickers and
             progress on another computer or tablet.
           </p>
         </div>

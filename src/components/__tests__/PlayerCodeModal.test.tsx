@@ -13,7 +13,6 @@ import { PlayerCodeModal } from '../PlayerCodeModal';
 function masteredProgress(name: string, masteredWords: number): PlayerProgress {
   return {
     ...defaultProgress(name),
-    totalStars: 1800,
     roundsCompleted: 30,
     wordsMastered: Object.fromEntries(
       HEART_WORDS.slice(0, masteredWords).map((word) => [
@@ -108,11 +107,12 @@ describe('PlayerCodeModal', () => {
     expect(onLoadProgress).toHaveBeenCalledTimes(1);
     const loaded = onLoadProgress.mock.calls[0][0] as PlayerProgress;
     expect(loaded.username).toBe('Ada');
-    expect(loaded.totalStars).toBe(incoming.totalStars);
+    expect(loaded).not.toHaveProperty('totalStars');
+    expect(loaded.roundsCompleted).toBe(incoming.roundsCompleted);
     expect(
       Object.values(loaded.wordsMastered).filter((word) => word.stars >= MASTERY_STARS),
     ).toHaveLength(30);
-    expect(screen.getByText(/Refreshed "Ada"/)).toBeInTheDocument();
+    expect(screen.getByText(/Refreshed "Ada" \(30 words mastered/)).toBeInTheDocument();
   });
 
   it('shows an error for an invalid save code', async () => {

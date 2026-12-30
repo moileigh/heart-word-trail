@@ -2,12 +2,16 @@ import { RotateCcw } from 'lucide-react';
 import { mascotOwlImg } from '../assets/images';
 import { StickerRevealPanel } from './StickerRevealPanel';
 
+export interface RoundSummaryStat {
+  label: string;
+  value: string;
+  tone?: 'amber' | 'teal' | 'heart';
+}
+
 interface RoundSummaryViewProps {
   eyebrow: string;
   title: string;
-  stars: number;
-  firstTry: string;
-  bestStreak: number;
+  stats: RoundSummaryStat[];
   pendingStickerIds: string[];
   onRevealSticker: (id: string, originX: number, originY: number) => void;
   primaryLabel: string;
@@ -16,12 +20,16 @@ interface RoundSummaryViewProps {
   onBackHome: () => void;
 }
 
+const STAT_TONE: Record<NonNullable<RoundSummaryStat['tone']>, string> = {
+  amber: 'text-amber',
+  teal: 'text-teal',
+  heart: 'text-heart',
+};
+
 export function RoundSummaryView({
   eyebrow,
   title,
-  stars,
-  firstTry,
-  bestStreak,
+  stats,
   pendingStickerIds,
   onRevealSticker,
   primaryLabel,
@@ -45,19 +53,21 @@ export function RoundSummaryView({
         <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-ink">{title}</h1>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 w-full border-y border-line py-5 tabular-nums">
-        <div className="flex flex-col gap-1">
-          <span className="font-display text-3xl font-bold text-amber">+{stars}</span>
-          <span className="text-xs text-ink-muted">Stars Earned</span>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="font-display text-3xl font-bold text-teal">{firstTry}</span>
-          <span className="text-xs text-ink-muted">First Try</span>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="font-display text-3xl font-bold text-heart">{bestStreak}</span>
-          <span className="text-xs text-ink-muted">Best Streak</span>
-        </div>
+      <div
+        className={`grid ${
+          stats.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+        } gap-4 w-full border-y border-line py-5 tabular-nums`}
+      >
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col gap-1">
+            <span
+              className={`font-display text-3xl font-bold ${STAT_TONE[stat.tone || 'teal']}`}
+            >
+              {stat.value}
+            </span>
+            <span className="text-xs text-ink-muted">{stat.label}</span>
+          </div>
+        ))}
       </div>
 
       {pendingStickerIds.length > 0 && (

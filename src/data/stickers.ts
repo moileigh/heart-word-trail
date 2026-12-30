@@ -11,9 +11,17 @@ export type {
   MiniGameId,
   PlayerProgress,
   RoundStageId,
+  TestAnswer,
+  TestAnswerMode,
   WordProgress,
 } from './progressTypes';
-export { MASTERY_STARS, ORDERED_LEVEL_IDS, UNLOCK_NEXT_STARS } from './progressTypes';
+export {
+  MASTERY_STARS,
+  ORDERED_LEVEL_IDS,
+  SPELLING_REVIEW_STARS,
+  UNLOCK_NEXT_STARS,
+  masteredCount,
+} from './progressTypes';
 export {
   defaultProgress,
   loadProgress,

@@ -4,7 +4,7 @@ import { mascotOwlImg } from '../assets/images';
 interface ActivityHeaderProps {
   title: string;
   subtitle: string;
-  stars: number;
+  stars?: number;
   streak?: number;
   muted: boolean;
   showHeartHints: boolean;
@@ -40,10 +40,15 @@ export function ActivityHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-sm text-ink-muted tabular-nums">
-        <span className="inline-flex items-center gap-1 text-amber font-medium">
-          <Star size={16} className="fill-amber" />
-          {stars}
-        </span>
+        {stars !== undefined && (
+          <span
+            className="inline-flex items-center gap-1 text-amber font-medium"
+            title="Mastery stars earned in the Test"
+          >
+            <Star size={16} className="fill-amber" />
+            {stars}
+          </span>
+        )}
         {streak !== undefined && (
           <>
             <span aria-hidden="true" className="text-line">

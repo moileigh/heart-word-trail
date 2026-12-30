@@ -5,7 +5,7 @@ import { BubblePopGame } from '../components/games/BubblePopGame';
 import { HeartDetectiveGame } from '../components/games/HeartDetectiveGame';
 import { TileBuilderGame } from '../components/games/TileBuilderGame';
 import { SentenceBridgeGame } from '../components/games/SentenceBridgeGame';
-import { ActiveFullRound, PlayerProgress } from '../data/stickers';
+import { ActiveFullRound, PlayerProgress, TestAnswer } from '../data/stickers';
 import { Word } from '../data/words';
 import { FULL_ROUND_STAGES } from '../gameConfig';
 
@@ -23,7 +23,7 @@ interface FullRoundViewProps {
   nextLabel: string;
   onToggleHints: () => void;
   onToggleMuted: () => void;
-  onTestComplete: (known: Word[], missed: Word[]) => void;
+  onTestComplete: (answers: TestAnswer[]) => void;
   onAdvanceStep: () => void;
   onWordResult: (word: Word, firstTry: boolean, originX?: number, originY?: number) => void;
   onExit: () => void;
@@ -59,6 +59,7 @@ export function FullRoundView({
                   : '')
               }
               stars={roundStars}
+              streak={progress.currentStreak ?? 0}
               muted={progress.muted}
               showHeartHints={progress.showHeartHints}
               onToggleHints={onToggleHints}
@@ -103,6 +104,7 @@ export function FullRoundView({
                 allPool={unlockedWords}
                 setTitle={activeRound.setTitle}
                 muted={progress.muted}
+                wordsMastered={progress.wordsMastered}
                 onComplete={onTestComplete}
                 onExit={onExit}
               />

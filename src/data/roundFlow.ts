@@ -5,7 +5,9 @@ import {
   MiniGameId,
   PlayerProgress,
   RoundStageId,
+  SPELLING_REVIEW_STARS,
   STICKERS,
+  TestAnswer,
   UNLOCK_NEXT_STARS,
   applyWordSrs,
   markWordMissedSrs,
@@ -136,37 +138,59 @@ export function createFullRoundStart({
 
 export interface FullRoundTestResult {
   nextProgress: PlayerProgress;
-  bonusStars: number;
+  masteryStarsEarned: number;
+  known: Word[];
+  missed: Word[];
 }
 
-/** Applies the Test stage results, selects teach/focus words, and advances to Teach or Bubble Pop. */
+/**
+ * Applies ordered Test results, selects teach/focus words, and advances to Teach or Bubble Pop.
+ * Only the Test updates mastery stars and SRS. Words at 4★+ require a spelling answer.
+ */
 export function completeFullRoundTest({
   progress,
   selectedSet,
   setTitle,
-  known,
-  missed,
+  answers,
 }: {
   progress: PlayerProgress;
   selectedSet: WordSetId | 'mixed';
   setTitle: string;
-  known: Word[];
-  missed: Word[];
+  answers: TestAnswer[];
 }): FullRoundTestResult {
   const currentRound = progress.srsRoundCounter || 0;
   const updatedMastered = { ...progress.wordsMastered };
-  for (const knownWord of known) {
-    updatedMastered[knownWord.id] = applyWordSrs(
-      updatedMastered[knownWord.id],
-      true,
-      currentRound,
-    );
-  }
-  for (const missedWord of missed) {
-    updatedMastered[missedWord.id] = markWordMissedSrs(
-      updatedMastered[missedWord.id],
-      currentRound,
-    );
+  const known: Word[] = [];
+  const missed: Word[] = [];
+  let masteryStarsEarned = 0;
+  let currentStreak = progress.currentStreak || 0;
+  let bestStreak = progress.bestStreak;
+
+  for (const answer of answers) {
+    const prev = updatedMastered[answer.word.id];
+    const prevStars = prev?.stars || 0;
+    const needsSpelling = prevStars >= SPELLING_REVIEW_STARS;
+    const passed = answer.correct && (!needsSpelling || answer.mode === 'spell');
+
+    if (passed) {
+      known.push(answer.word);
+      const next = applyWordSrs(prev, true, currentRound);
+      if (next.stars > prevStars) {
+        masteryStarsEarned += 1;
+      }
+      updatedMastered[answer.word.id] = next;
+      currentStreak += 1;
+      bestStreak = Math.max(bestStreak, currentStreak);
+    } else {
+      missed.push(answer.word);
+      const missedProgress = markWordMissedSrs(prev, currentRound);
+      // A failed 5★ review drops the word to 4★ so it must be spelled independently again.
+      updatedMastered[answer.word.id] =
+        prevStars >= MASTERY_STARS
+          ? { ...missedProgress, stars: MASTERY_STARS - 1 }
+          : missedProgress;
+      currentStreak = 0;
+    }
   }
 
   const testRoundPool = [...missed, ...known];
@@ -211,17 +235,17 @@ export function completeFullRoundTest({
     stageWordIndex: 0,
   };
 
-  const bonusStars = known.length;
   const candidate: PlayerProgress = {
     ...progress,
-    totalStars: progress.totalStars + bonusStars,
     quickChecksCompleted: progress.quickChecksCompleted + 1,
+    currentStreak,
+    bestStreak,
     wordsMastered: updatedMastered,
     activeRound: nextRound,
   };
   const { next } = earnNewStickers(candidate);
 
-  return { nextProgress: next, bonusStars };
+  return { nextProgress: next, masteryStarsEarned, known, missed };
 }
 
 export interface FullRoundAdvanceResult {
@@ -235,12 +259,10 @@ export function advanceFullRound({
   progress,
   activeRound,
   activeStageWordListLength,
-  roundBestStreak,
 }: {
   progress: PlayerProgress;
   activeRound: ActiveFullRound;
   activeStageWordListLength: number;
-  roundBestStreak: number;
 }): FullRoundAdvanceResult {
   const curStageIdx = FULL_ROUND_STAGES.findIndex((stage) => stage.id === activeRound.stage);
   const hasMoreWordsInStage = activeRound.stageWordIndex + 1 < activeStageWordListLength;
@@ -298,7 +320,6 @@ export function advanceFullRound({
     ...progress,
     roundsCompleted: progress.roundsCompleted + 1,
     srsRoundCounter: (progress.srsRoundCounter || 0) + 1,
-    bestStreak: Math.max(progress.bestStreak, roundBestStreak),
     gamesPlayed: gamesPlayedNext,
     activeRound: null,
   };
@@ -360,49 +381,21 @@ export function createFreePlayStart({
   };
 }
 
-export function applyWordAttemptProgress(
-  progress: PlayerProgress,
-  word: Word,
-  firstTry: boolean,
-  nextRoundStreak: number,
-): PlayerProgress {
-  const nextAllTimeStreak = firstTry ? (progress.currentStreak || 0) + 1 : 0;
-  const earned = firstTry ? 2 : 1;
-  return {
-    ...progress,
-    totalStars: progress.totalStars + earned,
-    currentStreak: nextAllTimeStreak,
-    bestStreak: Math.max(progress.bestStreak, nextAllTimeStreak, nextRoundStreak),
-    wordsMastered: {
-      ...progress.wordsMastered,
-      [word.id]: applyWordSrs(
-        progress.wordsMastered[word.id],
-        firstTry,
-        progress.srsRoundCounter || 0,
-      ),
-    },
-  };
-}
-
 export interface FreePlayFinishResult {
   nextProgress: PlayerProgress;
   pendingStickerIds: string[];
 }
 
+/** Free play is practice-only: it counts game plays and game stickers, not rounds or SRS. */
 export function finishFreePlayRound({
   progress,
   activeGame,
-  roundBestStreak,
 }: {
   progress: PlayerProgress;
   activeGame: MiniGameId;
-  roundBestStreak: number;
 }): FreePlayFinishResult {
   const candidate: PlayerProgress = {
     ...progress,
-    roundsCompleted: progress.roundsCompleted + 1,
-    srsRoundCounter: (progress.srsRoundCounter || 0) + 1,
-    bestStreak: Math.max(progress.bestStreak, roundBestStreak),
     gamesPlayed: {
       ...progress.gamesPlayed,
       [activeGame]: (progress.gamesPlayed[activeGame] || 0) + 1,

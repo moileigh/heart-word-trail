@@ -71,7 +71,7 @@ export function HomeView({
                   Play a full round and unlock mystery stickers.
                 </h1>
                 <p className="text-base text-ink-muted max-w-md leading-relaxed">
-                  Every round runs all 6 games in order: Test, Teach New Words, Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge.
+                  Every round runs all 6 games in order: Test, Teach New Words, Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge. The Test earns mastery stars; the games are practice.
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-4">
                   <button
@@ -156,13 +156,13 @@ export function HomeView({
             {/* Clean Progress Summary & Toolbar */}
             <section className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
               <div className="flex flex-wrap items-center gap-3 text-sm text-ink-muted tabular-nums">
-                <span className="font-semibold text-ink">{progress.totalStars} stars</span>
-                <span aria-hidden="true">·</span>
-                <span>{masteredCount} / {allWords.length} words mastered</span>
+                <span className="font-semibold text-ink">
+                  {masteredCount} / {allWords.length} words mastered
+                </span>
                 <span aria-hidden="true">·</span>
                 <span>{progress.unlockedStickers.length} / {STICKERS.length} stickers</span>
                 <span aria-hidden="true">·</span>
-                <span>Best streak {progress.bestStreak}</span>
+                <span>Best Test streak {progress.bestStreak}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-4">

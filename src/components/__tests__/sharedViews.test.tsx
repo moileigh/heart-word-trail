@@ -138,9 +138,11 @@ describe('RoundSummaryView', () => {
       <RoundSummaryView
         eyebrow="All 6 Games Complete!"
         title="Full Round Complete!"
-        stars={7}
-        firstTry="3/5"
-        bestStreak={4}
+        stats={[
+          { label: 'Mastery Stars', value: '+7', tone: 'amber' },
+          { label: 'Test Correct', value: '3/5', tone: 'teal' },
+          { label: 'Best Streak', value: '4', tone: 'heart' },
+        ]}
         pendingStickerIds={[stickerId]}
         onRevealSticker={onRevealSticker}
         primaryLabel="Play Another Round"
@@ -152,7 +154,10 @@ describe('RoundSummaryView', () => {
 
     expect(screen.getByRole('heading', { name: 'Full Round Complete!' })).toBeInTheDocument();
     expect(screen.getByText('+7')).toBeInTheDocument();
+    expect(screen.getByText('Mastery Stars')).toBeInTheDocument();
     expect(screen.getByText('3/5')).toBeInTheDocument();
+    expect(screen.getByText('Test Correct')).toBeInTheDocument();
+    expect(screen.getByText('Best Streak')).toBeInTheDocument();
     expect(screen.getByText('You earned a sticker!')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /tap to reveal/i }));
@@ -169,11 +174,12 @@ describe('RoundSummaryView', () => {
   it('hides the sticker panel when nothing is pending', () => {
     render(
       <RoundSummaryView
-        eyebrow="Bubble Pop · Round Complete"
+        eyebrow="Bubble Pop · Practice Complete"
         title="Wonderful work!"
-        stars={3}
-        firstTry="1/2"
-        bestStreak={1}
+        stats={[
+          { label: 'First Try', value: '1/2', tone: 'teal' },
+          { label: 'Words Practiced', value: '2', tone: 'heart' },
+        ]}
         pendingStickerIds={[]}
         onRevealSticker={vi.fn()}
         primaryLabel="Play Again"
@@ -183,6 +189,8 @@ describe('RoundSummaryView', () => {
       />,
     );
     expect(screen.queryByText(/You earned a sticker/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Mastery Stars')).not.toBeInTheDocument();
+    expect(screen.getByText('Words Practiced')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /play again/i })).toBeInTheDocument();
   });
 });

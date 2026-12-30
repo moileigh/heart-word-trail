@@ -1,11 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ViewMode } from '../appTypes';
-import type { MiniGameId, PlayerProgress } from '../data/progressTypes';
+import type { MiniGameId, PlayerProgress, TestAnswer } from '../data/progressTypes';
 import type { Word, WordSetId } from '../data/words';
 import {
   advanceFullRound,
-  applyWordAttemptProgress,
   completeFullRoundTest,
   createFreePlayStart,
   createFullRoundStart,
@@ -40,10 +39,8 @@ export function useRoundEngine({
   const [testKnown, setTestKnown] = useState<Word[]>([]);
   const [testMissed, setTestMissed] = useState<Word[]>([]);
 
-  // Round stats (used by both full-round and free-play summary)
+  // Round stats. Mastery stars only come from the Test; first-try counts cover practice.
   const [roundStars, setRoundStars] = useState(0);
-  const [roundStreak, setRoundStreak] = useState(0);
-  const [roundBestStreak, setRoundBestStreak] = useState(0);
   const [roundFirstTryCount, setRoundFirstTryCount] = useState(0);
   const [roundTotalChecks, setRoundTotalChecks] = useState(0);
   const [summaryStickerIds, setSummaryStickerIds] = useState<string[]>([]);
@@ -102,8 +99,6 @@ export function useRoundEngine({
     setWordIndex(0);
     setLastFreePlayIds([]);
     setRoundStars(0);
-    setRoundStreak(0);
-    setRoundBestStreak(0);
     setRoundFirstTryCount(0);
     setRoundTotalChecks(0);
     setSummaryStickerIds([]);
@@ -124,8 +119,6 @@ export function useRoundEngine({
       setTestKnown([]);
       setTestMissed([]);
       setRoundStars(0);
-      setRoundStreak(0);
-      setRoundBestStreak(0);
       setRoundFirstTryCount(0);
       setRoundTotalChecks(0);
       setSummaryStickerIds([]);
@@ -136,18 +129,18 @@ export function useRoundEngine({
   );
 
   const handleTestComplete = useCallback(
-    (known: Word[], missed: Word[]) => {
-      setTestKnown(known);
-      setTestMissed(missed);
-
-      const { nextProgress, bonusStars } = completeFullRoundTest({
+    (answers: TestAnswer[]) => {
+      const { nextProgress, masteryStarsEarned, known, missed } = completeFullRoundTest({
         progress,
         selectedSet,
         setTitle: getSetTitle(selectedSet),
-        known,
-        missed,
+        answers,
       });
-      setRoundStars((stars) => stars + bonusStars);
+      setTestKnown(known);
+      setTestMissed(missed);
+      setRoundStars(masteryStarsEarned);
+      setRoundFirstTryCount(known.length);
+      setRoundTotalChecks(answers.length);
       setProgress(nextProgress);
 
       if (missed.length === 0) {
@@ -169,7 +162,6 @@ export function useRoundEngine({
       progress,
       activeRound,
       activeStageWordListLength: activeStageWordList.length,
-      roundBestStreak,
     });
     setProgress(nextProgress);
 
@@ -184,7 +176,6 @@ export function useRoundEngine({
     activeRound,
     activeStageWordList.length,
     progress,
-    roundBestStreak,
     setProgress,
     setView,
     triggerBurst,
@@ -209,8 +200,6 @@ export function useRoundEngine({
       setRoundPool(start.roundPool);
       setWordIndex(0);
       setRoundStars(0);
-      setRoundStreak(0);
-      setRoundBestStreak(0);
       setRoundFirstTryCount(0);
       setRoundTotalChecks(0);
       setSummaryStickerIds([]);
@@ -221,21 +210,15 @@ export function useRoundEngine({
 
   const handleWordResult = useCallback(
     (word: Word, firstTry: boolean, originX?: number, originY?: number) => {
-      const earned = firstTry ? 2 : 1;
-      setRoundStars((stars) => stars + earned);
+      void word;
       setRoundTotalChecks((total) => total + 1);
       if (firstTry) {
         setRoundFirstTryCount((count) => count + 1);
       }
-
-      const nextStreak = firstTry ? roundStreak + 1 : 0;
-      setRoundStreak(nextStreak);
-      setRoundBestStreak((best) => Math.max(best, nextStreak));
-
-      setProgress((prev) => applyWordAttemptProgress(prev, word, firstTry, nextStreak));
+      // Mini-games and free play are practice-only: no mastery, SRS, or Test streak changes.
       triggerBurst('micro', originX, originY);
     },
-    [roundStreak, setProgress, triggerBurst],
+    [triggerBurst],
   );
 
   const handleNextFreePlayWord = useCallback(() => {
@@ -248,7 +231,6 @@ export function useRoundEngine({
     const { nextProgress, pendingStickerIds } = finishFreePlayRound({
       progress,
       activeGame,
-      roundBestStreak,
     });
     setSummaryStickerIds([...pendingStickerIds]);
     setProgress(nextProgress);
@@ -258,7 +240,6 @@ export function useRoundEngine({
   }, [
     activeGame,
     progress,
-    roundBestStreak,
     roundWords.length,
     setProgress,
     setView,
@@ -271,8 +252,6 @@ export function useRoundEngine({
     testKnown,
     testMissed,
     roundStars,
-    roundStreak,
-    roundBestStreak,
     roundFirstTryCount,
     roundTotalChecks,
     summaryStickerIds,

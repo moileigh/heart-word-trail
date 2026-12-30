@@ -76,8 +76,6 @@ export default function App() {
     testKnown,
     testMissed,
     roundStars,
-    roundStreak,
-    roundBestStreak,
     roundFirstTryCount,
     roundTotalChecks,
     summaryStickerIds,
@@ -339,9 +337,15 @@ export default function App() {
           <RoundSummaryView
             eyebrow="All 6 Games Complete!"
             title="Full Round Complete!"
-            stars={roundStars}
-            firstTry={`${roundFirstTryCount}/${Math.max(1, roundTotalChecks)}`}
-            bestStreak={roundBestStreak}
+            stats={[
+              { label: 'Mastery Stars', value: `+${roundStars}`, tone: 'amber' },
+              {
+                label: 'Test Correct',
+                value: `${roundFirstTryCount}/${Math.max(1, roundTotalChecks)}`,
+                tone: 'teal',
+              },
+              { label: 'Best Streak', value: String(progress.bestStreak), tone: 'heart' },
+            ]}
             pendingStickerIds={summaryStickerIds}
             onRevealSticker={markStickerRevealed}
             primaryLabel="Play Another Round"
@@ -362,8 +366,6 @@ export default function App() {
             roundWords={roundWords}
             currentWord={currentWord}
             roundPool={roundPool}
-            roundStars={roundStars}
-            roundStreak={roundStreak}
             onToggleHints={() =>
               setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
             }
@@ -376,11 +378,16 @@ export default function App() {
         {/* --- Free Play Summary with Click-to-Reveal Mystery Stickers --- */}
         {view === 'summary' && (
           <RoundSummaryView
-            eyebrow={`${activeGameMeta.title} · Round Complete`}
+            eyebrow={`${activeGameMeta.title} · Practice Complete`}
             title="Wonderful work!"
-            stars={roundStars}
-            firstTry={`${roundFirstTryCount}/${roundWords.length}`}
-            bestStreak={roundBestStreak}
+            stats={[
+              {
+                label: 'First Try',
+                value: `${roundFirstTryCount}/${Math.max(1, roundTotalChecks)}`,
+                tone: 'teal',
+              },
+              { label: 'Words Practiced', value: String(roundWords.length), tone: 'heart' },
+            ]}
             pendingStickerIds={summaryStickerIds}
             onRevealSticker={markStickerRevealed}
             primaryLabel="Play Again"

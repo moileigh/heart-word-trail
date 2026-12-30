@@ -25,9 +25,12 @@ function getWordBox(wp: WordProgress | undefined): number {
 
 export function applyWordSrs(
   prev: WordProgress | undefined,
-  firstTry: boolean,
+  correct: boolean,
   currentRound: number
 ): WordProgress {
+  if (!correct) {
+    return markWordMissedSrs(prev, currentRound);
+  }
   const cur: WordProgress = prev || {
     attempts: 0,
     correct: 0,
@@ -37,30 +40,15 @@ export function applyWordSrs(
     dueAfterRound: 0,
   };
   const curBox = getWordBox(cur);
-
-  if (firstTry) {
-    const nextBox = Math.min(MASTERY_STARS, curBox + 1);
-    const nextStars = Math.min(MASTERY_STARS, cur.stars + 1);
-    return {
-      attempts: cur.attempts + 1,
-      correct: cur.correct + 1,
-      stars: nextStars,
-      box: nextBox,
-      lastSeenRound: currentRound,
-      dueAfterRound: currentRound + SRS_INTERVALS[nextBox],
-    };
-  }
-
-  // Assisted correct (needed another try): bump 0-star word to 1 star, keep existing stars, review sooner
-  const nextBox = Math.min(1, curBox > 0 ? 1 : 0);
-  const nextStars = cur.stars === 0 ? 1 : cur.stars;
+  const nextBox = Math.min(MASTERY_STARS, curBox + 1);
+  const nextStars = Math.min(MASTERY_STARS, cur.stars + 1);
   return {
     attempts: cur.attempts + 1,
     correct: cur.correct + 1,
     stars: nextStars,
     box: nextBox,
     lastSeenRound: currentRound,
-    dueAfterRound: currentRound + 1,
+    dueAfterRound: currentRound + SRS_INTERVALS[nextBox],
   };
 }
 

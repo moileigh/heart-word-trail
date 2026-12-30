@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { FULL_ROUND_STAGES, FREE_PLAY_SIZE, TEST_WORDS_PER_ROUND } from '../../gameConfig';
 import {
   advanceFullRound,
-  applyWordAttemptProgress,
   completeFullRoundTest,
   createFreePlayStart,
   createFullRoundStart,
@@ -15,6 +14,7 @@ import {
 import {
   MASTERY_STARS,
   PlayerProgress,
+  TestAnswer,
   UNLOCK_NEXT_STARS,
   WordProgress,
   defaultProgress,
@@ -30,6 +30,14 @@ function teachAll(words: Word[], stars: number): Record<string, WordProgress> {
       { attempts: stars, correct: stars, stars, box: stars, lastSeenRound: 0, dueAfterRound: 0 },
     ]),
   );
+}
+
+function answer(
+  word: Word,
+  correct = true,
+  mode: TestAnswer['mode'] = 'recognize',
+): TestAnswer {
+  return { word, correct, mode };
 }
 
 function wordsInLevel(levelId: string): Word[] {
@@ -179,7 +187,7 @@ describe('round start selection', () => {
 });
 
 describe('full round progress', () => {
-  it('applies test results and moves to teach when missed words need teaching', () => {
+  it('applies ordered test results and moves to teach when missed words need teaching', () => {
     const progress = defaultProgress('Ada');
     const known = [HEART_WORDS[1], HEART_WORDS[2]];
     const missed = [HEART_WORDS[0]];
@@ -188,13 +196,16 @@ describe('full round progress', () => {
       progress,
       selectedSet: FIRST_LEVEL_ID,
       setTitle: WORD_SETS[0].title,
-      known,
-      missed,
+      answers: [answer(known[0]), answer(known[1]), answer(missed[0], false)],
     });
 
-    expect(result.bonusStars).toBe(2);
-    expect(result.nextProgress.totalStars).toBe(2);
+    expect(result.masteryStarsEarned).toBe(2);
+    expect(result.known.map((word) => word.id)).toEqual(known.map((word) => word.id));
+    expect(result.missed.map((word) => word.id)).toEqual([missed[0].id]);
     expect(result.nextProgress.quickChecksCompleted).toBe(1);
+    expect(result.nextProgress).not.toHaveProperty('totalStars');
+    expect(result.nextProgress.currentStreak).toBe(0);
+    expect(result.nextProgress.bestStreak).toBe(2);
     expect(result.nextProgress.activeRound).toMatchObject({
       setId: FIRST_LEVEL_ID,
       setTitle: WORD_SETS[0].title,
@@ -219,8 +230,7 @@ describe('full round progress', () => {
       progress,
       selectedSet: FIRST_LEVEL_ID,
       setTitle: WORD_SETS[0].title,
-      known,
-      missed: [],
+      answers: [answer(known[0], true, 'spell'), answer(known[1], true, 'spell')],
     });
 
     expect(result.nextProgress.activeRound?.stage).toBe('bubble-pop');
@@ -228,6 +238,95 @@ describe('full round progress', () => {
     expect(result.nextProgress.activeRound?.focusIds).toEqual(
       expect.arrayContaining(known.map((word) => word.id)),
     );
+    expect(result.nextProgress.wordsMastered[known[0].id].stars).toBe(MASTERY_STARS);
+    expect(result.masteryStarsEarned).toBe(0);
+  });
+
+  it('only adds one mastery star per word and requires no-Peek spelling at 4★ and 5★', () => {
+    const word = HEART_WORDS[0];
+
+    // 3★ -> 4★ by recognition.
+    const atThree = completeFullRoundTest({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 3) },
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [answer(word, true, 'recognize')],
+    });
+    expect(atThree.masteryStarsEarned).toBe(1);
+    expect(atThree.nextProgress.wordsMastered[word.id].stars).toBe(4);
+    expect(atThree.known).toHaveLength(1);
+
+    // 4★ recognition does not count; stays at 4★ with SRS reset.
+    const atFourRecognition = completeFullRoundTest({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 4) },
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [answer(word, true, 'recognize')],
+    });
+    expect(atFourRecognition.masteryStarsEarned).toBe(0);
+    expect(atFourRecognition.missed).toHaveLength(1);
+    expect(atFourRecognition.nextProgress.wordsMastered[word.id]).toMatchObject({
+      stars: 4,
+      box: 0,
+      dueAfterRound: 1,
+    });
+
+    // 4★ correct spelling reaches 5★.
+    const atFourSpelling = completeFullRoundTest({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 4) },
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [answer(word, true, 'spell')],
+    });
+    expect(atFourSpelling.masteryStarsEarned).toBe(1);
+    expect(atFourSpelling.nextProgress.wordsMastered[word.id].stars).toBe(5);
+    expect(atFourSpelling.nextProgress.wordsMastered[word.id].box).toBe(5);
+
+    // 5★ spelling review keeps 5★; a miss drops to 4★ so it must be spelled again.
+    const atFiveSpelling = completeFullRoundTest({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 5) },
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [answer(word, true, 'spell')],
+    });
+    expect(atFiveSpelling.masteryStarsEarned).toBe(0);
+    expect(atFiveSpelling.nextProgress.wordsMastered[word.id].stars).toBe(5);
+
+    const atFiveMissed = completeFullRoundTest({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 5) },
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [answer(word, false, 'spell')],
+    });
+    expect(atFiveMissed.masteryStarsEarned).toBe(0);
+    expect(atFiveMissed.nextProgress.wordsMastered[word.id]).toMatchObject({
+      stars: 4,
+      box: 0,
+      dueAfterRound: 1,
+    });
+  });
+
+  it('tracks Test-only consecutive streaks and keeps the best session streak', () => {
+    const words = HEART_WORDS.slice(0, 4);
+    const progress: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      currentStreak: 3,
+      bestStreak: 4,
+    };
+    const result = completeFullRoundTest({
+      progress,
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [
+        answer(words[0], true),
+        answer(words[1], true),
+        answer(words[2], false),
+        answer(words[3], true),
+      ],
+    });
+
+    expect(result.nextProgress.currentStreak).toBe(1);
+    expect(result.nextProgress.bestStreak).toBe(5);
   });
 
   it('advances within a stage and only bumps wordsTaughtCount during teach', () => {
@@ -246,7 +345,6 @@ describe('full round progress', () => {
       progress,
       activeRound,
       activeStageWordListLength: 2,
-      roundBestStreak: 0,
     });
 
     expect(result.completedRound).toBe(false);
@@ -264,7 +362,6 @@ describe('full round progress', () => {
       progress,
       activeRound: practiceRound,
       activeStageWordListLength: 2,
-      roundBestStreak: 0,
     });
     expect(practiceResult.nextProgress.wordsTaughtCount).toBe(0);
     expect(practiceResult.nextProgress.activeRound?.stageWordIndex).toBe(1);
@@ -287,11 +384,11 @@ describe('full round progress', () => {
       progress,
       activeRound,
       activeStageWordListLength: 2,
-      roundBestStreak: 0,
     });
 
     expect(result.completedRound).toBe(false);
     expect(result.nextProgress.gamesPlayed['bubble-pop']).toBe(1);
+    expect(result.nextProgress.wordsMastered).toEqual(progress.wordsMastered);
     expect(result.nextProgress.activeRound).toMatchObject({
       stage: 'heart-detective',
       stageWordIndex: 0,
@@ -316,7 +413,6 @@ describe('full round progress', () => {
       progress,
       activeRound: baseRound,
       activeStageWordListLength: 1,
-      roundBestStreak: 0,
     });
     expect(fromTeach.nextProgress.activeRound?.stage).toBe('teach');
     expect(fromTeach.nextProgress.activeRound?.focusIds).toEqual([HEART_WORDS[1].id]);
@@ -325,16 +421,16 @@ describe('full round progress', () => {
       progress,
       activeRound: { ...baseRound, teachIds: [] },
       activeStageWordListLength: 1,
-      roundBestStreak: 0,
     });
     expect(fromKnown.nextProgress.activeRound?.focusIds).toEqual([HEART_WORDS[2].id]);
   });
 
-  it('completes the final stage, updates round stats, and queues stickers', () => {
+  it('completes the final stage, updates round counters, and queues stickers', () => {
     expect(FULL_ROUND_STAGES[FULL_ROUND_STAGES.length - 1].id).toBe('sentence-bridge');
     const progress: PlayerProgress = {
       ...defaultProgress('Ada'),
       bestStreak: 3,
+      currentStreak: 2,
     };
     const activeRound = {
       setId: FIRST_LEVEL_ID,
@@ -350,78 +446,55 @@ describe('full round progress', () => {
       progress,
       activeRound,
       activeStageWordListLength: 1,
-      roundBestStreak: 6,
     });
 
     expect(result.completedRound).toBe(true);
     expect(result.nextProgress.activeRound).toBeNull();
     expect(result.nextProgress.roundsCompleted).toBe(1);
     expect(result.nextProgress.srsRoundCounter).toBe(1);
-    expect(result.nextProgress.bestStreak).toBe(6);
+    expect(result.nextProgress.bestStreak).toBe(3);
+    expect(result.nextProgress.currentStreak).toBe(2);
     expect(result.nextProgress.gamesPlayed['sentence-bridge']).toBe(1);
     expect(result.pendingStickerIds).toContain('first-step');
     expect(result.nextProgress.pendingRevealIds).toContain('first-step');
   });
 });
 
-describe('word attempts and free play completion', () => {
-  it('tracks stars, streaks, and SRS on first-try and retry attempts', () => {
-    const progress = defaultProgress('Ada');
-    const word = HEART_WORDS[0];
-
-    const firstTry = applyWordAttemptProgress(progress, word, true, 1);
-    expect(firstTry.totalStars).toBe(2);
-    expect(firstTry.currentStreak).toBe(1);
-    expect(firstTry.bestStreak).toBe(1);
-    expect(firstTry.wordsMastered[word.id]).toMatchObject({
-      attempts: 1,
-      correct: 1,
-      stars: 1,
-      box: 1,
-    });
-
-    const withRoundStreak = applyWordAttemptProgress(firstTry, HEART_WORDS[1], true, 7);
-    expect(withRoundStreak.totalStars).toBe(4);
-    expect(withRoundStreak.currentStreak).toBe(2);
-    expect(withRoundStreak.bestStreak).toBe(7);
-
-    const missed = applyWordAttemptProgress(withRoundStreak, word, false, 0);
-    expect(missed.totalStars).toBe(5);
-    expect(missed.currentStreak).toBe(0);
-    expect(missed.bestStreak).toBe(7);
-    expect(missed.wordsMastered[word.id].attempts).toBe(2);
-  });
-
-  it('finishes free play with round counters, game plays, and pending stickers', () => {
+describe('free play completion', () => {
+  it('counts game plays and game stickers without changing rounds, SRS, mastery, or streak', () => {
     const progress: PlayerProgress = {
       ...defaultProgress('Ada'),
+      bestStreak: 5,
+      currentStreak: 2,
       gamesPlayed: {
         'bubble-pop': 2,
-        'heart-detective': 0,
+        'heart-detective': 4,
         'tile-builder': 0,
         'sentence-bridge': 0,
       },
+      wordsMastered: teachAll(HEART_WORDS.slice(0, 2), 1),
     };
 
     const first = finishFreePlayRound({
       progress,
       activeGame: 'heart-detective',
-      roundBestStreak: 5,
     });
-    expect(first.nextProgress.roundsCompleted).toBe(1);
-    expect(first.nextProgress.srsRoundCounter).toBe(1);
+    expect(first.nextProgress.roundsCompleted).toBe(0);
+    expect(first.nextProgress.srsRoundCounter).toBe(0);
     expect(first.nextProgress.bestStreak).toBe(5);
-    expect(first.nextProgress.gamesPlayed['heart-detective']).toBe(1);
-    expect(first.pendingStickerIds).toContain('first-step');
-    expect(first.nextProgress.unlockedStickers).toContain('first-step');
+    expect(first.nextProgress.currentStreak).toBe(2);
+    expect(first.nextProgress.wordsMastered).toEqual(progress.wordsMastered);
+    expect(first.nextProgress.gamesPlayed['heart-detective']).toBe(5);
+    expect(first.pendingStickerIds).toContain('heart-spotter');
+    expect(first.pendingStickerIds).not.toContain('first-step');
+    expect(first.nextProgress.unlockedStickers).not.toContain('first-step');
 
     const second = finishFreePlayRound({
-      progress: first.nextProgress,
+      progress: { ...first.nextProgress, pendingRevealIds: [] },
       activeGame: 'heart-detective',
-      roundBestStreak: 5,
     });
-    expect(second.nextProgress.roundsCompleted).toBe(2);
-    expect(second.nextProgress.gamesPlayed['heart-detective']).toBe(2);
-    expect(second.pendingStickerIds.filter((id) => id === 'first-step')).toHaveLength(1);
+    expect(second.nextProgress.roundsCompleted).toBe(0);
+    expect(second.nextProgress.gamesPlayed['heart-detective']).toBe(6);
+    expect(second.pendingStickerIds.filter((id) => id === 'heart-spotter')).toHaveLength(0);
   });
 });

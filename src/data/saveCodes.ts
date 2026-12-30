@@ -61,9 +61,12 @@ export type SaveCodeWordCount = 3 | 4 | 5;
 
 /**
  * Picks the shortest manual CVCC word code that can hold the progress:
- * - 3 words: up to 4 levels, 29 mastered, 31 rounds, 1260 stars, 90 streak
- * - 4 words: up to 8 levels, 63 mastered, 63 rounds, 2540 stars, 186 streak
- * - 5 words: up to 16 levels, 255 mastered, 255 rounds, 10220 stars, 378 streak
+ * - 3 words: up to 4 levels, 29 mastered, 31 rounds
+ * - 4 words: up to 8 levels, 63 mastered, 63 rounds
+ * - 5 words: up to 16 levels, 255 mastered, 255 rounds
+ *
+ * The legacy generic-star and streak bit fields are kept in the layouts (written
+ * as zero) so pre-existing 3/4/5-word codes still decode unchanged.
  */
 export function getSaveCodeWordCount(
   p: PlayerProgress,
@@ -72,26 +75,12 @@ export function getSaveCodeWordCount(
   const allWords = [...HEART_WORDS, ...(p.customWords || [])];
   const levelIdx = levelIdxOverride ?? getUnlockedLevelIndex(allWords, p.wordsMastered);
   const mastered = masteredCount(p);
-  const starsBucket = Math.round(p.totalStars / 20);
   const rounds = Math.round(p.roundsCompleted);
-  const streakBucket = Math.round(p.bestStreak / 6);
 
-  if (
-    levelIdx <= 3 &&
-    mastered <= 29 &&
-    starsBucket <= 63 &&
-    rounds <= 31 &&
-    streakBucket <= 15
-  ) {
+  if (levelIdx <= 3 && mastered <= 29 && rounds <= 31) {
     return 3;
   }
-  if (
-    levelIdx <= 7 &&
-    mastered <= 63 &&
-    starsBucket <= 127 &&
-    rounds <= 63 &&
-    streakBucket <= 31
-  ) {
+  if (levelIdx <= 7 && mastered <= 63 && rounds <= 63) {
     return 4;
   }
   return 5;
@@ -101,17 +90,13 @@ function packToThreeWords(p: PlayerProgress): string {
   const allWords = [...HEART_WORDS, ...(p.customWords || [])];
   // Save-code format has 2 level bits, so portable codes cap the unlocked level at index 3.
   const levelIdx = Math.min(3, Math.max(0, getUnlockedLevelIndex(allWords, p.wordsMastered))); // 2 bits (0..3)
-  const starsBucket = Math.min(63, Math.max(0, Math.round(p.totalStars / 20))); // 6 bits (0..1260)
   const rounds = Math.min(31, Math.max(0, Math.round(p.roundsCompleted))); // 5 bits (0..31)
   const masteredBucket = encodeMastered5(masteredCount(p)); // 5 bits (0..31 -> 0..38)
-  const streakBucket = Math.min(15, Math.max(0, Math.round(p.bestStreak / 6))); // 4 bits (0..90)
 
-  // Compose 22 payload bits
+  // Compose 22 payload bits. Legacy star (bits 2..7) and streak (bits 18..21) stay zero.
   let data = levelIdx; // bits 0..1 (2 bits)
-  data += starsBucket * 4; // bits 2..7 (6 bits)
   data += rounds * 256; // bits 8..12 (5 bits)
   data += masteredBucket * 8192; // bits 13..17 (5 bits)
-  data += streakBucket * 262144; // bits 18..21 (4 bits)
 
   const check = packChecksum2(data); // bits 22..23 (2 bits)
   let full = data + check * 4194304; // 2^22
@@ -130,17 +115,13 @@ function packToThreeWords(p: PlayerProgress): string {
 function packToFourWords(p: PlayerProgress): string {
   const allWords = [...HEART_WORDS, ...(p.customWords || [])];
   const levelIdx = Math.min(7, Math.max(0, getUnlockedLevelIndex(allWords, p.wordsMastered))); // 3 bits
-  const starsBucket = Math.min(127, Math.max(0, Math.round(p.totalStars / 20))); // 7 bits (0..2540)
   const rounds = Math.min(63, Math.max(0, Math.round(p.roundsCompleted))); // 6 bits (0..63)
   const mastered = Math.min(63, Math.max(0, masteredCount(p))); // 6 bits exact (0..63)
-  const streakBucket = Math.min(31, Math.max(0, Math.round(p.bestStreak / 6))); // 5 bits (0..186)
 
-  // Compose 27 payload bits
+  // Compose 27 payload bits. Legacy star (bits 3..9) and streak (bits 22..26) stay zero.
   let data = levelIdx; // bits 0..2 (3 bits)
-  data += starsBucket * 8; // bits 3..9 (7 bits)
   data += rounds * 1024; // bits 10..15 (6 bits)
   data += mastered * 65536; // bits 16..21 (6 bits)
-  data += streakBucket * 4194304; // bits 22..26 (5 bits)
 
   const check = packChecksum5(data, 27); // bits 27..31 (5 bits)
   const full = data + check * 134217728; // 2^27
@@ -159,17 +140,13 @@ function packToFourWords(p: PlayerProgress): string {
 function packToFiveWords(p: PlayerProgress): string {
   const allWords = [...HEART_WORDS, ...(p.customWords || [])];
   const levelIdx = Math.min(15, Math.max(0, getUnlockedLevelIndex(allWords, p.wordsMastered))); // 4 bits
-  const starsBucket = Math.min(511, Math.max(0, Math.round(p.totalStars / 20))); // 9 bits (0..10220)
   const rounds = Math.min(255, Math.max(0, Math.round(p.roundsCompleted))); // 8 bits (0..255)
   const mastered = Math.min(255, Math.max(0, masteredCount(p))); // 8 bits exact (0..255)
-  const streakBucket = Math.min(63, Math.max(0, Math.round(p.bestStreak / 6))); // 6 bits (0..378)
 
-  // Compose 35 payload bits
+  // Compose 35 payload bits. Legacy star (bits 4..12) and streak (bits 29..34) stay zero.
   let data = levelIdx; // bits 0..3 (4 bits)
-  data += starsBucket * 16; // bits 4..12 (9 bits)
   data += rounds * 8192; // bits 13..20 (8 bits)
   data += mastered * 2097152; // bits 21..28 (8 bits)
-  data += streakBucket * 536870912; // bits 29..34 (6 bits)
 
   const check = packChecksum5(data, 35); // bits 35..39 (5 bits)
   const full = data + check * 34359738368; // 2^35
@@ -201,17 +178,13 @@ function decodeWordInteger(words: string[]): number | null {
 interface CompactRestoreStats {
   levelIdx: number;
   mastered: number;
-  stars: number;
   rounds: number;
-  streak: number;
 }
 
 function restoreFromCompactStats({
   levelIdx,
   mastered,
-  stars,
   rounds,
-  streak,
 }: CompactRestoreStats): PlayerProgress {
   const wordsMastered: Record<string, WordProgress> = {};
   // Ensure every word in levels BELOW unlocked levelIdx has at least UNLOCK_NEXT_STARS (2★)
@@ -245,11 +218,8 @@ function restoreFromCompactStats({
   }
 
   const restored: PlayerProgress = normalizeProgress({
-    totalStars: stars,
     roundsCompleted: rounds,
     srsRoundCounter: rounds,
-    bestStreak: streak,
-    currentStreak: 0,
     quickChecksCompleted: rounds,
     wordsTaughtCount: Math.max(rounds * 3, mastered),
     wordsMastered,
@@ -277,17 +247,13 @@ function unpackFromThreeWords(words: string[]): PlayerProgress | null {
   if (packChecksum2(data) !== check) return null;
 
   const levelIdx = data % 4;
-  const starsBucket = Math.floor(data / 4) % 64;
   const rounds = Math.floor(data / 256) % 32;
   const masteredBucket = Math.floor(data / 8192) % 32;
-  const streakBucket = Math.floor(data / 262144) % 16;
 
   return restoreFromCompactStats({
     levelIdx,
     mastered: decodeMastered5(masteredBucket),
-    stars: starsBucket * 20,
     rounds,
-    streak: streakBucket * 6,
   });
 }
 
@@ -301,17 +267,13 @@ function unpackFromFourWords(words: string[]): PlayerProgress | null {
   if (packChecksum5(data, 27) !== check) return null;
 
   const levelIdx = data % 8;
-  const starsBucket = Math.floor(data / 8) % 128;
   const rounds = Math.floor(data / 1024) % 64;
   const mastered = Math.floor(data / 65536) % 64;
-  const streakBucket = Math.floor(data / 4194304) % 32;
 
   return restoreFromCompactStats({
     levelIdx,
     mastered,
-    stars: starsBucket * 20,
     rounds,
-    streak: streakBucket * 6,
   });
 }
 
@@ -325,17 +287,13 @@ function unpackFromFiveWords(words: string[]): PlayerProgress | null {
   if (packChecksum5(data, 35) !== check) return null;
 
   const levelIdx = data % 16;
-  const starsBucket = Math.floor(data / 16) % 512;
   const rounds = Math.floor(data / 8192) % 256;
   const mastered = Math.floor(data / 2097152) % 256;
-  const streakBucket = Math.floor(data / 536870912) % 64;
 
   return restoreFromCompactStats({
     levelIdx,
     mastered,
-    stars: starsBucket * 20,
     rounds,
-    streak: streakBucket * 6,
   });
 }
 
@@ -410,17 +368,16 @@ export function decodeSaveCode(rawCode: string): PlayerProgress | null {
       const check = cleaned.slice(dotIdx + 1).toUpperCase();
       if (legacyChecksum(body) !== check) return null;
       const json = JSON.parse(fromBase64Url(body)) as {
-        u?: string; s?: number; r?: number; q?: number; t?: number; b?: number;
+        u?: string; r?: number; q?: number; t?: number;
         m?: Record<string, WordProgress>; g?: Record<MiniGameId, number>;
         k?: string[]; p?: string[]; c?: Word[];
       };
+      // Legacy generic-star (s) and streak (b) fields are intentionally ignored.
       return normalizeProgress({
         username: json.u || '',
-        totalStars: typeof json.s === 'number' ? json.s : 0,
         roundsCompleted: typeof json.r === 'number' ? json.r : 0,
         quickChecksCompleted: typeof json.q === 'number' ? json.q : 0,
         wordsTaughtCount: typeof json.t === 'number' ? json.t : 0,
-        bestStreak: typeof json.b === 'number' ? json.b : 0,
         wordsMastered: json.m || {},
         gamesPlayed: json.g,
         unlockedStickers: Array.isArray(json.k) ? json.k : [],
@@ -441,10 +398,15 @@ export function decodeSaveCode(rawCode: string): PlayerProgress | null {
   if (words.length < 3 || words.length > 5) return null;
   const normalizedKey = words.join('-');
 
-  // Prefer verbatim local snapshot on this device if present
+  // Prefer verbatim local snapshot on this device if present.
+  // Best streak is local-only and never travels through a save code.
   const localStore = loadWordCodeStore();
   if (localStore[normalizedKey]) {
-    return normalizeProgress(localStore[normalizedKey]);
+    return normalizeProgress({
+      ...localStore[normalizedKey],
+      bestStreak: 0,
+      currentStreak: 0,
+    });
   }
 
   // Otherwise decode mathematically across any device!

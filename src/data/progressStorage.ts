@@ -7,7 +7,6 @@ const PROFILES_KEY = 'heart-word-trail-profiles-v1';
 export function defaultProgress(username = ''): PlayerProgress {
   return {
     username,
-    totalStars: 0,
     roundsCompleted: 0,
     srsRoundCounter: 0,
     quickChecksCompleted: 0,
@@ -109,19 +108,30 @@ export function normalizeProgress(parsed: Partial<PlayerProgress> | null | undef
   }
 
   return {
-    ...base,
-    ...parsed,
     username: typeof parsed.username === 'string' ? parsed.username : '',
+    roundsCompleted:
+      typeof parsed.roundsCompleted === 'number' ? Math.max(0, parsed.roundsCompleted) : 0,
     srsRoundCounter,
-    currentStreak: typeof parsed.currentStreak === 'number' ? Math.max(0, parsed.currentStreak) : 0,
+    quickChecksCompleted:
+      typeof parsed.quickChecksCompleted === 'number'
+        ? Math.max(0, parsed.quickChecksCompleted)
+        : 0,
+    wordsTaughtCount:
+      typeof parsed.wordsTaughtCount === 'number' ? Math.max(0, parsed.wordsTaughtCount) : 0,
+    bestStreak:
+      typeof parsed.bestStreak === 'number' ? Math.max(0, parsed.bestStreak) : 0,
+    // Streak is a session stat; reloading always starts a fresh current streak.
+    currentStreak: 0,
+    wordsMastered,
     gamesPlayed: {
       ...base.gamesPlayed,
       ...(parsed.gamesPlayed || {}),
     },
-    wordsMastered,
     unlockedStickers: Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [],
     pendingRevealIds: Array.isArray(parsed.pendingRevealIds) ? parsed.pendingRevealIds : [],
     customWords: normalizeStoredCustomWords(parsed.customWords),
+    muted: typeof parsed.muted === 'boolean' ? parsed.muted : false,
+    showHeartHints: typeof parsed.showHeartHints === 'boolean' ? parsed.showHeartHints : true,
     activeRound,
   };
 }

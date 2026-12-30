@@ -15,31 +15,32 @@ describe('progress storage', () => {
     window.localStorage.clear();
   });
 
-  it('saves and loads the active progress', () => {
+  it('saves best streak and resets the session streak when loaded', () => {
     const progress = {
       ...defaultProgress('Maya'),
-      totalStars: 14,
       roundsCompleted: 2,
       bestStreak: 5,
+      currentStreak: 7,
     };
     saveProgress(progress);
 
     const loaded = loadProgress();
     expect(loaded.username).toBe('Maya');
-    expect(loaded.totalStars).toBe(14);
     expect(loaded.roundsCompleted).toBe(2);
     expect(loaded.bestStreak).toBe(5);
+    expect(loaded.currentStreak).toBe(0);
+    expect(loaded).not.toHaveProperty('totalStars');
   });
 
   it('stores one profile per student and switches between them', () => {
-    saveProgress({ ...defaultProgress('  Maya  '), totalStars: 8 });
-    saveProgress({ ...defaultProgress('Leo'), totalStars: 21 });
+    saveProgress({ ...defaultProgress('  Maya  '), roundsCompleted: 2 });
+    saveProgress({ ...defaultProgress('Leo'), roundsCompleted: 3 });
 
     const profiles = loadProfiles();
     expect(Object.keys(profiles).sort()).toEqual(['leo', 'maya']);
     expect(profiles.maya.username).toBe('Maya');
-    expect(profiles.maya.totalStars).toBe(8);
-    expect(profiles.leo.totalStars).toBe(21);
+    expect(profiles.maya.roundsCompleted).toBe(2);
+    expect(profiles.leo.roundsCompleted).toBe(3);
 
     expect(loadProgress().username).toBe('Leo');
 
@@ -53,6 +54,23 @@ describe('progress storage', () => {
 
     expect(loadProgress()).toEqual(defaultProgress());
     expect(loadProfiles()).toEqual({});
+  });
+
+  it('drops legacy generic stars and keeps local-only best streak', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        username: 'Ada',
+        totalStars: 2400,
+        bestStreak: 18,
+        currentStreak: 12,
+      }),
+    );
+
+    const loaded = loadProgress();
+    expect(loaded.bestStreak).toBe(18);
+    expect(loaded.currentStreak).toBe(0);
+    expect(loaded).not.toHaveProperty('totalStars');
   });
 
   it('migrates legacy custom word sentences into a sentence list', () => {

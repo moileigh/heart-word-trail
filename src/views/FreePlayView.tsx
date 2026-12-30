@@ -15,8 +15,6 @@ interface FreePlayViewProps {
   roundWords: Word[];
   currentWord: Word;
   roundPool: Word[];
-  roundStars: number;
-  roundStreak: number;
   onToggleHints: () => void;
   onToggleMuted: () => void;
   onWordResult: (word: Word, firstTry: boolean, originX?: number, originY?: number) => void;
@@ -32,8 +30,6 @@ export function FreePlayView({
   roundWords,
   currentWord,
   roundPool,
-  roundStars,
-  roundStreak,
   onToggleHints,
   onToggleMuted,
   onWordResult,
@@ -43,9 +39,7 @@ export function FreePlayView({
           <div className="flex flex-col gap-6">
             <ActivityHeader
               title={activeGameTitle}
-              subtitle={`${activeSetTitle} · Word ${wordIndex + 1} of ${roundWords.length}`}
-              stars={roundStars}
-              streak={roundStreak}
+              subtitle={`${activeSetTitle} · Word ${wordIndex + 1} of ${roundWords.length} · Practice`}
               muted={progress.muted}
               showHeartHints={progress.showHeartHints}
               onToggleHints={onToggleHints}

@@ -6,6 +6,7 @@ import {
   decodeSaveCode,
   getUnlockedLevelIndex,
   loadProfiles,
+  masteredCount,
   removeProfile,
 } from '../data/stickers';
 import { HEART_WORDS } from '../data/words';
@@ -147,7 +148,7 @@ export function StudentSelectGate({
                           {profile.username}
                         </div>
                         <div className="text-xs text-ink-muted tabular-nums">
-                          Level {levelNum} · {profile.totalStars} stars
+                          Level {levelNum} · {masteredCount(profile)} words mastered
                         </div>
                       </div>
                       <ArrowRight size={17} className="text-teal ml-auto shrink-0" />

@@ -286,7 +286,7 @@ export function StickerBookView({
             Sticker Album
           </h1>
           <p className="text-ink-muted max-w-lg">
-            Complete full rounds, build streaks, and earn 5 stars on heart words to unlock mystery and shiny stickers. Tap any glowing pack to reveal what is inside.
+            Complete full rounds, build Test streaks, and earn 5 stars on heart words to unlock mystery and shiny stickers. Tap any glowing pack to reveal what is inside.
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-3 text-sm font-medium text-ink tabular-nums">
             <span>{revealedCount} / {STICKERS.length} revealed</span>
@@ -308,7 +308,7 @@ export function StickerBookView({
               </>
             )}
             <span aria-hidden="true" className="text-ink-muted/40">·</span>
-            <span>{progress.totalStars} stars earned</span>
+            <span>Best Test streak {progress.bestStreak}</span>
             <span aria-hidden="true" className="text-ink-muted/40">·</span>
             <span>{masteredCount} words mastered</span>
           </div>
