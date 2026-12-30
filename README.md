@@ -10,6 +10,7 @@ Works on computers, tablets, and phones—tap **Install App** (or **Share → Ad
 npm install --legacy-peer-deps --no-audit --no-fund
 npm run check   # typecheck + ESLint + Vitest
 npm run build
+npm run test:e2e   # mobile Playwright layout checks (run `npx playwright install chromium` once)
 ```
 
 Word levels live in `src/data/levels/level-*.ts` and are auto-discovered; see
