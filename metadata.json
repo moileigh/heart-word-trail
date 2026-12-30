@@ -1,6 +1,0 @@
-{
-  "name": "Heart Word Trail",
-  "description": "An interactive storybook game where students read and spell sight words with mini-games, heart-word mapping, sound effects, and sticker rewards.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

@@ -43,7 +43,7 @@ import { HeartDetectiveGame } from './components/games/HeartDetectiveGame';
 import { SentenceBridgeGame } from './components/games/SentenceBridgeGame';
 import { QuickCheckGame } from './components/QuickCheckGame';
 import { TeachWordCard } from './components/TeachWordCard';
-import { StickerRevealPanel } from './components/StickerRevealCard';
+import { StickerRevealPanel } from './components/StickerRevealPanel';
 import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';

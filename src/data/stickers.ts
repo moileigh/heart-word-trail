@@ -54,7 +54,7 @@ export interface PlayerProgress {
   activeRound: ActiveFullRound | null;
 }
 
-export interface StickerDef {
+interface StickerDef {
   id: string;
   name: string;
   unlockLabel: string;
@@ -119,6 +119,7 @@ export const STICKERS: StickerDef[] = [
 const STORAGE_KEY = 'heart-word-trail-progress-v1';
 const PROFILES_KEY = 'heart-word-trail-profiles-v1';
 const WORDCODES_KEY = 'heart-word-trail-wordcodes-v1';
+const MAX_STORED_WORD_CODES = 25;
 
 export function defaultProgress(username = ''): PlayerProgress {
   return {
@@ -426,7 +427,12 @@ export function encodeSaveCode(p: PlayerProgress): string {
   if (typeof window !== 'undefined') {
     try {
       const store = loadWordCodeStore();
+      delete store[code];
       store[code] = { ...p, activeRound: null };
+      const keys = Object.keys(store);
+      for (let i = 0; i < keys.length - MAX_STORED_WORD_CODES; i++) {
+        delete store[keys[i]];
+      }
       window.localStorage.setItem(WORDCODES_KEY, JSON.stringify(store));
     } catch {
       // ignore storage quota
@@ -544,14 +550,14 @@ export function buildCustomWord(word: string, sentence: string, heartIndexes: nu
 // --- Spaced Repetition System (Leitner Boxes 0..5, round-based intervals) ---
 const SRS_INTERVALS = [0, 1, 2, 3, 5, 8] as const;
 
-export function getWordStars(
+function getWordStars(
   wordsMastered: Record<string, WordProgress>,
   wordId: string
 ): number {
   return wordsMastered[wordId]?.stars || 0;
 }
 
-export function getWordBox(wp: WordProgress | undefined): number {
+function getWordBox(wp: WordProgress | undefined): number {
   if (!wp) return 0;
   if (typeof wp.box === 'number') return Math.max(0, Math.min(MASTERY_STARS, wp.box));
   return Math.max(0, Math.min(MASTERY_STARS, wp.stars));
@@ -620,7 +626,7 @@ export function markWordMissedSrs(
   };
 }
 
-export interface SelectSrsOptions {
+interface SelectSrsOptions {
   minUnstarred?: number;
   maxMastered?: number;
   excludeIds?: string[];

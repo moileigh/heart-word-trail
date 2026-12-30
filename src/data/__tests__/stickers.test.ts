@@ -125,6 +125,36 @@ describe('save codes', () => {
     expect(decodeSaveCode('')).toBeNull();
     expect(decodeSaveCode('not-a-real-code')).toBeNull();
   });
+
+  it('still decodes legacy HWT1 save codes', () => {
+    const payload = {
+      u: 'Ada',
+      s: 240,
+      r: 4,
+      q: 6,
+      t: 12,
+      b: 18,
+      m: { [HEART_WORDS[0].id]: { attempts: 5, correct: 5, stars: 5 } },
+      g: { 'bubble-pop': 2 },
+      k: ['first-step'],
+      p: [],
+      c: [],
+    };
+    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    let sum = 0;
+    for (let i = 0; i < body.length; i++) {
+      sum = (sum * 31 + body.charCodeAt(i)) % 1296;
+    }
+    const check = sum.toString(36).toUpperCase().padStart(2, '0');
+
+    const decoded = decodeSaveCode(`HWT1-${body}.${check}`);
+    expect(decoded).not.toBeNull();
+    expect(decoded!.username).toBe('Ada');
+    expect(decoded!.totalStars).toBe(240);
+    expect(decoded!.roundsCompleted).toBe(4);
+    expect(decoded!.bestStreak).toBe(18);
+    expect(decoded!.unlockedStickers).toEqual(['first-step']);
+  });
 });
 
 describe('sticker catalog', () => {
