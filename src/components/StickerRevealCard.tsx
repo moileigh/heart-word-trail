@@ -5,14 +5,12 @@ import { StickerArt } from './StickerArt';
 
 interface StickerRevealPanelProps {
   pendingIds: string[];
-  muted?: boolean;
   onRevealOne: (id: string, originX: number, originY: number) => void;
   onAllOpened?: () => void;
 }
 
 export function StickerRevealPanel({
   pendingIds,
-  muted,
   onRevealOne,
   onAllOpened,
 }: StickerRevealPanelProps) {

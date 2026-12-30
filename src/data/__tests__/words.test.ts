@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FIRST_LEVEL_ID,
+  HEART_WORDS,
+  WORD_LEVELS,
+  WORD_SETS,
+  areHomophones,
+  blankSentence,
+  pickFreshSentence,
+  pickSafeDistractors,
+  shuffle,
+} from '../words';
+
+describe('level data', () => {
+  it('loads every level file with unique ids and metadata', () => {
+    expect(WORD_LEVELS.length).toBeGreaterThan(0);
+    const ids = WORD_LEVELS.map((level) => level.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const level of WORD_LEVELS) {
+      expect(level.id).toMatch(/^[a-z0-9-]+$/);
+      expect(level.title.trim()).not.toBe('');
+      expect(level.lessons.trim()).not.toBe('');
+      expect(level.summary.trim()).not.toBe('');
+      expect(level.words.length).toBeGreaterThan(0);
+    }
+    expect(FIRST_LEVEL_ID).toBe(WORD_LEVELS[0].id);
+  });
+
+  it('keeps WORD_SETS in sync with level files', () => {
+    expect(WORD_SETS).toEqual(
+      WORD_LEVELS.map(({ id, title, lessons, summary }) => ({
+        id,
+        title,
+        lessons,
+        summary,
+      })),
+    );
+  });
+
+  it('assigns each word to its level and gives every word a unique id', () => {
+    const expected = WORD_LEVELS.flatMap((level) =>
+      level.words.map((word) => ({ id: word.id, setId: level.id })),
+    );
+    expect(HEART_WORDS.map(({ id, setId }) => ({ id, setId }))).toEqual(expected);
+    const ids = HEART_WORDS.map((word) => word.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('has well-formed words (parts spell the word, sentences mention it)', () => {
+    for (const word of HEART_WORDS) {
+      expect(word.word, word.id).toMatch(/^[a-z]+$/);
+      expect(word.id, word.word).not.toBe('');
+      expect(word.parts.map((part) => part.text).join(''), word.id).toBe(word.word);
+      expect(word.sentence.trim(), word.id).not.toBe('');
+      expect(word.tip.trim(), word.id).not.toBe('');
+      for (const sentence of [word.sentence, ...(word.sentences ?? [])]) {
+        expect(sentence, word.id).toMatch(new RegExp(`\\b${word.word}\\b`, 'i'));
+      }
+    }
+  });
+});
+
+describe('word helpers', () => {
+  it('shuffle returns a permutation without mutating input', () => {
+    const input = [1, 2, 3, 4, 5];
+    const result = shuffle(input);
+    expect(result).not.toBe(input);
+    expect(input).toEqual([1, 2, 3, 4, 5]);
+    expect([...result].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('blankSentence splits around the target word case-insensitively', () => {
+    const target = HEART_WORDS.find((word) => word.word === 'the')!;
+    const blanked = blankSentence(target, 'The cat sat on the mat.');
+    expect(blanked.before).toBe('');
+    expect(blanked.after).toBe(' cat sat on the mat.');
+    const mid = blankSentence(target, 'We saw the cat.');
+    expect(mid.before).toBe('We saw ');
+    expect(mid.after).toBe(' cat.');
+  });
+
+  it('blankSentence falls back when the sentence lacks the word', () => {
+    const target = HEART_WORDS[0];
+    const result = blankSentence(target, 'Nothing matches here.');
+    expect(result.before).toBe('Nothing matches here. ');
+    expect(result.after).toBe('');
+  });
+
+  it('pickFreshSentence returns listed sentences and avoids consecutive repeats', () => {
+    const word = HEART_WORDS.find((candidate) => (candidate.sentences?.length ?? 0) > 1)!;
+    const allowed = new Set([word.sentence, ...(word.sentences ?? [])]);
+    let previous: string | undefined;
+    for (let i = 0; i < 12; i++) {
+      const sentence = pickFreshSentence(word);
+      expect(allowed.has(sentence)).toBe(true);
+      expect(sentence).not.toBe(previous);
+      previous = sentence;
+    }
+  });
+
+  it('detects homophones', () => {
+    expect(areHomophones('to', 'two')).toBe(true);
+    expect(areHomophones('There', 'their')).toBe(true);
+    expect(areHomophones('cat', 'dog')).toBe(false);
+    expect(areHomophones('the', 'the')).toBe(true);
+  });
+
+  it('pickSafeDistractors avoids the target and homophones', () => {
+    const target = HEART_WORDS[0];
+    const chosen = pickSafeDistractors(target, HEART_WORDS.slice(0, 20), 3);
+    expect(chosen).toHaveLength(3);
+    expect(new Set(chosen.map((word) => word.id)).size).toBe(3);
+    for (const word of chosen) {
+      expect(word.id).not.toBe(target.id);
+      expect(areHomophones(word.word, target.word)).toBe(false);
+    }
+  });
+});

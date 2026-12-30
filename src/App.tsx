@@ -1406,7 +1406,6 @@ export default function App() {
             {summaryStickerIds.length > 0 && (
               <StickerRevealPanel
                 pendingIds={summaryStickerIds}
-                muted={progress.muted}
                 onRevealOne={markStickerRevealed}
               />
             )}
@@ -1593,7 +1592,6 @@ export default function App() {
             {summaryStickerIds.length > 0 && (
               <StickerRevealPanel
                 pendingIds={summaryStickerIds}
-                muted={progress.muted}
                 onRevealOne={markStickerRevealed}
               />
             )}
