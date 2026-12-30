@@ -164,7 +164,7 @@ export function QuickCheckGame({
       </div>
 
       {/* Playful Quiz Card */}
-      <div className="rounded-3xl border border-line bg-surface p-7 sm:p-11 flex flex-col items-center gap-7 text-center">
+      <div className="rounded-3xl border border-line bg-surface p-4 sm:p-11 flex flex-col items-center gap-5 sm:gap-7 text-center">
         {spellingMode ? (
           <TestSpellingCheck
             key={currentWord.id}
@@ -204,6 +204,14 @@ export function QuickCheckGame({
               {choices.map((candidate) => {
                 const isPicked = pickedId === candidate.id;
                 const isCorrect = candidate.id === currentWord.id;
+                const sizeClass =
+                  candidate.word.length >= 9
+                    ? 'text-sm sm:text-3xl px-1 py-3'
+                    : candidate.word.length >= 7
+                      ? 'text-base sm:text-3xl px-1.5 py-3'
+                      : candidate.word.length >= 5
+                        ? 'text-xl sm:text-3xl px-2 py-3'
+                        : 'text-3xl sm:text-4xl px-4 py-4';
                 let toneClass =
                   'bg-[#F8F1E5] text-ink border-[#C9B390] wood-tile hover:-translate-y-1 hover:border-teal cursor-pointer';
                 if (locked) {
@@ -220,9 +228,10 @@ export function QuickCheckGame({
                   <button
                     key={candidate.id}
                     type="button"
+                    data-testid="test-choice"
                     disabled={locked}
                     onClick={() => handlePick(candidate)}
-                    className={`min-h-[82px] sm:min-h-[94px] rounded-2xl border-2 px-4 py-4 font-reading font-bold text-3xl sm:text-4xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${toneClass}`}
+                    className={`min-h-[82px] sm:min-h-[94px] rounded-2xl border-2 font-reading font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${sizeClass} ${toneClass}`}
                   >
                     {candidate.word}
                   </button>

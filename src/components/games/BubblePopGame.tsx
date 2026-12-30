@@ -16,12 +16,12 @@ interface GameProps {
 }
 
 const BUBBLE_SLOTS = [
-  { left: '19%', top: '18%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0s' },
-  { left: '50%', top: '14%', size: 'w-26 h-26 sm:w-34 sm:h-34', delay: '0.6s' },
-  { left: '80%', top: '24%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '1.1s' },
-  { left: '22%', top: '58%', size: 'w-26 h-26 sm:w-34 sm:h-34', delay: '0.3s' },
-  { left: '54%', top: '62%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0.9s' },
-  { left: '80%', top: '68%', size: 'w-24 h-24 sm:w-30 sm:h-30', delay: '1.4s' },
+  { left: '20%', top: '27%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0s' },
+  { left: '50%', top: '23%', size: 'w-26 h-26 sm:w-34 sm:h-34', delay: '0.6s' },
+  { left: '80%', top: '29%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '1.1s' },
+  { left: '22%', top: '71%', size: 'w-26 h-26 sm:w-34 sm:h-34', delay: '0.3s' },
+  { left: '52%', top: '76%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0.9s' },
+  { left: '79%', top: '68%', size: 'w-24 h-24 sm:w-30 sm:h-30', delay: '1.4s' },
 ];
 
 export function BubblePopGame(props: GameProps) {
@@ -117,6 +117,7 @@ function BubblePopGameInner({
       {/* Meadow Bubble Stage */}
       <div
         ref={fieldRef}
+        data-testid="bubble-stage"
         className="relative w-full min-h-[360px] sm:min-h-[410px] rounded-2xl overflow-hidden border border-line bg-[#DDF0F2]"
       >
         <img
@@ -150,14 +151,17 @@ function BubblePopGameInner({
                     type="button"
                     disabled={solved}
                     onClick={(e) => handlePop(candidate, e)}
+                    data-testid="bubble-option"
                     className={`bubble-orb rounded-full flex items-center justify-center p-2 font-reading font-bold text-ink transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                       slot.size
                     } ${
-                      candidate.word.length >= 7
-                        ? 'text-lg sm:text-xl'
-                        : candidate.word.length >= 5
-                          ? 'text-xl sm:text-2xl'
-                          : 'text-2xl sm:text-3xl'
+                      candidate.word.length >= 9
+                        ? 'text-base sm:text-xl'
+                        : candidate.word.length >= 7
+                          ? 'text-lg sm:text-xl'
+                          : candidate.word.length >= 5
+                            ? 'text-xl sm:text-2xl'
+                            : 'text-2xl sm:text-3xl'
                     } ${isWrong ? 'animate-shake-gentle border-heart' : 'hover:scale-108 active:scale-95'} ${
                       isDimmed ? 'opacity-30 scale-90' : 'opacity-100'
                     }`}
@@ -170,8 +174,8 @@ function BubblePopGameInner({
           })}
 
           {solved && (
-            <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div className="bg-surface/96 backdrop-blur-xs border border-line rounded-2xl px-7 py-6 shadow-lg flex flex-col items-center gap-4 text-center max-w-md w-full animate-pop-in">
+            <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-4">
+              <div className="bg-surface/96 backdrop-blur-xs border border-line rounded-2xl px-4 py-5 sm:px-7 sm:py-6 shadow-lg flex flex-col items-center gap-4 text-center max-w-md w-full animate-pop-in">
                 <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal">
                   <Check size={17} />
                   Great reading!

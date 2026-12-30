@@ -7,7 +7,7 @@ import { HeartWordDisplay } from '../HeartWordDisplay';
 import { OfflineIndicator } from '../OfflineIndicator';
 import { RoundSummaryView } from '../RoundSummaryView';
 import { STICKERS } from '../../data/stickers';
-import { Word } from '../../data/words';
+import { HEART_WORDS, Word } from '../../data/words';
 
 const sampleWord: Word = {
   id: 'the',
@@ -19,6 +19,7 @@ const sampleWord: Word = {
   ],
   sentences: ['The cat sat.'],
   tip: 'Remember the tricky e.',
+  distractorGroups: ['nominal'],
 };
 
 describe('AppHeader', () => {
@@ -199,13 +200,24 @@ describe('HeartWordDisplay', () => {
   it('renders word parts and shows notes only for visible heart parts', () => {
     const { rerender } = render(<HeartWordDisplay word={sampleWord} showNotes />);
     expect(screen.getByText('th')).toBeInTheDocument();
-    expect(screen.getByText('e')).toBeInTheDocument();
+    expect(screen.getAllByText('e').length).toBeGreaterThan(0);
     expect(screen.getByText('says the vowel sound in up')).toBeInTheDocument();
     expect(screen.getByLabelText('tricky heart sound')).toBeInTheDocument();
 
     rerender(<HeartWordDisplay word={sampleWord} showNotes hideHearts />);
     expect(screen.queryByLabelText('tricky heart sound')).not.toBeInTheDocument();
     expect(screen.queryByText('says the vowel sound in up')).not.toBeInTheDocument();
+  });
+
+  it('uses a denser tile layout for long words and keeps notes separate from the tiles', () => {
+    const longWord = HEART_WORDS.find((word) => word.id === 'wednesday')!;
+    render(<HeartWordDisplay word={longWord} size="lg" showNotes />);
+
+    expect(screen.getByText('W')).toBeInTheDocument();
+    expect(screen.getAllByText('ay').length).toBeGreaterThan(0);
+    expect(screen.getByText('says the vowel sound in cake')).toBeInTheDocument();
+    const root = screen.getByText('W').closest('[data-density]');
+    expect(root).toHaveAttribute('data-density', 'dense');
   });
 });
 

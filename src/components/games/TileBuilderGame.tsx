@@ -37,6 +37,36 @@ function TileBuilderGameInner({
 }: GameProps) {
   const letters = useMemo(() => word.word.toLowerCase().split(''), [word.word]);
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
+  const density =
+    letters.length >= 9
+      ? 'dense'
+      : letters.length >= 7
+        ? 'compact'
+        : letters.length >= 5
+          ? 'medium'
+          : 'regular';
+  const slotSizeClass =
+    density === 'dense'
+      ? 'w-6 h-9 text-lg shrink-0'
+      : density === 'compact'
+        ? 'w-7 h-10 text-xl shrink-0'
+        : density === 'medium'
+          ? 'w-9 h-12 text-2xl shrink-0'
+          : 'w-14 h-16 sm:w-16 sm:h-18 text-3xl shrink-0';
+  const slotGapClass =
+    density === 'regular'
+      ? 'gap-2.5 sm:gap-3.5'
+      : density === 'medium'
+        ? 'gap-1.5'
+        : 'gap-1';
+  const bankTileSizeClass =
+    density === 'dense'
+      ? 'w-8 h-10 text-lg shrink-0'
+      : density === 'regular'
+        ? 'w-13 h-14 sm:w-15 sm:h-16 text-2xl sm:text-3xl shrink-0'
+        : 'w-10 h-12 text-xl shrink-0';
+  const bankGapClass =
+    density === 'regular' ? 'gap-2.5 sm:gap-3' : density === 'medium' ? 'gap-1.5' : 'gap-1';
 
   const heartFlags = useMemo(() => {
     const flags: boolean[] = [];
@@ -218,7 +248,7 @@ function TileBuilderGameInner({
       </div>
 
       {/* Wooden Craft Table Stage */}
-      <div className="relative rounded-2xl border border-line bg-[#E6ECE1] p-6 sm:p-10 overflow-hidden">
+      <div className="relative rounded-2xl border border-line bg-[#E6ECE1] p-3 sm:p-10 overflow-hidden">
         <img
           src={woodenBlocksImg}
           alt="Maple craft mat background"
@@ -236,14 +266,17 @@ function TileBuilderGameInner({
 
           {/* Peek hint overlay banner */}
           {peeking && !solved && (
-            <div className="px-5 py-2 rounded-xl bg-surface border border-line shadow-sm font-reading font-bold text-2xl text-teal animate-pop-in">
+            <div
+              data-testid="peek-word"
+              className="px-5 py-2 rounded-xl bg-surface border border-line shadow-sm font-reading font-bold text-2xl text-teal animate-pop-in"
+            >
               {word.word}
             </div>
           )}
 
           {/* Elkonin Letter Slots */}
           <div
-            className={`flex flex-wrap items-end justify-center gap-2.5 sm:gap-3.5 ${
+            className={`flex flex-nowrap items-end justify-center ${slotGapClass} ${
               shakeBoard ? 'animate-shake-gentle' : ''
             }`}
           >
@@ -264,7 +297,7 @@ function TileBuilderGameInner({
                     disabled={!slotTile || solved}
                     style={solved ? { animationDelay: `${idx * 70}ms` } : undefined}
                     aria-label={slotTile ? `Remove letter ${slotTile.char}` : `Empty slot ${idx + 1}`}
-                    className={`w-14 h-16 sm:w-16 sm:h-18 rounded-xl font-reading font-bold text-3xl flex items-center justify-center transition-all duration-150 ${
+                    className={`${slotSizeClass} rounded-xl font-reading font-bold flex items-center justify-center transition-all duration-150 ${
                       solved
                         ? 'bg-surface text-teal border-2 border-teal wood-tile animate-hop-tile'
                         : slotTile
@@ -284,14 +317,14 @@ function TileBuilderGameInner({
           {/* Tile Bank or Solved Summary */}
           {!solved ? (
             <div className="flex flex-col items-center gap-4 w-full">
-              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <div className={`flex flex-wrap items-center justify-center ${bankGapClass}`}>
                 {tiles.map((tile) => (
                   <button
                     key={tile.id}
                     type="button"
                     disabled={tile.used}
                     onClick={() => placeTile(tile.id)}
-                    className={`w-13 h-14 sm:w-15 sm:h-16 rounded-xl font-reading font-bold text-2xl sm:text-3xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                    className={`${bankTileSizeClass} rounded-xl font-reading font-bold flex items-center justify-center transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                       tile.used
                         ? 'bg-well/50 text-ink-muted/25 border border-line/60 scale-95 cursor-default'
                         : 'bg-[#F9EFE0] text-ink border border-[#C9B390] wood-tile hover:-translate-y-0.5 cursor-pointer'

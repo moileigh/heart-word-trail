@@ -96,7 +96,7 @@ function SentenceBridgeGameInner({
         <p className="text-sm text-ink-muted">{feedback}</p>
       </div>
 
-      <div className="rounded-2xl border border-line bg-surface p-8 sm:p-12 flex flex-col items-center gap-9">
+      <div className="rounded-2xl border border-line bg-surface p-4 sm:p-12 flex flex-col items-center gap-6 sm:gap-9">
         {/* Storybook Sentence Bridge */}
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-4 text-2xl sm:text-4xl font-reading font-bold text-ink text-center leading-relaxed max-w-2xl">
           {before.trim() && <span>{before.trim()}</span>}
@@ -117,12 +117,19 @@ function SentenceBridgeGameInner({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 w-full max-w-2xl">
             {choices.map((candidate) => {
               const isWrong = wrongId === candidate.id;
+              const sizeClass =
+                candidate.word.length >= 9
+                  ? 'text-sm sm:text-xl px-1 py-2'
+                  : candidate.word.length >= 7
+                    ? 'text-base sm:text-2xl px-2 py-2.5'
+                    : 'text-2xl px-4 py-3.5';
               return (
                 <button
                   key={candidate.id}
                   type="button"
+                  data-testid="sentence-choice"
                   onClick={(e) => handleChoose(candidate, e)}
-                  className={`min-h-[68px] px-4 py-3.5 rounded-2xl font-reading font-bold text-2xl border-2 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal cursor-pointer ${
+                  className={`min-h-[68px] rounded-2xl font-reading font-bold border-2 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal cursor-pointer ${sizeClass} ${
                     isWrong
                       ? 'bg-heart-soft text-heart border-heart/50 animate-shake-gentle'
                       : 'bg-[#F5EFE2] text-ink border-[#C9B390] wood-tile hover:-translate-y-1 hover:border-teal'
