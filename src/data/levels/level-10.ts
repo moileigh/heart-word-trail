@@ -15,7 +15,7 @@ const level: WordLevelDefinition = {
         { text: 'o', isHeart: true, note: 'says the vowel sound in up' },
         { text: 'n', isHeart: false },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'Monday is the first day of the school week.',
@@ -33,7 +33,7 @@ const level: WordLevelDefinition = {
         { text: 'ue', isHeart: true, note: 'says the vowel sound in moon' },
         { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'Tuesday is our art day.',
@@ -54,7 +54,7 @@ const level: WordLevelDefinition = {
         { text: 'e', isHeart: true, note: 'is silent' },
         { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'We have art class on Wednesday.',
@@ -69,10 +69,10 @@ const level: WordLevelDefinition = {
       distractorGroups: ['nominal'],
       parts: [
         { text: 'Th', isHeart: false },
-        { text: 'ur', isHeart: true, note: 'says the vowel sound in her' },
+        { text: 'ur', isHeart: false },
         { text: 's', isHeart: true, note: 'says the sound at the start of zoo' },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'Thursday is our library day.',
@@ -88,9 +88,9 @@ const level: WordLevelDefinition = {
       parts: [
         { text: 'F', isHeart: false },
         { text: 'r', isHeart: false },
-        { text: 'i', isHeart: true, note: 'says the vowel sound in bike' },
+        { text: 'i', isHeart: false },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'Friday is my favorite day of the week.',
@@ -107,9 +107,9 @@ const level: WordLevelDefinition = {
         { text: 'S', isHeart: false },
         { text: 'a', isHeart: false },
         { text: 't', isHeart: false },
-        { text: 'ur', isHeart: true, note: 'says the vowel sound in her' },
+        { text: 'ur', isHeart: false },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'We visit the farmers market on Saturday.',
@@ -127,7 +127,7 @@ const level: WordLevelDefinition = {
         { text: 'u', isHeart: false },
         { text: 'n', isHeart: false },
         { text: 'd', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'Sunday is a quiet day at home.',
@@ -163,7 +163,7 @@ const level: WordLevelDefinition = {
         { text: 'F', isHeart: false },
         { text: 'e', isHeart: false },
         { text: 'b', isHeart: false },
-        { text: 'r', isHeart: false },
+        { text: 'r', isHeart: true, note: 'is silent' },
         { text: 'u', isHeart: true, note: 'says the vowel sound in use' },
         { text: 'ar', isHeart: true, note: 'says the vowel sound in hair' },
         { text: 'y', isHeart: true, note: 'says the vowel sound in me' },
@@ -181,7 +181,7 @@ const level: WordLevelDefinition = {
       distractorGroups: ['nominal'],
       parts: [
         { text: 'M', isHeart: false },
-        { text: 'ar', isHeart: true, note: 'says the vowel sound in car' },
+        { text: 'ar', isHeart: false },
         { text: 'ch', isHeart: false },
       ],
       sentences: [
@@ -215,7 +215,7 @@ const level: WordLevelDefinition = {
       distractorGroups: ['nominal'],
       parts: [
         { text: 'M', isHeart: false },
-        { text: 'ay', isHeart: true, note: 'says the vowel sound in cake' },
+        { text: 'ay', isHeart: false },
       ],
       sentences: [
         'May is a sunny spring month.',
@@ -230,9 +230,9 @@ const level: WordLevelDefinition = {
       distractorGroups: ['nominal'],
       parts: [
         { text: 'J', isHeart: false },
-        { text: 'u', isHeart: true, note: 'says the vowel sound in moon' },
+        { text: 'u', isHeart: false },
         { text: 'n', isHeart: false },
-        { text: 'e', isHeart: true, note: 'is silent' },
+        { text: 'e', isHeart: false },
       ],
       sentences: [
         'June brings warm summer days.',
@@ -249,7 +249,7 @@ const level: WordLevelDefinition = {
         { text: 'J', isHeart: false },
         { text: 'u', isHeart: true, note: 'says the vowel sound in moon' },
         { text: 'l', isHeart: false },
-        { text: 'y', isHeart: true, note: 'says the vowel sound in bike' },
+        { text: 'y', isHeart: false },
       ],
       sentences: [
         'We watch fireworks in July.',
@@ -263,9 +263,9 @@ const level: WordLevelDefinition = {
       word: 'August',
       distractorGroups: ['nominal'],
       parts: [
-        { text: 'Au', isHeart: true, note: 'says the vowel sound in saw' },
+        { text: 'Au', isHeart: false },
         { text: 'g', isHeart: false },
-        { text: 'u', isHeart: true, note: 'says the vowel sound in up' },
+        { text: 'u', isHeart: false },
         { text: 'st', isHeart: false },
       ],
       sentences: [
@@ -287,7 +287,7 @@ const level: WordLevelDefinition = {
         { text: 'e', isHeart: false },
         { text: 'm', isHeart: false },
         { text: 'b', isHeart: false },
-        { text: 'er', isHeart: true, note: 'says the vowel sound in her' },
+        { text: 'er', isHeart: false },
       ],
       sentences: [
         'School starts again in September.',
@@ -304,9 +304,9 @@ const level: WordLevelDefinition = {
         { text: 'O', isHeart: false },
         { text: 'c', isHeart: false },
         { text: 't', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says the vowel sound in go' },
+        { text: 'o', isHeart: false },
         { text: 'b', isHeart: false },
-        { text: 'er', isHeart: true, note: 'says the vowel sound in her' },
+        { text: 'er', isHeart: false },
       ],
       sentences: [
         'October brings bright orange pumpkins.',
@@ -321,12 +321,12 @@ const level: WordLevelDefinition = {
       distractorGroups: ['nominal'],
       parts: [
         { text: 'N', isHeart: false },
-        { text: 'o', isHeart: true, note: 'says the vowel sound in go' },
+        { text: 'o', isHeart: false },
         { text: 'v', isHeart: false },
         { text: 'e', isHeart: false },
         { text: 'm', isHeart: false },
         { text: 'b', isHeart: false },
-        { text: 'er', isHeart: true, note: 'says the vowel sound in her' },
+        { text: 'er', isHeart: false },
       ],
       sentences: [
         'November brings chilly winds and rain.',
@@ -341,12 +341,12 @@ const level: WordLevelDefinition = {
       distractorGroups: ['nominal'],
       parts: [
         { text: 'D', isHeart: false },
-        { text: 'e', isHeart: true, note: 'says the vowel sound in me' },
+        { text: 'e', isHeart: false },
         { text: 'c', isHeart: false },
         { text: 'e', isHeart: false },
         { text: 'm', isHeart: false },
         { text: 'b', isHeart: false },
-        { text: 'er', isHeart: true, note: 'says the vowel sound in her' },
+        { text: 'er', isHeart: false },
       ],
       sentences: [
         'December is full of twinkling lights.',
