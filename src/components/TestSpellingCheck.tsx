@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Volume2, HelpCircle, Delete, RotateCcw, Check } from 'lucide-react';
-import { Word, pickFreshSentence, shuffle } from '../data/words';
-import { playCorrect, playTileTap, playWrong, speakText } from '../utils/audio';
+import { Word, pickFreshSentence } from '../data/words';
+import { playCorrect, playWrong, speakText } from '../utils/audio';
+import { useLetterTiles } from '../hooks/useLetterTiles';
 
 interface TestSpellingCheckProps {
   word: Word;
@@ -9,69 +10,12 @@ interface TestSpellingCheckProps {
   onResult: (correct: boolean) => void;
 }
 
-interface TileItem {
-  id: string;
-  char: string;
-  used: boolean;
-}
-
-const DECOY_LETTERS = ['a', 'e', 'i', 'o', 's', 't', 'n', 'r', 'l', 'd', 'h', 'w'];
-
 export function TestSpellingCheck(props: TestSpellingCheckProps) {
   return <TestSpellingCheckInner key={props.word.id} {...props} />;
 }
 
 function TestSpellingCheckInner({ word, muted, onResult }: TestSpellingCheckProps) {
-  const letters = useMemo(() => word.word.toLowerCase().split(''), [word.word]);
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
-  const density =
-    letters.length >= 9
-      ? 'dense'
-      : letters.length >= 7
-        ? 'compact'
-        : letters.length >= 5
-          ? 'medium'
-          : 'regular';
-  const slotSizeClass =
-    density === 'dense'
-      ? 'w-6 h-9 text-lg shrink-0'
-      : density === 'compact'
-        ? 'w-7 h-10 text-xl shrink-0'
-        : density === 'medium'
-          ? 'w-9 h-12 text-2xl shrink-0'
-          : 'w-14 h-16 sm:w-16 sm:h-18 text-3xl shrink-0';
-  const slotGapClass =
-    density === 'regular'
-      ? 'gap-2.5 sm:gap-3.5'
-      : density === 'medium'
-        ? 'gap-1.5'
-        : 'gap-1';
-  const bankTileSizeClass =
-    density === 'dense'
-      ? 'w-8 h-10 text-lg shrink-0'
-      : density === 'regular'
-        ? 'w-13 h-14 sm:w-15 sm:h-16 text-2xl sm:text-3xl shrink-0'
-        : 'w-10 h-12 text-xl shrink-0';
-  const bankGapClass =
-    density === 'regular' ? 'gap-2.5 sm:gap-3' : density === 'medium' ? 'gap-1.5' : 'gap-1';
-
-  const makeInitialTiles = useCallback((): TileItem[] => {
-    const decoys = shuffle(DECOY_LETTERS.filter((c) => !letters.includes(c))).slice(
-      0,
-      letters.length <= 4 ? 2 : 3
-    );
-    const combined = [...letters, ...decoys];
-    return shuffle(combined).map((char, idx) => ({
-      id: `${word.id}-${char}-${idx}`,
-      char,
-      used: false,
-    }));
-  }, [letters, word.id]);
-
-  const [tiles, setTiles] = useState<TileItem[]>(() => makeInitialTiles());
-  const [placed, setPlaced] = useState<(TileItem | null)[]>(() =>
-    Array.from({ length: letters.length }, () => null)
-  );
   const [done, setDone] = useState(false);
   const [correct, setCorrect] = useState(false);
   const [feedback, setFeedback] = useState('Spell the word you hear. No peeking!');
@@ -82,9 +26,7 @@ function TestSpellingCheckInner({ word, muted, onResult }: TestSpellingCheckProp
   }, [word, muted]);
 
   const checkAttempt = useCallback(
-    (nextPlaced: (TileItem | null)[]) => {
-      if (nextPlaced.some((s) => s === null)) return;
-      const attempt = nextPlaced.map((s) => s!.char).join('');
+    (attempt: string) => {
       const isCorrect = attempt === word.word.toLowerCase();
       setDone(true);
       setCorrect(isCorrect);
@@ -100,80 +42,20 @@ function TestSpellingCheckInner({ word, muted, onResult }: TestSpellingCheckProp
     [muted, onResult, word.word]
   );
 
-  const placeTile = useCallback(
-    (tileId: string) => {
-      if (done) return;
-      const nextSlot = placed.findIndex((s) => s === null);
-      if (nextSlot === -1) return;
-      const tile = tiles.find((t) => t.id === tileId && !t.used);
-      if (!tile) return;
-
-      playTileTap(muted);
-      const nextTiles = tiles.map((t) => (t.id === tileId ? { ...t, used: true } : t));
-      const nextPlaced = [...placed];
-      nextPlaced[nextSlot] = { ...tile, used: true };
-      setTiles(nextTiles);
-      setPlaced(nextPlaced);
-      checkAttempt(nextPlaced);
+  const {
+    tiles,
+    placed,
+    tileStyle: {
+      slotSizeClass,
+      slotGapClass,
+      bankTileSizeClass,
+      bankGapClass,
     },
-    [checkAttempt, done, muted, placed, tiles]
-  );
-
-  const removeSlot = useCallback(
-    (slotIdx: number) => {
-      if (done) return;
-      const tile = placed[slotIdx];
-      if (!tile) return;
-      playTileTap(muted);
-      const nextPlaced = [...placed];
-      nextPlaced[slotIdx] = null;
-      const nextTiles = tiles.map((t) => (t.id === tile.id ? { ...t, used: false } : t));
-      setPlaced(nextPlaced);
-      setTiles(nextTiles);
-    },
-    [done, muted, placed, tiles]
-  );
-
-  const handleBackspace = useCallback(() => {
-    if (done) return;
-    let lastFilled = -1;
-    for (let i = placed.length - 1; i >= 0; i--) {
-      if (placed[i] !== null) {
-        lastFilled = i;
-        break;
-      }
-    }
-    if (lastFilled !== -1) removeSlot(lastFilled);
-  }, [done, placed, removeSlot]);
-
-  const handleClear = useCallback(() => {
-    if (done) return;
-    playTileTap(muted);
-    setPlaced(Array.from({ length: letters.length }, () => null));
-    setTiles((prev) => prev.map((t) => ({ ...t, used: false })));
-  }, [done, letters.length, muted]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (done) return;
-      if (e.key === 'Backspace') {
-        e.preventDefault();
-        handleBackspace();
-        return;
-      }
-      const key = e.key.toLowerCase();
-      if (/^[a-z]$/.test(key)) {
-        const match = tiles.find((t) => !t.used && t.char === key);
-        if (match) {
-          e.preventDefault();
-          placeTile(match.id);
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [done, handleBackspace, placeTile, tiles]);
+    placeTile,
+    removeSlot,
+    handleBackspace,
+    handleClear,
+  } = useLetterTiles({ word, muted, disabled: done, onComplete: checkAttempt });
 
   return (
     <div className="flex flex-col items-center gap-6 w-full">
