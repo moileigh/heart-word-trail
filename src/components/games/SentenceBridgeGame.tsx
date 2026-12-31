@@ -38,7 +38,7 @@ function SentenceBridgeGameInner({
   const [firstTry, setFirstTry] = useState(true);
   const [wrongId, setWrongId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('Choose the stepping stone word that completes the sentence.');
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout } = useSafeTimeout();
 
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
   const { before, after } = useMemo(

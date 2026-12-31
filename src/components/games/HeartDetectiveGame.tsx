@@ -25,7 +25,7 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
   const [solved, setSolved] = useState(false);
   const [firstTry, setFirstTry] = useState(true);
   const [shakeIdx, setShakeIdx] = useState<number | null>(null);
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout } = useSafeTimeout();
   const [feedback, setFeedback] = useState(() => {
     if (!hasHearts) {
       return 'Check each sound box. Does this word have any tricky hearts?';

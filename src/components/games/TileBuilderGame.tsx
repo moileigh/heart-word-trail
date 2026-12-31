@@ -35,7 +35,7 @@ function TileBuilderGameInner({
   const [shakeBoard, setShakeBoard] = useState(false);
   const [peeking, setPeeking] = useState(false);
   const [feedback, setFeedback] = useState('Build the word with wooden letter tiles or your keyboard.');
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout } = useSafeTimeout();
 
   const heartFlags = useMemo(() => {
     const flags: boolean[] = [];

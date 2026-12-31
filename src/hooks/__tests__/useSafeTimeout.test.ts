@@ -13,7 +13,7 @@ describe('useSafeTimeout', () => {
     const { result, unmount } = renderHook(() => useSafeTimeout());
 
     act(() => {
-      result.current(callback, 500);
+      result.current.scheduleTimeout(callback, 500);
     });
     unmount();
     act(() => {
@@ -29,10 +29,24 @@ describe('useSafeTimeout', () => {
     const { result } = renderHook(() => useSafeTimeout());
 
     act(() => {
-      result.current(callback, 250);
+      result.current.scheduleTimeout(callback, 250);
       vi.advanceTimersByTime(300);
     });
 
     expect(callback).toHaveBeenCalledTimes(1);
+  });
+
+  it('can explicitly clear all pending callbacks', () => {
+    vi.useFakeTimers();
+    const callback = vi.fn();
+    const { result } = renderHook(() => useSafeTimeout());
+
+    act(() => {
+      result.current.scheduleTimeout(callback, 500);
+      result.current.clearTimeouts();
+      vi.advanceTimersByTime(600);
+    });
+
+    expect(callback).not.toHaveBeenCalled();
   });
 });

@@ -147,18 +147,25 @@ function TestSpellingCheckInner({ word, muted, onResult }: TestSpellingCheckProp
             </button>
           </div>
         </div>
-      ) : (
-        <div
-          className={`inline-flex items-center gap-1.5 text-sm font-semibold animate-pop-in ${
-            correct ? 'text-teal' : 'text-heart'
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          {correct && <Check size={17} />}
-          {feedback}
-        </div>
-      )}
+      ) : null}
+      <div
+        className={
+          done
+            ? `inline-flex items-center gap-1.5 text-sm font-semibold animate-pop-in ${
+                correct ? 'text-teal' : 'text-heart'
+              }`
+            : 'sr-only'
+        }
+        role="status"
+        aria-live="polite"
+      >
+        {done && (
+          <>
+            {correct && <Check size={17} />}
+            {feedback}
+          </>
+        )}
+      </div>
     </div>
   );
 }

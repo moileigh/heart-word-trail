@@ -45,7 +45,7 @@ function BubblePopGameInner({
   const [showSentence, setShowSentence] = useState(false);
   const [feedback, setFeedback] = useState<string>('Listen to the word, then pop the matching bubble.');
   const fieldRef = useRef<HTMLDivElement | null>(null);
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout } = useSafeTimeout();
 
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
   const options = useMemo(() => {

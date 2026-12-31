@@ -29,7 +29,7 @@ export function QuickCheckGame({
   const [locked, setLocked] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [lastOutcome, setLastOutcome] = useState<'correct' | 'practice' | null>(null);
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout, clearTimeouts } = useSafeTimeout();
 
   const currentWord = words[index];
   const activeSentence = useMemo(
@@ -60,6 +60,7 @@ export function QuickCheckGame({
     setResults((prev) => [...prev, correct ? 'correct' : 'practice']);
     setLastOutcome(correct ? 'correct' : 'practice');
 
+    clearTimeouts();
     scheduleTimeout(() => {
       if (index + 1 < words.length) {
         setLocked(false);
@@ -226,12 +227,8 @@ export function QuickCheckGame({
         </div>
 
         {/* Stress-free skip / feedback */}
-        <div
-          className="min-h-[34px] flex items-center justify-center"
-          role="status"
-          aria-live="polite"
-        >
-          {!locked ? (
+        <div className="min-h-[34px] flex items-center justify-center">
+          {!locked && (
             <button
               type="button"
               onClick={handleNotSure}
@@ -239,17 +236,31 @@ export function QuickCheckGame({
             >
               Not sure yet — teach me this word
             </button>
-          ) : lastOutcome === 'correct' ? (
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal animate-pop-in">
-              <Check size={17} />
-              You know &ldquo;{currentWord.word}&rdquo;!
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-heart animate-pop-in">
-              <Sparkles size={16} />
-              We will teach &ldquo;{currentWord.word}&rdquo; next!
-            </span>
           )}
+          <span
+            role="status"
+            aria-live="polite"
+            className={
+              locked
+                ? `inline-flex items-center gap-1.5 text-sm font-semibold animate-pop-in ${
+                    lastOutcome === 'correct' ? 'text-teal' : 'text-heart'
+                  }`
+                : 'sr-only'
+            }
+          >
+            {locked &&
+              (lastOutcome === 'correct' ? (
+                <>
+                  <Check size={17} />
+                  You know &ldquo;{currentWord.word}&rdquo;!
+                </>
+              ) : (
+                <>
+                  <Sparkles size={16} />
+                  We will teach &ldquo;{currentWord.word}&rdquo; next!
+                </>
+              ))}
+          </span>
         </div>
       </div>
     </div>

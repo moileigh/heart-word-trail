@@ -31,7 +31,7 @@ export function PlayerCodeModal({
   const [copied, setCopied] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [profilesVersion, setProfilesVersion] = useState(0);
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout } = useSafeTimeout();
 
   const saveCode = useMemo(() => encodeSaveCode(progress), [progress]);
   const saveCodeWords = useMemo(() => saveCode.split('-'), [saveCode]);

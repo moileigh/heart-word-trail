@@ -16,7 +16,7 @@ export function StickerRevealPanel({
   onAllOpened,
 }: StickerRevealPanelProps) {
   const [revealedIds, setRevealedIds] = useState<string[]>([]);
-  const scheduleTimeout = useSafeTimeout();
+  const { scheduleTimeout } = useSafeTimeout();
 
   const handleOpen = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
     if (revealedIds.includes(id)) return;

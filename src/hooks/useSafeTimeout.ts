@@ -7,16 +7,16 @@ import { useCallback, useEffect, useRef } from 'react';
 export function useSafeTimeout() {
   const timeoutIds = useRef<number[]>([]);
 
-  useEffect(() => {
-    return () => {
-      for (const id of timeoutIds.current) {
-        window.clearTimeout(id);
-      }
-      timeoutIds.current = [];
-    };
+  const clearTimeouts = useCallback(() => {
+    for (const id of timeoutIds.current) {
+      window.clearTimeout(id);
+    }
+    timeoutIds.current = [];
   }, []);
 
-  return useCallback((callback: () => void, delay: number) => {
+  useEffect(() => clearTimeouts, [clearTimeouts]);
+
+  const scheduleTimeout = useCallback((callback: () => void, delay: number) => {
     const id = window.setTimeout(() => {
       timeoutIds.current = timeoutIds.current.filter((existing) => existing !== id);
       callback();
@@ -24,4 +24,6 @@ export function useSafeTimeout() {
     timeoutIds.current.push(id);
     return id;
   }, []);
+
+  return { scheduleTimeout, clearTimeouts };
 }
