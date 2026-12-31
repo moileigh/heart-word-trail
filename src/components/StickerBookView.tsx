@@ -1,6 +1,12 @@
 import { useState } from 'react';
-import { Lock, Check, RotateCcw, Gift, Sparkles } from 'lucide-react';
-import { MASTERY_STARS, PlayerProgress, STICKERS, StickerDef } from '../data/stickers';
+import { Award, Lock, Check, RotateCcw, Gift, Sparkles } from 'lucide-react';
+import {
+  MASTERY_STARS,
+  PlayerProgress,
+  STICKERS,
+  StickerDef,
+  getGameCompletionStatus,
+} from '../data/stickers';
 import { StickerArt } from './StickerArt';
 import { stickerAlbumImg } from '../assets/images';
 
@@ -10,6 +16,7 @@ interface StickerBookViewProps {
   progress: PlayerProgress;
   onResetProgress: () => void;
   onRevealSticker: (id: string, originX: number, originY: number) => void;
+  onOpenCertificate?: () => void;
 }
 
 interface StickerCardProps {
@@ -196,9 +203,11 @@ export function StickerBookView({
   progress,
   onResetProgress,
   onRevealSticker,
+  onOpenCertificate,
 }: StickerBookViewProps) {
   const [filter, setFilter] = useState<AlbumFilter>('all');
 
+  const completion = getGameCompletionStatus(progress);
   const masteredCount = Object.values(progress.wordsMastered).filter(
     (w) => w.stars >= MASTERY_STARS,
   ).length;
@@ -312,8 +321,43 @@ export function StickerBookView({
             <span aria-hidden="true" className="text-ink-muted/40">·</span>
             <span>{masteredCount} words mastered</span>
           </div>
+          {!completion.complete && (
+            <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted tabular-nums">
+              <Award size={14} className="text-amber shrink-0" />
+              <span>
+                Printable certificate unlocks at {completion.wordsTotal}/{completion.wordsTotal} words at 5★ ({completion.wordsMastered} done) and {completion.stickersTotal}/{completion.stickersTotal} stickers ({completion.stickersCollected} earned).
+              </span>
+            </p>
+          )}
         </div>
       </div>
+
+      {/* Printable Certificate Banner (Unlocked) */}
+      {completion.complete && onOpenCertificate && (
+        <section className="rounded-2xl border-2 sticker-grand-shiny p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="relative z-10 flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-surface/90 border border-amber/40 text-amber flex items-center justify-center shrink-0">
+              <Award size={26} />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-lg sm:text-xl text-ink">
+                You mastered the entire trail!
+              </h2>
+              <p className="text-sm text-ink-muted">
+                All {completion.wordsTotal} Heart Words at 5★ and all {completion.stickersTotal} stickers collected. Your printable certificate is ready.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenCertificate}
+            className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Award size={17} />
+            View &amp; Print Certificate
+          </button>
+        </section>
+      )}
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">

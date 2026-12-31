@@ -47,7 +47,7 @@ export function AppHeader({
   return (
     <>
       {/* Top Bar Contract: exactly 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs border-b border-line">
+      <header className="print:hidden sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs border-b border-line">
         <div className="max-w-[1160px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -102,7 +102,7 @@ export function AppHeader({
       {/* Mobile compact nav row */}
       <nav
         aria-label="Mobile"
-        className="md:hidden border-b border-line bg-canvas px-4 py-2 flex items-center justify-around text-sm font-medium text-ink-muted"
+        className="print:hidden md:hidden border-b border-line bg-canvas px-4 py-2 flex items-center justify-around text-sm font-medium text-ink-muted"
       >
         {items.map((item) => (
           <button

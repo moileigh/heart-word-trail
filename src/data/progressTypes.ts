@@ -8,7 +8,8 @@ export type RoundStageId =
   | 'bubble-pop'
   | 'heart-detective'
   | 'tile-builder'
-  | 'sentence-bridge';
+  | 'sentence-bridge'
+  | 'spelling-check';
 
 export const MASTERY_STARS = 5;
 export const UNLOCK_NEXT_STARS = 2;
@@ -45,6 +46,7 @@ export interface ActiveFullRound {
   knownIds: string[];
   teachIds: string[]; // missed words (or highlighted words) taught first
   focusIds: string[]; // longer mixed list (missed + other sight words) played in all 4 mini-games
+  spellingCheckIds?: string[]; // 4★/5★ words recognized in Test, checked by no-Peek spelling at the end
   stageWordIndex: number;
 }
 

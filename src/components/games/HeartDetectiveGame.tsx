@@ -19,20 +19,25 @@ export function HeartDetectiveGame(props: GameProps) {
 
 function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'Next Word' }: GameProps) {
   const totalHeartsNeeded = word.parts.filter((p) => p.isHeart).length;
+  const hasHearts = totalHeartsNeeded > 0;
   const [selected, setSelected] = useState<number[]>([]);
   const [solved, setSolved] = useState(false);
   const [firstTry, setFirstTry] = useState(true);
   const [shakeIdx, setShakeIdx] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState(() =>
-    totalHeartsNeeded === 1
+  const [feedback, setFeedback] = useState(() => {
+    if (!hasHearts) {
+      return 'Check each sound box. Does this word have any tricky hearts?';
+    }
+    return totalHeartsNeeded === 1
       ? 'Find 1 tricky letter box that breaks the sound rule!'
-      : `Find ${totalHeartsNeeded} tricky letter boxes that break the sound rule!`
-  );
+      : `Find ${totalHeartsNeeded} tricky letter boxes that break the sound rule!`;
+  });
 
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
 
-  const directionsText =
-    totalHeartsNeeded === 1
+  const directionsText = !hasHearts
+    ? 'Tap Hear Word to listen. Say the sound for each box. If every box makes its normal sound, tap No Tricky Hearts!'
+    : totalHeartsNeeded === 1
       ? 'Tap Hear Word to listen. Say each letter sound. Then tap the 1 tricky box that does not make its normal sound to put a red heart on it!'
       : `Tap Hear Word to listen. Say each letter sound. Then tap the ${totalHeartsNeeded} tricky boxes that do not make their normal sound to put red hearts on them!`;
 
@@ -47,6 +52,14 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
     const rect = e.currentTarget.getBoundingClientRect();
     const ox = (rect.left + rect.width / 2) / window.innerWidth;
     const oy = (rect.top + rect.height / 2) / window.innerHeight;
+
+    if (!hasHearts) {
+      setSelected((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+      setFeedback(`"${part.text}" makes its normal sound!`);
+      playTileTap(muted);
+      speakText(part.text, muted, 0.82);
+      return;
+    }
 
     if (part.isHeart) {
       const next = [...selected, idx];
@@ -71,6 +84,19 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
     }
   };
 
+  const handleNoHearts = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (solved || hasHearts) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ox = (rect.left + rect.width / 2) / window.innerWidth;
+    const oy = (rect.top + rect.height / 2) / window.innerHeight;
+    setSelected(word.parts.map((_, idx) => idx));
+    setSolved(true);
+    setFeedback('Great detective work! Every box follows its normal sound!');
+    playCorrect(muted);
+    onResult(word, firstTry, ox, oy);
+    window.setTimeout(() => speakText(`${word.word}. ${word.tip}`, muted, 0.88), 260);
+  };
+
   return (
     <div className="flex flex-col gap-5 animate-slide-up">
       {/* Clear 2nd-grade Directions Card */}
@@ -83,16 +109,22 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
           <ol className="text-sm text-ink leading-relaxed list-decimal list-inside space-y-0.5">
             <li>Tap <strong>Hear Word</strong> and listen carefully.</li>
             <li>Say the sound for each box below.</li>
-            <li>
-              Tap the{' '}
-              <strong>
-                {totalHeartsNeeded === 1
-                  ? '1 tricky box'
-                  : `${totalHeartsNeeded} tricky boxes`}
-              </strong>{' '}
-              that {totalHeartsNeeded === 1 ? 'does' : 'do'} <strong>not</strong> make{' '}
-              {totalHeartsNeeded === 1 ? 'its' : 'their'} normal sound.
-            </li>
+            {hasHearts ? (
+              <li>
+                Tap the{' '}
+                <strong>
+                  {totalHeartsNeeded === 1
+                    ? '1 tricky box'
+                    : `${totalHeartsNeeded} tricky boxes`}
+                </strong>{' '}
+                that {totalHeartsNeeded === 1 ? 'does' : 'do'} <strong>not</strong> make{' '}
+                {totalHeartsNeeded === 1 ? 'its' : 'their'} normal sound.
+              </li>
+            ) : (
+              <li>
+                If every box makes its normal sound, tap <strong>No Tricky Hearts!</strong>
+              </li>
+            )}
           </ol>
         </div>
         <button
@@ -116,7 +148,11 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
             Hear Word
           </button>
           <span className="text-sm font-medium text-ink-muted tabular-nums">
-            Hearts found: {selected.length} / {totalHeartsNeeded}
+            {hasHearts
+              ? `Hearts found: ${selected.length} / ${totalHeartsNeeded}`
+              : solved
+                ? 'No tricky hearts needed'
+                : `Checked: ${selected.length} / ${word.parts.length}`}
           </span>
         </div>
         <p className="text-sm font-medium text-ink">{feedback}</p>
@@ -130,16 +166,23 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
         {/* Sound Part Cards */}
         <div className="flex flex-wrap items-end justify-center gap-3 sm:gap-5">
           {word.parts.map((part, idx) => {
-            const found = selected.includes(idx);
+            const isSelected = selected.includes(idx);
+            const foundHeart = isSelected && part.isHeart;
+            const checkedRegular = isSelected && !hasHearts;
             const shaking = shakeIdx === idx;
             return (
               <div key={`${part.text}-${idx}`} className="flex flex-col items-center gap-2">
                 <div className="h-10 flex items-center justify-center">
-                  {found ? (
+                  {foundHeart ? (
                     <Heart
                       size={32}
                       className="text-heart fill-heart animate-heart-stamp"
                       aria-label="tricky heart stamped"
+                    />
+                  ) : checkedRegular ? (
+                    <span
+                      className="w-3.5 h-3.5 rounded-full bg-teal animate-pop-in"
+                      aria-label="regular sound checked"
                     />
                   ) : (
                     <span className="w-8 h-8 rounded-full border-2 border-dashed border-line flex items-center justify-center text-xs text-ink-muted/70">
@@ -152,28 +195,49 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
                   disabled={solved}
                   onClick={(e) => handleTap(idx, e)}
                   className={`min-w-[84px] min-h-[84px] sm:min-w-[100px] px-5 py-5 rounded-2xl font-reading font-bold text-4xl sm:text-5xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heart ${
-                    found
+                    foundHeart
                       ? 'bg-heart-soft text-heart border-2 border-heart/50 wood-tile-heart'
-                      : shaking
-                        ? 'bg-well text-ink border-2 border-ink-muted/40 animate-shake-gentle'
-                        : 'bg-well/75 text-ink border-2 border-line wood-tile hover:-translate-y-1 hover:border-heart/45 cursor-pointer'
+                      : checkedRegular
+                        ? 'bg-teal-soft/80 text-teal border-2 border-teal/50 wood-tile'
+                        : shaking
+                          ? 'bg-well text-ink border-2 border-ink-muted/40 animate-shake-gentle'
+                          : 'bg-well/75 text-ink border-2 border-line wood-tile hover:-translate-y-1 hover:border-heart/45 cursor-pointer'
                   }`}
                 >
                   {part.text}
                 </button>
-                <div className="h-5 text-xs font-medium text-heart text-center">
-                  {found && part.note ? part.note : !solved ? 'Tap if tricky' : ''}
+                <div className={`h-5 text-xs font-medium text-center ${checkedRegular ? 'text-teal' : 'text-heart'}`}>
+                  {foundHeart && part.note
+                    ? part.note
+                    : checkedRegular
+                      ? 'regular sound'
+                      : !solved
+                        ? hasHearts
+                          ? 'Tap if tricky'
+                          : 'Tap to check'
+                        : ''}
                 </div>
               </div>
             );
           })}
         </div>
 
+        {!solved && !hasHearts && (
+          <button
+            type="button"
+            onClick={handleNoHearts}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            <Check size={17} />
+            No Tricky Hearts!
+          </button>
+        )}
+
         {solved && (
           <div className="bg-teal-soft/55 border border-teal/25 rounded-2xl px-6 py-5 flex flex-col items-center gap-3 text-center max-w-md w-full animate-pop-in">
             <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal">
               <Check size={17} />
-              Heart Word Mapped!
+              {hasHearts ? 'Heart Word Mapped!' : 'Every Sound Plays Fair!'}
             </div>
             <p className="text-sm text-ink">{word.tip}</p>
             <button

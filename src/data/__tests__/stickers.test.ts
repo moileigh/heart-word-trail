@@ -12,6 +12,7 @@ import {
   defaultProgress,
   encodeSaveCode,
   findNextActiveSet,
+  getGameCompletionStatus,
   getLevelUnlockProgress,
   getLevelUnlockRequirement,
   getUnlockedLevelIndex,
@@ -549,6 +550,49 @@ describe('sticker catalog', () => {
     expect(grand!.getProgress(allDone)).toMatchObject({
       current: HEART_WORDS.length,
       target: HEART_WORDS.length,
+    });
+  });
+
+  it('marks the game complete only when all built-in words are 5★ and all stickers are unlocked', () => {
+    const fresh = defaultProgress('Ada');
+    expect(getGameCompletionStatus(fresh)).toEqual({
+      wordsMastered: 0,
+      wordsTotal: HEART_WORDS.length,
+      stickersCollected: 0,
+      stickersTotal: STICKERS.length,
+      complete: false,
+    });
+
+    const allStickerIds = STICKERS.map((s) => s.id);
+    const missingOneSticker: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      wordsMastered: teachAll(HEART_WORDS, MASTERY_STARS),
+      unlockedStickers: allStickerIds.slice(0, -1),
+    };
+    expect(getGameCompletionStatus(missingOneSticker).complete).toBe(false);
+
+    const missingOneWord: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      wordsMastered: {
+        ...teachAll(HEART_WORDS, MASTERY_STARS),
+        [HEART_WORDS[0].id]: { attempts: 4, correct: 4, stars: 4, box: 4 },
+      },
+      unlockedStickers: allStickerIds,
+    };
+    expect(getGameCompletionStatus(missingOneWord).complete).toBe(false);
+
+    const completeWithCustomWord: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      customWords: [buildCustomWord('magic', 'We saw magic.', [4])],
+      wordsMastered: teachAll(HEART_WORDS, MASTERY_STARS),
+      unlockedStickers: allStickerIds,
+    };
+    expect(getGameCompletionStatus(completeWithCustomWord)).toEqual({
+      wordsMastered: HEART_WORDS.length,
+      wordsTotal: HEART_WORDS.length,
+      stickersCollected: STICKERS.length,
+      stickersTotal: STICKERS.length,
+      complete: true,
     });
   });
 });

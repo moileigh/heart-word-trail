@@ -14,6 +14,7 @@ export const FULL_ROUND_STAGES: { id: RoundStageId; label: string }[] = [
   { id: 'heart-detective', label: 'Heart Detective' },
   { id: 'tile-builder', label: 'Tile Builder' },
   { id: 'sentence-bridge', label: 'Sentence Bridge' },
+  { id: 'spelling-check', label: 'Spelling Check' },
 ];
 
 export const MINI_GAMES: {

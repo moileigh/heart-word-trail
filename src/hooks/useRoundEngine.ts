@@ -10,6 +10,7 @@ import {
   createFullRoundStart,
   finishFreePlayRound,
   getSetTitle,
+  recordSpellingCheckAnswer,
 } from '../data/roundFlow';
 import { playVictory, stopSpeech } from '../utils/audio';
 
@@ -44,6 +45,10 @@ export function useRoundEngine({
   const [roundFirstTryCount, setRoundFirstTryCount] = useState(0);
   const [roundTotalChecks, setRoundTotalChecks] = useState(0);
   const [summaryStickerIds, setSummaryStickerIds] = useState<string[]>([]);
+  const [spellingCheckAnswered, setSpellingCheckAnswered] = useState<{
+    wordId: string;
+    correct: boolean;
+  } | null>(null);
 
   // Free-play standalone round state
   const [activeGame, setActiveGame] = useState<MiniGameId>('bubble-pop');
@@ -73,8 +78,19 @@ export function useRoundEngine({
       .filter((word): word is Word => Boolean(word));
   }, [activeRound, wordById]);
 
+  const spellingCheckWordsList = useMemo(() => {
+    if (!activeRound?.spellingCheckIds) return [];
+    return activeRound.spellingCheckIds
+      .map((id) => wordById.get(id))
+      .filter((word): word is Word => Boolean(word));
+  }, [activeRound, wordById]);
+
   const activeStageWordList =
-    activeRound?.stage === 'teach' ? teachWordsList : focusWordsList;
+    activeRound?.stage === 'teach'
+      ? teachWordsList
+      : activeRound?.stage === 'spelling-check'
+        ? spellingCheckWordsList
+        : focusWordsList;
 
   const currentFocusWord =
     activeRound && activeStageWordList[activeRound.stageWordIndex]
@@ -102,6 +118,7 @@ export function useRoundEngine({
     setRoundFirstTryCount(0);
     setRoundTotalChecks(0);
     setSummaryStickerIds([]);
+    setSpellingCheckAnswered(null);
   }, []);
 
   const startFullRound = useCallback(
@@ -122,6 +139,7 @@ export function useRoundEngine({
       setRoundFirstTryCount(0);
       setRoundTotalChecks(0);
       setSummaryStickerIds([]);
+      setSpellingCheckAnswered(null);
       setProgress((prev) => ({ ...prev, activeRound: round }));
       setView('full-round');
     },
@@ -154,9 +172,29 @@ export function useRoundEngine({
     [progress, selectedSet, setProgress, setView, triggerBurst],
   );
 
+  const handleSpellingCheckResult = useCallback(
+    (word: Word, correct: boolean) => {
+      const { nextProgress, masteryStarsEarned } = recordSpellingCheckAnswer({
+        progress,
+        word,
+        correct,
+      });
+      setProgress(nextProgress);
+      setSpellingCheckAnswered({ wordId: word.id, correct });
+      if (masteryStarsEarned > 0) {
+        setRoundStars((s) => s + masteryStarsEarned);
+      }
+      if (correct) {
+        triggerBurst('micro', 0.5, 0.45);
+      }
+    },
+    [progress, setProgress, triggerBurst],
+  );
+
   const advanceFullRoundStep = useCallback(() => {
     if (!activeRound) return;
     stopSpeech();
+    setSpellingCheckAnswered(null);
 
     const { nextProgress, completedRound, pendingStickerIds } = advanceFullRound({
       progress,
@@ -262,11 +300,14 @@ export function useRoundEngine({
     currentWord: roundWords[wordIndex],
     teachWordsList,
     focusWordsList,
+    spellingCheckWordsList,
+    spellingCheckAnswered,
     activeStageWordList,
     currentFocusWord,
     fullRoundDistractorPool,
     startFullRound,
     handleTestComplete,
+    handleSpellingCheckResult,
     advanceFullRoundStep,
     startRound,
     handleWordResult,

@@ -32,6 +32,32 @@ const totalWordsInLevel = (setId: string) =>
 const masteredBuiltInCount = (p: PlayerProgress) =>
   HEART_WORDS.filter((w) => (p.wordsMastered[w.id]?.stars || 0) >= MASTERY_STARS).length;
 
+export interface GameCompletionStatus {
+  wordsMastered: number;
+  wordsTotal: number;
+  stickersCollected: number;
+  stickersTotal: number;
+  complete: boolean;
+}
+
+export function getGameCompletionStatus(p: PlayerProgress): GameCompletionStatus {
+  const wordsTotal = HEART_WORDS.length;
+  const wordsMastered = masteredBuiltInCount(p);
+  const stickersTotal = STICKERS.length;
+  const stickersCollected = STICKERS.filter((s) => p.unlockedStickers.includes(s.id)).length;
+  return {
+    wordsMastered,
+    wordsTotal,
+    stickersCollected,
+    stickersTotal,
+    complete:
+      wordsTotal > 0 &&
+      stickersTotal > 0 &&
+      wordsMastered >= wordsTotal &&
+      stickersCollected >= stickersTotal,
+  };
+}
+
 const roundsSticker = (id: string, name: string, target: number): StickerDef => ({
   id,
   name,

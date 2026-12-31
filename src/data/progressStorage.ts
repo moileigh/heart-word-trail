@@ -67,6 +67,9 @@ export function normalizeProgress(parsed: Partial<PlayerProgress> | null | undef
               ? activeRaw.focusIds
               : [],
           focusIds: Array.isArray(activeRaw.focusIds) ? activeRaw.focusIds : [],
+          spellingCheckIds: Array.isArray(activeRaw.spellingCheckIds)
+            ? activeRaw.spellingCheckIds
+            : [],
           stageWordIndex: typeof activeRaw.stageWordIndex === 'number' ? activeRaw.stageWordIndex : 0,
         }
       : null;

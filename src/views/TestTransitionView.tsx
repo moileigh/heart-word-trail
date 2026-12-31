@@ -8,6 +8,7 @@ interface TestTransitionViewProps {
   testMissed: Word[];
   teachWordsList: Word[];
   focusWordsList: Word[];
+  spellingCheckCount?: number;
   onContinue: () => void;
 }
 
@@ -16,6 +17,7 @@ export function TestTransitionView({
   testMissed,
   teachWordsList,
   focusWordsList,
+  spellingCheckCount = 0,
   onContinue,
 }: TestTransitionViewProps) {
   return (
@@ -78,6 +80,12 @@ export function TestTransitionView({
                       ? `We picked ${teachWordsList.length} non-mastered ${teachWordsList.length === 1 ? 'word' : 'words'} to practice, then fresh words rotate across every mini-game.`
                       : `We will teach ${teachWordsList.length} tricky ${teachWordsList.length === 1 ? 'word' : 'words'} first, then rotate fresh sight words across all 4 mini-games.`}
                 </p>
+                {spellingCheckCount > 0 && (
+                  <p className="text-xs font-medium text-amber">
+                    Plus {spellingCheckCount} quick no-peek spelling{' '}
+                    {spellingCheckCount === 1 ? 'check' : 'checks'} at the end!
+                  </p>
+                )}
               </div>
             </div>
 

@@ -1,5 +1,11 @@
-import { ArrowRight, Gift, Heart, KeyRound, User, Volume2, VolumeX } from 'lucide-react';
-import { STICKERS, PlayerProgress, ActiveFullRound, MiniGameId } from '../data/stickers';
+import { ArrowRight, Award, Gift, Heart, KeyRound, User, Volume2, VolumeX } from 'lucide-react';
+import {
+  STICKERS,
+  PlayerProgress,
+  ActiveFullRound,
+  MiniGameId,
+  getGameCompletionStatus,
+} from '../data/stickers';
 import { Word } from '../data/words';
 import { FULL_ROUND_STAGES, MINI_GAMES } from '../gameConfig';
 import { heroWordTrailImg, mascotOwlImg } from '../assets/images';
@@ -12,6 +18,7 @@ interface HomeViewProps {
   curRoundStageIdx: number;
   onStartFullRound: () => void;
   onOpenStickers: () => void;
+  onOpenCertificate?: () => void;
   onResumeFullRound: () => void;
   onClearActiveRound: () => void;
   onSwitchStudent: () => void;
@@ -29,6 +36,7 @@ export function HomeView({
   curRoundStageIdx,
   onStartFullRound,
   onOpenStickers,
+  onOpenCertificate,
   onResumeFullRound,
   onClearActiveRound,
   onSwitchStudent,
@@ -37,6 +45,8 @@ export function HomeView({
   onToggleMuted,
   onStartGame,
 }: HomeViewProps) {
+  const completion = getGameCompletionStatus(progress);
+
   return (
           <div className="flex flex-col gap-10 animate-slide-up">
             {/* Hero Section */}
@@ -71,7 +81,7 @@ export function HomeView({
                   Play a full round and unlock mystery stickers.
                 </h1>
                 <p className="text-base text-ink-muted max-w-md leading-relaxed">
-                  Every round runs all 6 games in order: Test, Teach New Words, Bubble Pop, Heart Detective, Tile Builder, and Sentence Bridge. The Test earns mastery stars; the games are practice.
+                  Every round starts easy with listening, teaches new words, practices all 4 games, and finishes with a quick spelling check for 4★ and 5★ words.
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-4">
                   <button
@@ -92,6 +102,33 @@ export function HomeView({
                 </div>
               </div>
             </section>
+
+            {/* Printable Certificate Banner (Game Complete) */}
+            {completion.complete && onOpenCertificate && (
+              <section className="rounded-2xl border-2 sticker-grand-shiny p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="relative z-10 flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-surface/90 border border-amber/40 text-amber flex items-center justify-center shrink-0">
+                    <Award size={26} />
+                  </div>
+                  <div>
+                    <h2 className="font-display font-bold text-lg text-ink">
+                      Trail Complete! Print your certificate
+                    </h2>
+                    <p className="text-sm text-ink-muted">
+                      You mastered all {completion.wordsTotal} Heart Words at 5★ and collected all {completion.stickersTotal} stickers!
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenCertificate}
+                  className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Award size={16} />
+                  Print Certificate
+                </button>
+              </section>
+            )}
 
             {/* Unopened Mystery Sticker Alert */}
             {progress.pendingRevealIds.length > 0 && (
@@ -127,7 +164,7 @@ export function HomeView({
               <section className="rounded-2xl border border-teal/35 bg-teal-soft/45 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-medium text-teal tabular-nums">
-                    {activeRound.setTitle} · Step {curRoundStageIdx + 1} of 6 ({FULL_ROUND_STAGES[curRoundStageIdx].label})
+                    {activeRound.setTitle} · Step {curRoundStageIdx + 1} of {FULL_ROUND_STAGES.length} ({FULL_ROUND_STAGES[curRoundStageIdx].label})
                   </p>
                   <h2 className="font-display font-bold text-lg text-ink">
                     Continue your round in progress
@@ -212,10 +249,10 @@ export function HomeView({
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="font-display text-2xl font-bold text-ink">
-                    One round plays all 6 games in order
+                    Start easy, then build up to spelling
                   </h2>
                   <p className="text-sm text-ink-muted mt-1">
-                    Missed words from the Test are taught first, then practiced in every game before you reveal new stickers.
+                    Missed words are taught first and practiced across every game. Words at 4★ or 5★ get a quick no-peek spelling check at the end before stickers unlock.
                   </p>
                 </div>
                 <button
@@ -227,7 +264,7 @@ export function HomeView({
                   <ArrowRight size={16} />
                 </button>
               </div>
-              <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 border-t border-line pt-5">
+              <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 border-t border-line pt-5">
                 {FULL_ROUND_STAGES.map((stage, idx) => (
                   <li
                     key={stage.id}

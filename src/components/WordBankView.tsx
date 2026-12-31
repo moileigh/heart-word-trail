@@ -423,7 +423,11 @@ export function WordBankView({
                   {w.word}
                 </div>
                 <div className="text-xs text-heart text-center">
-                  {w.parts.filter((p) => p.isHeart).map((p) => p.text).join(' · ')}
+                  {w.parts.some((p) => p.isHeart) ? (
+                    w.parts.filter((p) => p.isHeart).map((p) => p.text).join(' · ')
+                  ) : (
+                    <span className="text-teal">regular sounds</span>
+                  )}
                 </div>
               </button>
             );

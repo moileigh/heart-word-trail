@@ -2,43 +2,27 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { HEART_WORDS } from '../../data/words';
-import { defaultProgress, PlayerProgress } from '../../data/stickers';
 import { QuickCheckGame } from '../QuickCheckGame';
 import { TestSpellingCheck } from '../TestSpellingCheck';
 
 const theWord = HEART_WORDS.find((word) => word.word === 'the')!;
 
 describe('QuickCheckGame', () => {
-  it('uses the no-Peek spelling check for 4★ words', () => {
-    const progress: PlayerProgress = {
-      ...defaultProgress('Ada'),
-      wordsMastered: {
-        [theWord.id]: {
-          attempts: 4,
-          correct: 4,
-          stars: 4,
-          box: 4,
-          lastSeenRound: 0,
-          dueAfterRound: 0,
-        },
-      },
-    };
-
+  it('uses easy multiple-choice recognition instead of spelling in the Test stage', () => {
     render(
       <QuickCheckGame
         words={[theWord]}
         allPool={HEART_WORDS}
         setTitle="Early Trail"
         muted
-        wordsMastered={progress.wordsMastered}
         onComplete={vi.fn()}
         onExit={vi.fn()}
       />,
     );
 
-    expect(screen.getByText('Spelling Check')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /peek/i })).not.toBeInTheDocument();
-    expect(screen.queryByText(/not sure yet/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Spelling Check')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('test-choice')).toHaveLength(4);
+    expect(screen.getByText(/not sure yet/i)).toBeInTheDocument();
   });
 });
 

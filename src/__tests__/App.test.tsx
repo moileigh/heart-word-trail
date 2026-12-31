@@ -24,7 +24,7 @@ describe('App smoke flow', () => {
     await user.click(screen.getByRole('button', { name: /start full round/i }));
 
     expect(screen.getByRole('heading', { name: 'Fun Word Check' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Step 1 of 6: Test' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Step 1 of 7: Test' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Exit' })).toBeInTheDocument();
   });
 

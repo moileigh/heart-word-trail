@@ -90,6 +90,37 @@ describe('HeartDetectiveGame', () => {
     await user.click(screen.getByRole('button', { name: /next word/i }));
     expect(onNext).toHaveBeenCalledTimes(1);
   });
+
+  it('handles regular words with no heart parts via No Tricky Hearts!', async () => {
+    const user = userEvent.setup();
+    const regularWord = HEART_WORDS.find((w) => w.parts.every((p) => !p.isHeart))!;
+    const onResult = vi.fn();
+    const onNext = vi.fn();
+    render(
+      <HeartDetectiveGame
+        word={regularWord}
+        pool={pool}
+        muted
+        showHeartHints
+        onResult={onResult}
+        onNext={onNext}
+        nextLabel="Next Word"
+      />,
+    );
+
+    expect(screen.queryByText(/find 0/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: regularWord.parts[0].text }));
+    expect(
+      screen.getByText(`"${regularWord.parts[0].text}" makes its normal sound!`),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /no tricky hearts!/i }));
+    expect(onResult).toHaveBeenCalledWith(regularWord, true, expect.any(Number), expect.any(Number));
+    expect(screen.getByText('Every Sound Plays Fair!')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /next word/i }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('SentenceBridgeGame', () => {

@@ -233,3 +233,44 @@
     opacity: 0;
   }
 }
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0.35in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .paper-grain {
+    background: #ffffff !important;
+    background-image: none !important;
+    min-height: auto !important;
+  }
+
+  .certificate-sheet {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sticker-shiny::after,
+  .sticker-grand-shiny::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .animate-slide-up,
+  .animate-pop-in,
+  .animate-float-gentle {
+    animation: none !important;
+  }
+}

@@ -168,7 +168,7 @@ export function CelebrationBurst({ trigger }: { trigger: BurstTrigger | null }) 
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50"
+      className="print:hidden pointer-events-none fixed inset-0 z-50"
     />
   );
 }

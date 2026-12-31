@@ -25,6 +25,7 @@ import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';
 import { StickerBookView } from './components/StickerBookView';
+import { CertificateView } from './components/CertificateView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
 
@@ -40,6 +41,7 @@ export default function App() {
 
   const [burst, setBurst] = useState<BurstTrigger | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [certificateBackView, setCertificateBackView] = useState<'home' | 'stickers'>('stickers');
 
   useEffect(() => {
     if (hasSelectedStudent) {
@@ -86,11 +88,14 @@ export default function App() {
     currentWord,
     teachWordsList,
     focusWordsList,
+    spellingCheckWordsList,
+    spellingCheckAnswered,
     activeStageWordList,
     currentFocusWord,
     fullRoundDistractorPool,
     startFullRound,
     handleTestComplete,
+    handleSpellingCheckResult,
     advanceFullRoundStep,
     startRound,
     handleWordResult,
@@ -203,7 +208,13 @@ export default function App() {
     if (activeRound.stageWordIndex + 1 < activeStageWordList.length) {
       return 'Next Word';
     }
-    if (nextRoundStage) return `Next Game: ${nextRoundStage.label}`;
+    if (
+      nextRoundStage?.id === 'spelling-check' &&
+      (activeRound.spellingCheckIds?.length ?? 0) === 0
+    ) {
+      return 'Finish Round & Get Stickers';
+    }
+    if (nextRoundStage) return `Next: ${nextRoundStage.label}`;
     return 'Finish Round & Get Stickers';
   };
 
@@ -269,7 +280,7 @@ export default function App() {
       />
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-8 sm:py-10">
+      <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-8 sm:py-10 print:p-0 print:max-w-none">
         {view === 'home' && (
           <HomeView
             progress={progress}
@@ -279,6 +290,11 @@ export default function App() {
             curRoundStageIdx={curRoundStageIdx}
             onStartFullRound={startFullRound}
             onOpenStickers={() => setView('stickers')}
+            onOpenCertificate={() => {
+              stopSpeech();
+              setCertificateBackView('home');
+              setView('certificate');
+            }}
             onResumeFullRound={() => setView('full-round')}
             onClearActiveRound={() =>
               setProgress((prev) => ({ ...prev, activeRound: null }))
@@ -307,11 +323,13 @@ export default function App() {
             fullRoundDistractorPool={fullRoundDistractorPool}
             roundStars={roundStars}
             nextLabel={getNextButtonLabel()}
+            spellingCheckAnswered={spellingCheckAnswered}
             onToggleHints={() =>
               setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
             }
             onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
             onTestComplete={handleTestComplete}
+            onSpellingCheckResult={handleSpellingCheckResult}
             onAdvanceStep={advanceFullRoundStep}
             onWordResult={handleWordResult}
             onExit={() => {
@@ -328,6 +346,7 @@ export default function App() {
             testMissed={testMissed}
             teachWordsList={teachWordsList}
             focusWordsList={focusWordsList}
+            spellingCheckCount={spellingCheckWordsList.length}
             onContinue={() => setView('full-round')}
           />
         )}
@@ -335,7 +354,7 @@ export default function App() {
         {/* --- Full Round Complete & Click-to-Reveal Mystery Stickers! --- */}
         {view === 'round-complete' && (
           <RoundSummaryView
-            eyebrow="All 6 Games Complete!"
+            eyebrow="Round Complete!"
             title="Full Round Complete!"
             stats={[
               { label: 'Mastery Stars', value: `+${roundStars}`, tone: 'amber' },
@@ -413,11 +432,23 @@ export default function App() {
             progress={progress}
             onResetProgress={handleResetProgress}
             onRevealSticker={markStickerRevealed}
+            onOpenCertificate={() => {
+              stopSpeech();
+              setCertificateBackView('stickers');
+              setView('certificate');
+            }}
+          />
+        )}
+
+        {view === 'certificate' && (
+          <CertificateView
+            progress={progress}
+            onBack={() => setView(certificateBackView)}
           />
         )}
       </main>
 
-      <footer className="border-t border-line mt-8">
+      <footer className="print:hidden border-t border-line mt-8">
         <div className="max-w-[1160px] mx-auto px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
           <span>Heart Word Trail · Sight Word Practice</span>
           <span>Progress saves automatically in this browser.</span>

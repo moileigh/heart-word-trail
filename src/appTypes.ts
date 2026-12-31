@@ -6,6 +6,7 @@ export type ViewMode =
   | 'playing'
   | 'summary'
   | 'words'
-  | 'stickers';
+  | 'stickers'
+  | 'certificate';
 
 export type NavView = 'home' | 'words' | 'stickers';

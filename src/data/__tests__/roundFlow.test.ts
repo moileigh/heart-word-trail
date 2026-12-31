@@ -9,6 +9,7 @@ import {
   finishFreePlayRound,
   getPoolForSet,
   getSetTitle,
+  recordSpellingCheckAnswer,
   resolveRoundTargetSet,
 } from '../roundFlow';
 import {
@@ -256,7 +257,7 @@ describe('full round progress', () => {
     expect(atThree.nextProgress.wordsMastered[word.id].stars).toBe(4);
     expect(atThree.known).toHaveLength(1);
 
-    // 4★ recognition does not count; stays at 4★ with SRS reset.
+    // 4★ recognition defers star/SRS update to the end-of-round Spelling Check stage.
     const atFourRecognition = completeFullRoundTest({
       progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 4) },
       selectedSet: FIRST_LEVEL_ID,
@@ -264,8 +265,45 @@ describe('full round progress', () => {
       answers: [answer(word, true, 'recognize')],
     });
     expect(atFourRecognition.masteryStarsEarned).toBe(0);
-    expect(atFourRecognition.missed).toHaveLength(1);
-    expect(atFourRecognition.nextProgress.wordsMastered[word.id]).toMatchObject({
+    expect(atFourRecognition.known).toHaveLength(1);
+    expect(atFourRecognition.missed).toHaveLength(0);
+    expect(atFourRecognition.nextProgress.activeRound?.spellingCheckIds).toEqual([word.id]);
+    expect(atFourRecognition.nextProgress.wordsMastered[word.id].stars).toBe(4);
+
+    // Passing the deferred Spelling Check promotes 4★ to 5★.
+    const spelledFourPass = recordSpellingCheckAnswer({
+      progress: atFourRecognition.nextProgress,
+      word,
+      correct: true,
+    });
+    expect(spelledFourPass.masteryStarsEarned).toBe(1);
+    expect(spelledFourPass.nextProgress.wordsMastered[word.id]).toMatchObject({
+      stars: 5,
+      box: 5,
+    });
+
+    // Missing the deferred Spelling Check on a 5★ word drops it to 4★ and resets SRS.
+    const spelledFiveMiss = recordSpellingCheckAnswer({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 5) },
+      word,
+      correct: false,
+    });
+    expect(spelledFiveMiss.masteryStarsEarned).toBe(0);
+    expect(spelledFiveMiss.nextProgress.wordsMastered[word.id]).toMatchObject({
+      stars: 4,
+      box: 0,
+      dueAfterRound: 1,
+    });
+
+    // Missing recognition on a 5★ word drops it immediately without queuing Spelling Check.
+    const missedFiveRecognition = completeFullRoundTest({
+      progress: { ...defaultProgress('Ada'), wordsMastered: teachAll([word], 5) },
+      selectedSet: FIRST_LEVEL_ID,
+      setTitle: WORD_SETS[0].title,
+      answers: [answer(word, false, 'recognize')],
+    });
+    expect(missedFiveRecognition.nextProgress.activeRound?.spellingCheckIds).toEqual([]);
+    expect(missedFiveRecognition.nextProgress.wordsMastered[word.id]).toMatchObject({
       stars: 4,
       box: 0,
       dueAfterRound: 1,
@@ -425,8 +463,8 @@ describe('full round progress', () => {
     expect(fromKnown.nextProgress.activeRound?.focusIds).toEqual([HEART_WORDS[2].id]);
   });
 
-  it('completes the final stage, updates round counters, and queues stickers', () => {
-    expect(FULL_ROUND_STAGES[FULL_ROUND_STAGES.length - 1].id).toBe('sentence-bridge');
+  it('skips spelling-check when empty and completes the round after sentence-bridge', () => {
+    expect(FULL_ROUND_STAGES[FULL_ROUND_STAGES.length - 1].id).toBe('spelling-check');
     const progress: PlayerProgress = {
       ...defaultProgress('Ada'),
       bestStreak: 3,
@@ -439,6 +477,7 @@ describe('full round progress', () => {
       knownIds: [HEART_WORDS[0].id],
       teachIds: [],
       focusIds: [HEART_WORDS[0].id],
+      spellingCheckIds: [],
       stageWordIndex: 0,
     };
 
@@ -457,6 +496,37 @@ describe('full round progress', () => {
     expect(result.nextProgress.gamesPlayed['sentence-bridge']).toBe(1);
     expect(result.pendingStickerIds).toContain('first-step');
     expect(result.nextProgress.pendingRevealIds).toContain('first-step');
+  });
+
+  it('enters spelling-check when queued and finishes without bumping mini-game counts', () => {
+    const progress = defaultProgress('Ada');
+    const afterBridge = advanceFullRound({
+      progress,
+      activeRound: {
+        setId: FIRST_LEVEL_ID,
+        setTitle: WORD_SETS[0].title,
+        stage: 'sentence-bridge',
+        knownIds: [HEART_WORDS[0].id],
+        teachIds: [],
+        focusIds: [HEART_WORDS[0].id],
+        spellingCheckIds: [HEART_WORDS[0].id],
+        stageWordIndex: 0,
+      },
+      activeStageWordListLength: 1,
+    });
+
+    expect(afterBridge.completedRound).toBe(false);
+    expect(afterBridge.nextProgress.activeRound?.stage).toBe('spelling-check');
+    expect(afterBridge.nextProgress.gamesPlayed['sentence-bridge']).toBe(1);
+
+    const afterSpelling = advanceFullRound({
+      progress: afterBridge.nextProgress,
+      activeRound: afterBridge.nextProgress.activeRound!,
+      activeStageWordListLength: 1,
+    });
+    expect(afterSpelling.completedRound).toBe(true);
+    expect(afterSpelling.nextProgress.roundsCompleted).toBe(1);
+    expect(afterSpelling.nextProgress.gamesPlayed).toEqual(afterBridge.nextProgress.gamesPlayed);
   });
 });
 

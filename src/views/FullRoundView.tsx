@@ -1,6 +1,9 @@
+import { ArrowRight } from 'lucide-react';
 import { ActivityHeader } from '../components/ActivityHeader';
+import { HeartWordDisplay } from '../components/HeartWordDisplay';
 import { QuickCheckGame } from '../components/QuickCheckGame';
 import { TeachWordCard } from '../components/TeachWordCard';
+import { TestSpellingCheck } from '../components/TestSpellingCheck';
 import { BubblePopGame } from '../components/games/BubblePopGame';
 import { HeartDetectiveGame } from '../components/games/HeartDetectiveGame';
 import { TileBuilderGame } from '../components/games/TileBuilderGame';
@@ -21,9 +24,11 @@ interface FullRoundViewProps {
   fullRoundDistractorPool: Word[];
   roundStars: number;
   nextLabel: string;
+  spellingCheckAnswered: { wordId: string; correct: boolean } | null;
   onToggleHints: () => void;
   onToggleMuted: () => void;
   onTestComplete: (answers: TestAnswer[]) => void;
+  onSpellingCheckResult: (word: Word, correct: boolean) => void;
   onAdvanceStep: () => void;
   onWordResult: (word: Word, firstTry: boolean, originX?: number, originY?: number) => void;
   onExit: () => void;
@@ -41,17 +46,22 @@ export function FullRoundView({
   fullRoundDistractorPool,
   roundStars,
   nextLabel,
+  spellingCheckAnswered,
   onToggleHints,
   onToggleMuted,
   onTestComplete,
+  onSpellingCheckResult,
   onAdvanceStep,
   onWordResult,
   onExit,
 }: FullRoundViewProps) {
+  const spellingAnsweredCurrent =
+    Boolean(currentFocusWord && spellingCheckAnswered?.wordId === currentFocusWord.id);
+  const spellingWasCorrect = Boolean(spellingAnsweredCurrent && spellingCheckAnswered?.correct);
   return (
           <div className="flex flex-col gap-6">
             <ActivityHeader
-              title={`Step ${curRoundStageIdx + 1} of 6: ${FULL_ROUND_STAGES[curRoundStageIdx].label}`}
+              title={`Step ${curRoundStageIdx + 1} of ${FULL_ROUND_STAGES.length}: ${FULL_ROUND_STAGES[curRoundStageIdx].label}`}
               subtitle={
                 activeRound.setTitle +
                 (activeRound.stage !== 'test' && activeStageWordList.length > 0
@@ -66,11 +76,14 @@ export function FullRoundView({
               onToggleMuted={onToggleMuted}
             />
 
-            {/* 6-Stage Progress Track */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-medium">
+            {/* Stage Progress Track */}
+            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs font-medium">
               {FULL_ROUND_STAGES.map((st, idx) => {
                 const skipped =
-                  st.id === 'teach' && activeRound.stage !== 'test' && teachWordsList.length === 0;
+                  (st.id === 'teach' && activeRound.stage !== 'test' && teachWordsList.length === 0) ||
+                  (st.id === 'spelling-check' &&
+                    activeRound.stage !== 'test' &&
+                    (activeRound.spellingCheckIds?.length ?? 0) === 0);
                 const done = idx < curRoundStageIdx && !skipped;
                 const active = idx === curRoundStageIdx;
                 return (
@@ -104,7 +117,6 @@ export function FullRoundView({
                 allPool={unlockedWords}
                 setTitle={activeRound.setTitle}
                 muted={progress.muted}
-                wordsMastered={progress.wordsMastered}
                 onComplete={onTestComplete}
                 onExit={onExit}
               />
@@ -166,6 +178,35 @@ export function FullRoundView({
                 onNext={onAdvanceStep}
                 nextLabel={nextLabel}
               />
+            )}
+
+            {activeRound.stage === 'spelling-check' && currentFocusWord && (
+              <div className="rounded-3xl border border-line bg-surface p-5 sm:p-11 flex flex-col items-center gap-6 text-center animate-slide-up">
+                <p className="text-sm text-ink-muted max-w-md">
+                  Final check — spell this word with no peeking to earn or keep its 5th star!
+                </p>
+                <TestSpellingCheck
+                  key={currentFocusWord.id}
+                  word={currentFocusWord}
+                  muted={progress.muted}
+                  onResult={(correct) => onSpellingCheckResult(currentFocusWord, correct)}
+                />
+                {spellingAnsweredCurrent && (
+                  <div className="flex flex-col items-center gap-4 animate-pop-in">
+                    {!spellingWasCorrect && (
+                      <HeartWordDisplay word={currentFocusWord} size="md" showNotes />
+                    )}
+                    <button
+                      type="button"
+                      onClick={onAdvanceStep}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    >
+                      {nextLabel}
+                      <ArrowRight size={17} />
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
   );

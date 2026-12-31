@@ -215,7 +215,7 @@ describe('HeartWordDisplay', () => {
 
     expect(screen.getByText('W')).toBeInTheDocument();
     expect(screen.getAllByText('ay').length).toBeGreaterThan(0);
-    expect(screen.getByText('says the vowel sound in cake')).toBeInTheDocument();
+    expect(screen.getByText('says the sound at the start of zoo')).toBeInTheDocument();
     const root = screen.getByText('W').closest('[data-density]');
     expect(root).toHaveAttribute('data-density', 'dense');
   });

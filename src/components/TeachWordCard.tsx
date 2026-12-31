@@ -148,7 +148,7 @@ function TeachWordCardInner({
           <p className="text-sm text-ink-muted">
             {allPartsTapped
               ? word.tip
-              : `Heart tip unlocks when you tap all ${word.parts.length} sound boxes (${tappedParts.length}/${word.parts.length}).`}
+              : `${word.parts.some((p) => p.isHeart) ? 'Heart' : 'Sound'} tip unlocks when you tap all ${word.parts.length} sound boxes (${tappedParts.length}/${word.parts.length}).`}
           </p>
         </div>
 

@@ -125,6 +125,7 @@ export function createFullRoundStart({
       knownIds: [],
       teachIds: [],
       focusIds: [],
+      spellingCheckIds: [],
       stageWordIndex: 0,
     },
   };
@@ -156,6 +157,7 @@ export function completeFullRoundTest({
   const updatedMastered = { ...progress.wordsMastered };
   const known: Word[] = [];
   const missed: Word[] = [];
+  const spellingCheckIds: string[] = [];
   let masteryStarsEarned = 0;
   let currentStreak = progress.currentStreak || 0;
   let bestStreak = progress.bestStreak;
@@ -164,9 +166,14 @@ export function completeFullRoundTest({
     const prev = updatedMastered[answer.word.id];
     const prevStars = prev?.stars || 0;
     const needsSpelling = prevStars >= SPELLING_REVIEW_STARS;
-    const passed = answer.correct && (!needsSpelling || answer.mode === 'spell');
 
-    if (passed) {
+    if (answer.correct && needsSpelling && answer.mode === 'recognize') {
+      // Recognized in the easy Test stage; hold final star/SRS update for Spelling Check.
+      known.push(answer.word);
+      spellingCheckIds.push(answer.word.id);
+      currentStreak += 1;
+      bestStreak = Math.max(bestStreak, currentStreak);
+    } else if (answer.correct && (!needsSpelling || answer.mode === 'spell')) {
       known.push(answer.word);
       const next = applyWordSrs(prev, true, currentRound);
       if (next.stars > prevStars) {
@@ -226,6 +233,7 @@ export function completeFullRoundTest({
     knownIds: known.map((word) => word.id),
     teachIds: teachWords.map((word) => word.id),
     focusIds: mixedFocusWords.map((word) => word.id),
+    spellingCheckIds,
     stageWordIndex: 0,
   };
 
@@ -240,6 +248,60 @@ export function completeFullRoundTest({
   const { next } = earnNewStickers(candidate);
 
   return { nextProgress: next, masteryStarsEarned, known, missed };
+}
+
+export interface SpellingCheckResult {
+  nextProgress: PlayerProgress;
+  masteryStarsEarned: number;
+}
+
+/**
+ * Records one final no-Peek spelling check for a 4★/5★ word recognized in the Test stage.
+ */
+export function recordSpellingCheckAnswer({
+  progress,
+  word,
+  correct,
+}: {
+  progress: PlayerProgress;
+  word: Word;
+  correct: boolean;
+}): SpellingCheckResult {
+  const currentRound = progress.srsRoundCounter || 0;
+  const prev = progress.wordsMastered[word.id];
+  const prevStars = prev?.stars || 0;
+  let masteryStarsEarned = 0;
+  let currentStreak = progress.currentStreak || 0;
+  let bestStreak = progress.bestStreak;
+  let nextWordProgress;
+
+  if (correct) {
+    nextWordProgress = applyWordSrs(prev, true, currentRound);
+    if (nextWordProgress.stars > prevStars) {
+      masteryStarsEarned = nextWordProgress.stars - prevStars;
+    }
+    currentStreak += 1;
+    bestStreak = Math.max(bestStreak, currentStreak);
+  } else {
+    const missedProgress = markWordMissedSrs(prev, currentRound);
+    nextWordProgress =
+      prevStars >= MASTERY_STARS
+        ? { ...missedProgress, stars: MASTERY_STARS - 1 }
+        : missedProgress;
+    currentStreak = 0;
+  }
+
+  const candidate: PlayerProgress = {
+    ...progress,
+    currentStreak,
+    bestStreak,
+    wordsMastered: {
+      ...progress.wordsMastered,
+      [word.id]: nextWordProgress,
+    },
+  };
+  const { next } = earnNewStickers(candidate);
+  return { nextProgress: next, masteryStarsEarned };
 }
 
 export interface FullRoundAdvanceResult {
@@ -278,7 +340,9 @@ export function advanceFullRound({
 
   // Finished all words for this stage -> advance in exact order with a fresh shuffle.
   const gamesPlayedNext =
-    activeRound.stage !== 'test' && activeRound.stage !== 'teach'
+    activeRound.stage !== 'test' &&
+    activeRound.stage !== 'teach' &&
+    activeRound.stage !== 'spelling-check'
       ? {
           ...progress.gamesPlayed,
           [activeRound.stage]: (progress.gamesPlayed[activeRound.stage] || 0) + 1,
@@ -287,13 +351,31 @@ export function advanceFullRound({
 
   if (curStageIdx < FULL_ROUND_STAGES.length - 1) {
     const nextStage = FULL_ROUND_STAGES[curStageIdx + 1].id;
+    const hasSpellingChecks = (activeRound.spellingCheckIds?.length ?? 0) > 0;
+    if (nextStage === 'spelling-check' && !hasSpellingChecks) {
+      // No 4★/5★ words queued for final Spelling Check — finish the round right away.
+      const candidate: PlayerProgress = {
+        ...progress,
+        roundsCompleted: progress.roundsCompleted + 1,
+        srsRoundCounter: (progress.srsRoundCounter || 0) + 1,
+        gamesPlayed: gamesPlayedNext,
+        activeRound: null,
+      };
+      const { next } = earnNewStickers(candidate);
+      return {
+        nextProgress: next,
+        completedRound: true,
+        pendingStickerIds: [...next.pendingRevealIds],
+      };
+    }
+
     const baseIds =
       activeRound.focusIds.length > 0
         ? activeRound.focusIds
         : activeRound.teachIds.length > 0
           ? activeRound.teachIds
           : activeRound.knownIds;
-    const shuffledIds = shuffle([...baseIds]);
+    const shuffledIds = nextStage === 'spelling-check' ? activeRound.focusIds : shuffle([...baseIds]);
 
     const nextProgress = earnNewStickers({
       ...progress,
