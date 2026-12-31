@@ -265,7 +265,7 @@ export function HomeView({
               </ol>
             </section>
 
-            {/* Step 3: Free Play Individual Mini-Games */}
+            {/* Free Play Individual Mini-Games */}
             <section className="flex flex-col gap-4">
               <h2 className="font-display text-2xl font-bold text-ink">
                 Or play a single game

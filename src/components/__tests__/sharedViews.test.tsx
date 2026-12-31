@@ -137,7 +137,7 @@ describe('RoundSummaryView', () => {
     const stickerId = STICKERS[0].id;
     render(
       <RoundSummaryView
-        eyebrow="All 6 Games Complete!"
+        eyebrow="All 7 Stages Complete!"
         title="Full Round Complete!"
         stats={[
           { label: 'Mastery Stars', value: '+7', tone: 'amber' },

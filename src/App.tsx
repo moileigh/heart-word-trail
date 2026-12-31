@@ -310,7 +310,7 @@ export default function App() {
           />
         )}
 
-        {/* --- FULL ORDERED ROUND (All 6 stages in order) --- */}
+        {/* --- FULL ORDERED ROUND (All 7 stages in order) --- */}
         {view === 'full-round' && activeRound && (
           <FullRoundView
             activeRound={activeRound}
