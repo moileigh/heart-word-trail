@@ -117,12 +117,11 @@ async function clickChoiceUntilSolved(page: Page, choiceTestId: string, successT
       .filter({ hasText: new RegExp(`^${escapeRegExp(text)}$`) });
     if ((await choice.count()) === 0) continue;
     await choice.first().click();
-    const solved = await page
-      .getByText(successText)
-      .waitFor({ state: 'visible', timeout: 400 })
-      .then(() => true)
-      .catch(() => false);
-    if (solved) return text;
+    // Let React commit the click result, then check whether this was the answer.
+    await page.evaluate(
+      () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+    );
+    if (await page.getByText(successText).isVisible()) return text;
   }
   throw new Error(`Could not solve ${choiceTestId} using choices: ${texts.join(', ')}`);
 }
@@ -139,6 +138,7 @@ test('Bubble Pop bubbles stay inside the meadow stage and long words fit', async
     expect(stage).not.toBeNull();
 
     const optionCount = await options.count();
+    const bubbleBoxes: { x: number; y: number; width: number; height: number }[] = [];
     for (let optionIndex = 0; optionIndex < optionCount; optionIndex++) {
       const option = options.nth(optionIndex);
       const box = await option.boundingBox();
@@ -147,7 +147,20 @@ test('Bubble Pop bubbles stay inside the meadow stage and long words fit', async
       expect(box!.y).toBeGreaterThanOrEqual(stage!.y - 0.5);
       expect(box!.x + box!.width).toBeLessThanOrEqual(stage!.x + stage!.width + 0.5);
       expect(box!.y + box!.height).toBeLessThanOrEqual(stage!.y + stage!.height + 0.5);
+      bubbleBoxes.push(box!);
       await expectNoTextOverflow(option);
+    }
+    for (let first = 0; first < bubbleBoxes.length; first++) {
+      for (let second = first + 1; second < bubbleBoxes.length; second++) {
+        const a = bubbleBoxes[first];
+        const b = bubbleBoxes[second];
+        const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+        const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+        expect(
+          overlapX <= 0.5 || overlapY <= 0.5,
+          `bubbles ${first} and ${second} overlap`,
+        ).toBe(true);
+      }
     }
     await expectNoPageOverflow(page);
 

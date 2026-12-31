@@ -94,6 +94,7 @@ describe('progress storage', () => {
             parts: [],
             sentences: ['We zap the bug.'],
             tip: 'Practice this tricky part by heart!',
+            distractorGroups: ['nominal', 'bogus'],
           },
           {
             id: 'custom-empty',
@@ -111,7 +112,9 @@ describe('progress storage', () => {
     expect(loaded.customWords).toHaveLength(2);
     expect(loaded.customWords[0].sentences).toEqual(['We did magic!']);
     expect(loaded.customWords[0]).not.toHaveProperty('sentence');
+    expect(loaded.customWords[0].distractorGroups).toEqual([]);
     expect(loaded.customWords[1].sentences).toEqual(['We zap the bug.']);
+    expect(loaded.customWords[1].distractorGroups).toEqual(['nominal']);
   });
 
   it('backfills legacy progress fields and active round focus words', () => {

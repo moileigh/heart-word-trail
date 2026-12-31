@@ -16,12 +16,12 @@ interface GameProps {
 }
 
 const BUBBLE_SLOTS = [
-  { left: '20%', top: '27%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0s' },
-  { left: '50%', top: '23%', size: 'w-26 h-26 sm:w-34 sm:h-34', delay: '0.6s' },
-  { left: '80%', top: '29%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '1.1s' },
-  { left: '22%', top: '71%', size: 'w-26 h-26 sm:w-34 sm:h-34', delay: '0.3s' },
-  { left: '52%', top: '76%', size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0.9s' },
-  { left: '79%', top: '68%', size: 'w-24 h-24 sm:w-30 sm:h-30', delay: '1.4s' },
+  { size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0s' },
+  { size: 'w-24 h-24 sm:w-34 sm:h-34', delay: '0.6s' },
+  { size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '1.1s' },
+  { size: 'w-24 h-24 sm:w-34 sm:h-34', delay: '0.3s' },
+  { size: 'w-24 h-24 sm:w-32 sm:h-32', delay: '0.9s' },
+  { size: 'w-24 h-24 sm:w-30 sm:h-30', delay: '1.4s' },
 ];
 
 export function BubblePopGame(props: GameProps) {
@@ -126,7 +126,7 @@ function BubblePopGameInner({
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover scale-[1.08] opacity-55 pointer-events-none select-none"
         />
-        <div className="relative z-10 w-full h-[360px] sm:h-[410px]">
+        <div className="relative z-10 w-full h-[360px] sm:h-[410px] grid grid-cols-2 grid-rows-3 sm:grid-cols-3 sm:grid-rows-2 place-items-center gap-x-2 gap-y-1 px-2 py-1">
           {options.map((candidate, idx) => {
             const slot = BUBBLE_SLOTS[idx % BUBBLE_SLOTS.length];
             const isPopped = poppedId === candidate.id;
@@ -135,10 +135,8 @@ function BubblePopGameInner({
             return (
               <div
                 key={candidate.id}
-                style={{ left: slot.left, top: slot.top, animationDelay: slot.delay }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                  !solved ? 'animate-bubble-rise' : ''
-                }`}
+                style={{ animationDelay: slot.delay }}
+                className={!solved ? 'animate-bubble-rise' : ''}
               >
                 {isPopped && (
                   <span

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { HEART_WORDS } from '../../data/words';
+import type { Word } from '../../data/words';
 import { BubblePopGame } from '../games/BubblePopGame';
 import { HeartDetectiveGame } from '../games/HeartDetectiveGame';
 import { SentenceBridgeGame } from '../games/SentenceBridgeGame';
@@ -163,6 +164,31 @@ describe('SentenceBridgeGame', () => {
 
     expect(screen.getByRole('button', { name: 'is' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'was' })).not.toBeInTheDocument();
+  });
+
+  it('renders safely with legacy custom words missing distractor groups', () => {
+    const legacyCustom = {
+      id: 'custom-magic',
+      word: 'magic',
+      setId: 'custom',
+      parts: [{ text: 'magic', isHeart: true, note: 'tricky part' }],
+      sentences: ['We did magic!'],
+      tip: 'Practice this tricky part by heart!',
+      distractorGroups: undefined,
+    } as unknown as Word;
+
+    render(
+      <SentenceBridgeGame
+        word={legacyCustom}
+        pool={[legacyCustom, ...HEART_WORDS]}
+        muted
+        showHeartHints
+        onResult={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'magic' })).toBeInTheDocument();
   });
 
   it('uses non-calendar distractors for calendar words even with a calendar-only pool', () => {

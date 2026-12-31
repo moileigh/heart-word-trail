@@ -12,6 +12,7 @@ import {
   sharesDistractorGroup,
   shuffle,
 } from '../words';
+import type { Word } from '../words';
 
 describe('level data', () => {
   it('loads every level file with unique ids and metadata', () => {
@@ -171,5 +172,21 @@ describe('word helpers', () => {
       expect(chosen.map((word) => word.id)).not.toContain(was.id);
       expect(chosen.every((word) => !sharesDistractorGroup(is, word))).toBe(true);
     }
+  });
+
+  it('treats legacy custom words without distractor groups safely', () => {
+    const legacyCustom = {
+      ...HEART_WORDS[0],
+      id: 'custom-magic',
+      word: 'magic',
+      setId: 'custom',
+      sentences: ['We did magic!'],
+      distractorGroups: undefined,
+    } as unknown as Word;
+
+    expect(sharesDistractorGroup(legacyCustom, HEART_WORDS[0])).toBe(false);
+    const chosen = pickSentenceDistractors(legacyCustom, [legacyCustom, ...HEART_WORDS], 3);
+    expect(chosen).toHaveLength(3);
+    expect(chosen.map((word) => word.id)).not.toContain(legacyCustom.id);
   });
 });

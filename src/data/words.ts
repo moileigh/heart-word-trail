@@ -133,7 +133,9 @@ export function areHomophones(a: string, b: string): boolean {
 }
 
 export function sharesDistractorGroup(a: Word, b: Word): boolean {
-  return a.distractorGroups.some((group) => b.distractorGroups.includes(group));
+  const aGroups = Array.isArray(a.distractorGroups) ? a.distractorGroups : [];
+  const bGroups = Array.isArray(b.distractorGroups) ? b.distractorGroups : [];
+  return aGroups.some((group) => bGroups.includes(group));
 }
 
 function pickDistractors(

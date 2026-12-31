@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, HelpCircle, Sparkles, Check, Compass } from 'lucide-react';
 import { Word, pickFreshSentence, pickSafeDistractors, shuffle } from '../data/words';
 import type { TestAnswer } from '../data/progressTypes';
@@ -28,6 +28,7 @@ export function QuickCheckGame({
   const [locked, setLocked] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [lastOutcome, setLastOutcome] = useState<'correct' | 'practice' | null>(null);
+  const advanceTimerRef = useRef<number | null>(null);
 
   const currentWord = words[index];
   const activeSentence = useMemo(
@@ -50,6 +51,15 @@ export function QuickCheckGame({
     return () => window.clearTimeout(t);
   }, [currentWord, muted]);
 
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current !== null) {
+        window.clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const advance = (word: Word, correct: boolean) => {
     if (locked) return;
     setLocked(true);
@@ -58,7 +68,11 @@ export function QuickCheckGame({
     setResults((prev) => [...prev, correct ? 'correct' : 'practice']);
     setLastOutcome(correct ? 'correct' : 'practice');
 
-    window.setTimeout(() => {
+    if (advanceTimerRef.current !== null) {
+      window.clearTimeout(advanceTimerRef.current);
+    }
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null;
       if (index + 1 < words.length) {
         setLocked(false);
         setPickedId(null);

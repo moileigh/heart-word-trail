@@ -24,6 +24,27 @@ describe('QuickCheckGame', () => {
     expect(screen.getAllByTestId('test-choice')).toHaveLength(4);
     expect(screen.getByText(/not sure yet/i)).toBeInTheDocument();
   });
+
+  it('does not complete after unmount while the answer delay is pending', async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    const { unmount } = render(
+      <QuickCheckGame
+        words={[theWord]}
+        allPool={HEART_WORDS}
+        setTitle="Early Trail"
+        muted
+        onComplete={onComplete}
+        onExit={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /not sure yet/i }));
+    unmount();
+    await new Promise((resolve) => setTimeout(resolve, 950));
+
+    expect(onComplete).not.toHaveBeenCalled();
+  });
 });
 
 describe('TestSpellingCheck', () => {

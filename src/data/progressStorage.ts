@@ -1,8 +1,14 @@
 import { ActiveFullRound, MASTERY_STARS, PlayerProgress, WordProgress } from './progressTypes';
-import { Word } from './words';
+import type { DistractorGroup, Word } from './words';
 
 const STORAGE_KEY = 'heart-word-trail-progress-v1';
 const PROFILES_KEY = 'heart-word-trail-profiles-v1';
+const VALID_DISTRACTOR_GROUPS: DistractorGroup[] = [
+  'nominal',
+  'verbal',
+  'preposition',
+  'conjunction',
+];
 
 export function defaultProgress(username = ''): PlayerProgress {
   return {
@@ -45,7 +51,11 @@ function normalizeStoredCustomWords(raw: unknown): Word[] {
           ? [sentence.trim()]
           : [];
     if (sentences.length === 0) continue;
-    out.push({ ...(rest as Word), sentences });
+    const storedGroups = Array.isArray(rest.distractorGroups) ? rest.distractorGroups : [];
+    const distractorGroups = storedGroups.filter((group): group is DistractorGroup =>
+      VALID_DISTRACTOR_GROUPS.includes(group as DistractorGroup)
+    );
+    out.push({ ...(rest as Word), sentences, distractorGroups });
   }
   return out;
 }
