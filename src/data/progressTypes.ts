@@ -11,6 +11,20 @@ export type RoundStageId =
   | 'sentence-bridge'
   | 'spelling-check';
 
+export const ROUND_STAGE_IDS = [
+  'test',
+  'teach',
+  'bubble-pop',
+  'heart-detective',
+  'tile-builder',
+  'sentence-bridge',
+  'spelling-check',
+] as const satisfies readonly RoundStageId[];
+
+export function isRoundStageId(value: unknown): value is RoundStageId {
+  return typeof value === 'string' && (ROUND_STAGE_IDS as readonly string[]).includes(value);
+}
+
 export const MASTERY_STARS = 5;
 export const UNLOCK_NEXT_STARS = 2;
 export const UNLOCK_LEVEL_RATIO = 0.8;
