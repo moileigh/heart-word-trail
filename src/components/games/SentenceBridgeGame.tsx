@@ -8,6 +8,7 @@ import {
   shuffle,
 } from '../../data/words';
 import { playCorrect, playWrong, speakText } from '../../utils/audio';
+import { useSafeTimeout } from '../../hooks/useSafeTimeout';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 
 interface GameProps {
@@ -37,6 +38,7 @@ function SentenceBridgeGameInner({
   const [firstTry, setFirstTry] = useState(true);
   const [wrongId, setWrongId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('Choose the stepping stone word that completes the sentence.');
+  const scheduleTimeout = useSafeTimeout();
 
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
   const { before, after } = useMemo(
@@ -66,13 +68,13 @@ function SentenceBridgeGameInner({
       setFeedback('The bridge is complete!');
       playCorrect(muted);
       onResult(word, firstTry, ox, oy);
-      window.setTimeout(() => speakText(activeSentence, muted, 0.88), 260);
+      scheduleTimeout(() => speakText(activeSentence, muted, 0.88), 260);
     } else {
       setFirstTry(false);
       setWrongId(candidate.id);
       setFeedback(`Try reading it with "${candidate.word}" — does it make sense?`);
       playWrong(muted);
-      window.setTimeout(() => setWrongId(null), 480);
+      scheduleTimeout(() => setWrongId(null), 480);
     }
   };
 

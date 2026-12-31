@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Gift, Sparkles, Check, ArrowRight } from 'lucide-react';
 import { STICKERS } from '../data/stickers';
+import { useSafeTimeout } from '../hooks/useSafeTimeout';
 import { StickerArt } from './StickerArt';
 
 interface StickerRevealPanelProps {
@@ -15,6 +16,7 @@ export function StickerRevealPanel({
   onAllOpened,
 }: StickerRevealPanelProps) {
   const [revealedIds, setRevealedIds] = useState<string[]>([]);
+  const scheduleTimeout = useSafeTimeout();
 
   const handleOpen = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
     if (revealedIds.includes(id)) return;
@@ -25,7 +27,7 @@ export function StickerRevealPanel({
     setRevealedIds((prev) => {
       const next = [...prev, id];
       if (next.length >= pendingIds.length && onAllOpened) {
-        window.setTimeout(onAllOpened, 250);
+        scheduleTimeout(onAllOpened, 250);
       }
       return next;
     });

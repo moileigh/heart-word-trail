@@ -3,6 +3,7 @@ import { Volume2, Eye, RotateCcw, Delete, Heart, Check, ArrowRight } from 'lucid
 import { Word, pickFreshSentence } from '../../data/words';
 import { playCorrect, playWrong, speakText } from '../../utils/audio';
 import { useLetterTiles } from '../../hooks/useLetterTiles';
+import { useSafeTimeout } from '../../hooks/useSafeTimeout';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 import { woodenBlocksImg } from '../../assets/images';
 
@@ -34,6 +35,7 @@ function TileBuilderGameInner({
   const [shakeBoard, setShakeBoard] = useState(false);
   const [peeking, setPeeking] = useState(false);
   const [feedback, setFeedback] = useState('Build the word with wooden letter tiles or your keyboard.');
+  const scheduleTimeout = useSafeTimeout();
 
   const heartFlags = useMemo(() => {
     const flags: boolean[] = [];
@@ -57,18 +59,18 @@ function TileBuilderGameInner({
         setFeedback(`You spelled "${word.word}"!`);
         playCorrect(muted);
         onResult(word, firstTry, 0.5, 0.45);
-        window.setTimeout(() => speakText(`${word.word}. ${activeSentence}`, muted, 0.86), 240);
+        scheduleTimeout(() => speakText(`${word.word}. ${activeSentence}`, muted, 0.86), 240);
       } else {
         setFirstTry(false);
         setShakeBoard(true);
         setFeedback('Not quite yet. Tap a letter to move it back, or use Peek.');
         playWrong(muted);
-        window.setTimeout(() => {
+        scheduleTimeout(() => {
           setShakeBoard(false);
         }, 420);
       }
     },
-    [activeSentence, firstTry, muted, onResult, word]
+    [activeSentence, firstTry, muted, onResult, scheduleTimeout, word]
   );
 
   const {
@@ -90,7 +92,7 @@ function TileBuilderGameInner({
     setPeeking(true);
     setFirstTry(false);
     speakText(word.word, muted, 0.78);
-    window.setTimeout(() => setPeeking(false), 1600);
+    scheduleTimeout(() => setPeeking(false), 1600);
   };
 
   useEffect(() => {

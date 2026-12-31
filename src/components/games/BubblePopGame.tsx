@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, HelpCircle, Check, ArrowRight } from 'lucide-react';
 import { Word, pickFreshSentence, pickSafeDistractors, shuffle } from '../../data/words';
 import { playBubblePop, playCorrect, playWrong, speakText } from '../../utils/audio';
+import { useSafeTimeout } from '../../hooks/useSafeTimeout';
 import { HeartWordDisplay } from '../HeartWordDisplay';
 import { bubbleMeadowImg } from '../../assets/images';
 
@@ -44,6 +45,7 @@ function BubblePopGameInner({
   const [showSentence, setShowSentence] = useState(false);
   const [feedback, setFeedback] = useState<string>('Listen to the word, then pop the matching bubble.');
   const fieldRef = useRef<HTMLDivElement | null>(null);
+  const scheduleTimeout = useSafeTimeout();
 
   const activeSentence = useMemo(() => pickFreshSentence(word), [word]);
   const options = useMemo(() => {
@@ -67,16 +69,16 @@ function BubblePopGameInner({
       setSolved(true);
       setFeedback(`You popped "${word.word}"!`);
       playBubblePop(muted);
-      window.setTimeout(() => playCorrect(muted), 100);
+      scheduleTimeout(() => playCorrect(muted), 100);
       onResult(word, firstTry, ox, oy);
-      window.setTimeout(() => speakText(word.word, muted, 0.82), 260);
+      scheduleTimeout(() => speakText(word.word, muted, 0.82), 260);
     } else {
       setFirstTry(false);
       setWrongId(candidate.id);
       setFeedback(`That bubble says "${candidate.word}". Try listening again.`);
       playWrong(muted);
       speakText(`That says ${candidate.word}`, muted, 0.9);
-      window.setTimeout(() => setWrongId(null), 500);
+      scheduleTimeout(() => setWrongId(null), 500);
     }
   };
 

@@ -9,6 +9,7 @@ import {
   rememberSaveCode,
   removeProfile,
 } from '../data/stickers';
+import { useSafeTimeout } from '../hooks/useSafeTimeout';
 
 interface PlayerCodeModalProps {
   progress: PlayerProgress;
@@ -30,6 +31,7 @@ export function PlayerCodeModal({
   const [copied, setCopied] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [profilesVersion, setProfilesVersion] = useState(0);
+  const scheduleTimeout = useSafeTimeout();
 
   const saveCode = useMemo(() => encodeSaveCode(progress), [progress]);
   const saveCodeWords = useMemo(() => saveCode.split('-'), [saveCode]);
@@ -48,7 +50,7 @@ export function PlayerCodeModal({
     try {
       await navigator.clipboard.writeText(saveCode);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      scheduleTimeout(() => setCopied(false), 2000);
     } catch {
       setStatusMsg({ kind: 'err', text: 'Select the code box and copy it manually.' });
     }

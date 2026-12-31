@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Heart, Check, ArrowRight } from 'lucide-react';
 import { Word, pickFreshSentence } from '../../data/words';
 import { playCorrect, playTileTap, playWrong, speakText } from '../../utils/audio';
+import { useSafeTimeout } from '../../hooks/useSafeTimeout';
 
 interface GameProps {
   word: Word;
@@ -24,6 +25,7 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
   const [solved, setSolved] = useState(false);
   const [firstTry, setFirstTry] = useState(true);
   const [shakeIdx, setShakeIdx] = useState<number | null>(null);
+  const scheduleTimeout = useSafeTimeout();
   const [feedback, setFeedback] = useState(() => {
     if (!hasHearts) {
       return 'Check each sound box. Does this word have any tricky hearts?';
@@ -70,7 +72,7 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
         setFeedback('Great detective work! You stamped every tricky heart part!');
         playCorrect(muted);
         onResult(word, firstTry, ox, oy);
-        window.setTimeout(() => speakText(`${word.word}. ${word.tip}`, muted, 0.88), 260);
+        scheduleTimeout(() => speakText(`${word.word}. ${word.tip}`, muted, 0.88), 260);
       } else {
         const left = totalHeartsNeeded - next.length;
         setFeedback(`Nice find! You found a heart part. Find ${left} more tricky ${left === 1 ? 'box' : 'boxes'}!`);
@@ -80,7 +82,7 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
       setShakeIdx(idx);
       setFeedback(`Good try! "${part.text}" makes its normal sound. Tap a different box that sounds surprising.`);
       playWrong(muted);
-      window.setTimeout(() => setShakeIdx(null), 420);
+      scheduleTimeout(() => setShakeIdx(null), 420);
     }
   };
 
@@ -94,7 +96,7 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
     setFeedback('Great detective work! Every box follows its normal sound!');
     playCorrect(muted);
     onResult(word, firstTry, ox, oy);
-    window.setTimeout(() => speakText(`${word.word}. ${word.tip}`, muted, 0.88), 260);
+    scheduleTimeout(() => speakText(`${word.word}. ${word.tip}`, muted, 0.88), 260);
   };
 
   return (
