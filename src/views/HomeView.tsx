@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Gift, Heart, KeyRound, User, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Gift, Heart, KeyRound, User, Volume2, VolumeX } from 'lucide-react';
 import {
   STICKERS,
   PlayerProgress,
@@ -8,6 +8,7 @@ import {
 } from '../data/stickers';
 import { Word } from '../data/words';
 import { FULL_ROUND_STAGES, MINI_GAMES } from '../gameConfig';
+import { CertificateBanner } from '../components/CertificateBanner';
 import { heroWordTrailImg, mascotOwlImg } from '../assets/images';
 
 interface HomeViewProps {
@@ -105,29 +106,12 @@ export function HomeView({
 
             {/* Printable Certificate Banner (Game Complete) */}
             {completion.complete && onOpenCertificate && (
-              <section className="rounded-2xl border-2 sticker-grand-shiny p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="relative z-10 flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-surface/90 border border-amber/40 text-amber flex items-center justify-center shrink-0">
-                    <Award size={26} />
-                  </div>
-                  <div>
-                    <h2 className="font-display font-bold text-lg text-ink">
-                      Trail Complete! Print your certificate
-                    </h2>
-                    <p className="text-sm text-ink-muted">
-                      You mastered all {completion.wordsTotal} Heart Words at 5★ and collected all {completion.stickersTotal} stickers!
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onOpenCertificate}
-                  className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal text-white font-display font-semibold text-sm hover:bg-teal-dark transition-colors wood-tile-teal whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Award size={16} />
-                  Print Certificate
-                </button>
-              </section>
+              <CertificateBanner
+                title="Trail Complete! Print your certificate"
+                description={`You mastered all ${completion.wordsTotal} Heart Words at 5★ and collected all ${completion.stickersTotal} stickers!`}
+                buttonLabel="Print Certificate"
+                onOpenCertificate={onOpenCertificate}
+              />
             )}
 
             {/* Unopened Mystery Sticker Alert */}
