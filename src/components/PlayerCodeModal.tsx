@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { X, Copy, Check, User, KeyRound, Trash2 } from 'lucide-react';
 import {
   PlayerProgress,
@@ -6,6 +6,7 @@ import {
   encodeSaveCode,
   loadProfiles,
   masteredCount,
+  rememberSaveCode,
   removeProfile,
 } from '../data/stickers';
 
@@ -32,6 +33,10 @@ export function PlayerCodeModal({
 
   const saveCode = useMemo(() => encodeSaveCode(progress), [progress]);
   const saveCodeWords = useMemo(() => saveCode.split('-'), [saveCode]);
+
+  useEffect(() => {
+    rememberSaveCode(progress);
+  }, [progress]);
   const savedProfiles = useMemo(() => {
     void profilesVersion;
     return Object.entries(loadProfiles()).sort((a, b) =>

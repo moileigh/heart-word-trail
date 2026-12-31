@@ -37,7 +37,7 @@ export type {
   StickerProgress,
   StickerRarity,
 } from './stickerCatalog';
-export { decodeSaveCode, encodeSaveCode } from './saveCodes';
+export { decodeSaveCode, encodeSaveCode, rememberSaveCode } from './saveCodes';
 export {
   applyWordSrs,
   findNextActiveSet,

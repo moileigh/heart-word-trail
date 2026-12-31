@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MASTERY_STARS,
   PlayerProgress,
+  buildCustomWord,
+  decodeSaveCode,
   defaultProgress,
   encodeSaveCode,
 } from '../../data/stickers';
@@ -59,6 +61,17 @@ describe('PlayerCodeModal', () => {
       expect(screen.getAllByText(word).length).toBeGreaterThan(0);
     }
     expect(screen.getByRole('button', { name: /copy code/i })).toBeInTheDocument();
+  });
+
+  it('remembers a same-device snapshot when opened', () => {
+    const custom = buildCustomWord('magic', 'We did magic!', [0, 4]);
+    const progress = { ...defaultProgress('Ada'), customWords: [custom] };
+    const code = encodeSaveCode(progress);
+
+    expect(window.localStorage.getItem('heart-word-trail-wordcodes-v1')).toBeNull();
+    renderModal(progress);
+
+    expect(decodeSaveCode(code)!.customWords).toEqual([custom]);
   });
 
   it('shows a 4-word code when progress outgrows the 3-word format', () => {

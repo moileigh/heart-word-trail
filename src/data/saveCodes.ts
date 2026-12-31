@@ -325,12 +325,16 @@ function rememberWordCode(code: string, p: PlayerProgress) {
 
 export function encodeSaveCode(p: PlayerProgress): string {
   const wordCount = getSaveCodeWordCount(p);
-  const code =
-    wordCount === 3
-      ? packToThreeWords(p)
-      : wordCount === 4
-        ? packToFourWords(p)
-        : packToFiveWords(p);
+  return wordCount === 3
+    ? packToThreeWords(p)
+    : wordCount === 4
+      ? packToFourWords(p)
+      : packToFiveWords(p);
+}
+
+/** Saves a local same-device snapshot for a code, preserving data that can't fit in the words alone. */
+export function rememberSaveCode(p: PlayerProgress): string {
+  const code = encodeSaveCode(p);
   rememberWordCode(code, p);
   return code;
 }

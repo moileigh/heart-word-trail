@@ -18,6 +18,7 @@ import {
   getUnlockedLevelIndex,
   getUnlockedWords,
   isLevelUnlocked,
+  rememberSaveCode,
   selectSrsWords,
 } from '../stickers';
 import { CODE_WORDS } from '../codeWords';
@@ -245,6 +246,22 @@ describe('save codes', () => {
     const sameDevice = decodeSaveCode(code);
     expect(sameDevice!.bestStreak).toBe(0);
     expect(sameDevice!.currentStreak).toBe(0);
+  });
+
+  it('keeps encoding pure and stores a local snapshot only when remembered', () => {
+    window.localStorage.clear();
+    const custom = buildCustomWord('magic', 'We did magic!', [0, 4]);
+    const progress: PlayerProgress = {
+      ...defaultProgress('Ada'),
+      customWords: [custom],
+    };
+
+    const code = encodeSaveCode(progress);
+    expect(window.localStorage.getItem('heart-word-trail-wordcodes-v1')).toBeNull();
+    expect(decodeSaveCode(code)!.customWords).toHaveLength(0);
+
+    expect(rememberSaveCode(progress)).toBe(code);
+    expect(decodeSaveCode(code)!.customWords).toEqual([custom]);
   });
 
   it('still decodes legacy 4-word codes that contain stars and streak bits', () => {
