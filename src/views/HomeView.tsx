@@ -214,7 +214,7 @@ export function HomeView({
                 <span aria-hidden="true" className="text-line">|</span>
                 <button
                   type="button"
-                  onClick={() => onOpenSaveCode}
+                  onClick={onOpenSaveCode}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <KeyRound size={15} />
