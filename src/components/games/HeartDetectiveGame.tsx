@@ -157,7 +157,9 @@ function HeartDetectiveGameInner({ word, muted, onResult, onNext, nextLabel = 'N
                 : `Checked: ${selected.length} / ${word.parts.length}`}
           </span>
         </div>
-        <p className="text-sm font-medium text-ink">{feedback}</p>
+        <p className="text-sm font-medium text-ink" role="status" aria-live="polite">
+          {feedback}
+        </p>
       </div>
 
       <div className="rounded-2xl border border-line bg-surface p-8 sm:p-12 flex flex-col items-center gap-8">

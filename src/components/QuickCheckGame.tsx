@@ -226,7 +226,11 @@ export function QuickCheckGame({
         </div>
 
         {/* Stress-free skip / feedback */}
-        <div className="min-h-[34px] flex items-center justify-center">
+        <div
+          className="min-h-[34px] flex items-center justify-center"
+          role="status"
+          aria-live="polite"
+        >
           {!locked ? (
             <button
               type="button"

@@ -152,6 +152,8 @@ function TestSpellingCheckInner({ word, muted, onResult }: TestSpellingCheckProp
           className={`inline-flex items-center gap-1.5 text-sm font-semibold animate-pop-in ${
             correct ? 'text-teal' : 'text-heart'
           }`}
+          role="status"
+          aria-live="polite"
         >
           {correct && <Check size={17} />}
           {feedback}

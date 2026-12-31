@@ -107,7 +107,9 @@ function BubblePopGameInner({
             Sentence Clue
           </button>
         </div>
-        <p className="text-sm text-ink-muted">{feedback}</p>
+        <p className="text-sm text-ink-muted" role="status" aria-live="polite">
+          {feedback}
+        </p>
       </div>
 
       {showSentence && (

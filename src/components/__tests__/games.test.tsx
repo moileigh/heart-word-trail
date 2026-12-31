@@ -56,6 +56,7 @@ describe('BubblePopGame', () => {
       .filter((button) => pool.some((w) => w.word === button.textContent?.trim()));
     const wrong = optionButtons.find((button) => button.textContent?.trim() !== word.word)!;
     await user.click(wrong);
+    expect(screen.getByRole('status')).toHaveTextContent(/That bubble says/);
     await user.click(screen.getByRole('button', { name: word.word }));
 
     expect(onResult).toHaveBeenCalledWith(word, false, expect.any(Number), expect.any(Number));

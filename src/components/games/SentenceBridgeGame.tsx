@@ -95,7 +95,9 @@ function SentenceBridgeGameInner({
           <Volume2 size={18} />
           Read Sentence
         </button>
-        <p className="text-sm text-ink-muted">{feedback}</p>
+        <p className="text-sm text-ink-muted" role="status" aria-live="polite">
+          {feedback}
+        </p>
       </div>
 
       <div className="rounded-2xl border border-line bg-surface p-4 sm:p-12 flex flex-col items-center gap-6 sm:gap-9">

@@ -196,7 +196,7 @@ function TeachWordCardInner({
             </button>
           </div>
           {!allButtonsClicked && (
-            <p className="text-xs text-ink-muted">
+            <p className="text-xs text-ink-muted" role="status" aria-live="polite">
               To continue, tap: {missingSteps.join(', ')}
             </p>
           )}
