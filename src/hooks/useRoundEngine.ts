@@ -25,6 +25,28 @@ interface UseRoundEngineOptions {
   setView: Dispatch<SetStateAction<ViewMode>>;
 }
 
+interface RoundViewState {
+  testWords: Word[];
+  testKnown: Word[];
+  testMissed: Word[];
+  roundStars: number;
+  roundFirstTryCount: number;
+  roundTotalChecks: number;
+  summaryStickerIds: string[];
+  spellingCheckAnswered: { wordId: string; correct: boolean } | null;
+}
+
+const EMPTY_ROUND_VIEW_STATE: RoundViewState = {
+  testWords: [],
+  testKnown: [],
+  testMissed: [],
+  roundStars: 0,
+  roundFirstTryCount: 0,
+  roundTotalChecks: 0,
+  summaryStickerIds: [],
+  spellingCheckAnswered: null,
+};
+
 export function useRoundEngine({
   progress,
   setProgress,
@@ -35,20 +57,19 @@ export function useRoundEngine({
   triggerBurst,
   setView,
 }: UseRoundEngineOptions) {
-  // Active full-round test snapshot
-  const [testWords, setTestWords] = useState<Word[]>([]);
-  const [testKnown, setTestKnown] = useState<Word[]>([]);
-  const [testMissed, setTestMissed] = useState<Word[]>([]);
-
-  // Round stats. Mastery stars only come from the Test; first-try counts cover practice.
-  const [roundStars, setRoundStars] = useState(0);
-  const [roundFirstTryCount, setRoundFirstTryCount] = useState(0);
-  const [roundTotalChecks, setRoundTotalChecks] = useState(0);
-  const [summaryStickerIds, setSummaryStickerIds] = useState<string[]>([]);
-  const [spellingCheckAnswered, setSpellingCheckAnswered] = useState<{
-    wordId: string;
-    correct: boolean;
-  } | null>(null);
+  // Full-round view snapshot and stats. Mastery stars only come from the Test;
+  // details remain grouped so new snapshot fields reset together predictably.
+  const [roundView, setRoundView] = useState<RoundViewState>(EMPTY_ROUND_VIEW_STATE);
+  const {
+    testWords,
+    testKnown,
+    testMissed,
+    roundStars,
+    roundFirstTryCount,
+    roundTotalChecks,
+    summaryStickerIds,
+    spellingCheckAnswered,
+  } = roundView;
 
   // Free-play standalone round state
   const [activeGame, setActiveGame] = useState<MiniGameId>('bubble-pop');
@@ -107,18 +128,11 @@ export function useRoundEngine({
   }, [activeRound, unlockedWords]);
 
   const resetRoundState = useCallback(() => {
-    setTestWords([]);
-    setTestKnown([]);
-    setTestMissed([]);
     setRoundWords([]);
     setRoundPool([]);
     setWordIndex(0);
     setLastFreePlayIds([]);
-    setRoundStars(0);
-    setRoundFirstTryCount(0);
-    setRoundTotalChecks(0);
-    setSummaryStickerIds([]);
-    setSpellingCheckAnswered(null);
+    setRoundView(EMPTY_ROUND_VIEW_STATE);
   }, []);
 
   const startFullRound = useCallback(
@@ -132,14 +146,7 @@ export function useRoundEngine({
         unlockedWords,
       });
       setSelectedSet(targetSet);
-      setTestWords(testBatch);
-      setTestKnown([]);
-      setTestMissed([]);
-      setRoundStars(0);
-      setRoundFirstTryCount(0);
-      setRoundTotalChecks(0);
-      setSummaryStickerIds([]);
-      setSpellingCheckAnswered(null);
+      setRoundView({ ...EMPTY_ROUND_VIEW_STATE, testWords: testBatch });
       setProgress((prev) => ({ ...prev, activeRound: round }));
       setView('full-round');
     },
@@ -154,11 +161,14 @@ export function useRoundEngine({
         setTitle: getSetTitle(selectedSet),
         answers,
       });
-      setTestKnown(known);
-      setTestMissed(missed);
-      setRoundStars(masteryStarsEarned);
-      setRoundFirstTryCount(known.length);
-      setRoundTotalChecks(answers.length);
+      setRoundView((prev) => ({
+        ...prev,
+        testKnown: known,
+        testMissed: missed,
+        roundStars: masteryStarsEarned,
+        roundFirstTryCount: known.length,
+        roundTotalChecks: answers.length,
+      }));
       setProgress(nextProgress);
 
       if (missed.length === 0) {
@@ -180,10 +190,11 @@ export function useRoundEngine({
         correct,
       });
       setProgress(nextProgress);
-      setSpellingCheckAnswered({ wordId: word.id, correct });
-      if (masteryStarsEarned > 0) {
-        setRoundStars((s) => s + masteryStarsEarned);
-      }
+      setRoundView((prev) => ({
+        ...prev,
+        spellingCheckAnswered: { wordId: word.id, correct },
+        roundStars: prev.roundStars + masteryStarsEarned,
+      }));
       if (correct) {
         triggerBurst('micro', 0.5, 0.45);
       }
@@ -194,7 +205,6 @@ export function useRoundEngine({
   const advanceFullRoundStep = useCallback(() => {
     if (!activeRound) return;
     stopSpeech();
-    setSpellingCheckAnswered(null);
 
     const { nextProgress, completedRound, pendingStickerIds } = advanceFullRound({
       progress,
@@ -202,10 +212,14 @@ export function useRoundEngine({
       activeStageWordListLength: activeStageWordList.length,
     });
     setProgress(nextProgress);
+    setRoundView((prev) => ({
+      ...prev,
+      spellingCheckAnswered: null,
+      summaryStickerIds: completedRound ? [...pendingStickerIds] : prev.summaryStickerIds,
+    }));
 
     if (completedRound) {
       // Show every unopened earned sticker right on the Round Complete screen to click & reveal!
-      setSummaryStickerIds([...pendingStickerIds]);
       playVictory(progress.muted);
       triggerBurst('victory', 0.5, 0.5);
       setView('round-complete');
@@ -237,10 +251,13 @@ export function useRoundEngine({
       setRoundWords(start.roundWords);
       setRoundPool(start.roundPool);
       setWordIndex(0);
-      setRoundStars(0);
-      setRoundFirstTryCount(0);
-      setRoundTotalChecks(0);
-      setSummaryStickerIds([]);
+      setRoundView((prev) => ({
+        ...prev,
+        roundStars: 0,
+        roundFirstTryCount: 0,
+        roundTotalChecks: 0,
+        summaryStickerIds: [],
+      }));
       setView('playing');
     },
     [allWords, lastFreePlayIds, progress, selectedSet, setSelectedSet, setView, unlockedWords],
@@ -249,10 +266,11 @@ export function useRoundEngine({
   const handleWordResult = useCallback(
     (word: Word, firstTry: boolean, originX?: number, originY?: number) => {
       void word;
-      setRoundTotalChecks((total) => total + 1);
-      if (firstTry) {
-        setRoundFirstTryCount((count) => count + 1);
-      }
+      setRoundView((prev) => ({
+        ...prev,
+        roundTotalChecks: prev.roundTotalChecks + 1,
+        roundFirstTryCount: firstTry ? prev.roundFirstTryCount + 1 : prev.roundFirstTryCount,
+      }));
       // Mini-games and free play are practice-only: no mastery, SRS, or Test streak changes.
       triggerBurst('micro', originX, originY);
     },
@@ -270,7 +288,10 @@ export function useRoundEngine({
       progress,
       activeGame,
     });
-    setSummaryStickerIds([...pendingStickerIds]);
+    setRoundView((prev) => ({
+      ...prev,
+      summaryStickerIds: [...pendingStickerIds],
+    }));
     setProgress(nextProgress);
     playVictory(progress.muted);
     triggerBurst('victory', 0.5, 0.52);
