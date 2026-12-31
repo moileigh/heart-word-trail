@@ -1,6 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+
+interface SeedWord {
+  id: string;
+  setId: string;
+}
 
 interface SeedWordProgress {
   attempts: number;
@@ -11,21 +14,19 @@ interface SeedWordProgress {
   dueAfterRound: number;
 }
 
-function buildSeedProgress() {
-  const rows = readFileSync(resolve(process.cwd(), 'word-list.csv'), 'utf8')
-    .trim()
-    .split('\n')
-    .slice(1);
+function buildSeedProgress(words: SeedWord[]) {
+  const calendarSetId = words.find((word) => word.id === 'wednesday')?.setId;
+  if (!calendarSetId) {
+    throw new Error('Expected Wednesday in the loaded word data');
+  }
 
   const wordsMastered: Record<string, SeedWordProgress> = {};
-  for (const row of rows) {
-    const [level, , word] = row.split(',');
-    const id = word.toLowerCase();
-    const isCalendarLevel = Number(level) === 10;
+  for (const { id, setId } of words) {
+    const isCalendarLevel = setId === calendarSetId;
     // Unlock every level without creating mastered 5-star words (which would
-    // switch Quick Check into spelling mode), keep Level 10 in recognition
-    // mode, and guarantee Wednesday is selected so the longest calendar word
-    // is always exercised.
+    // switch Quick Check into spelling mode), keep the calendar level in
+    // recognition mode, and guarantee Wednesday is selected so the longest
+    // calendar word is always exercised.
     const stars = !isCalendarLevel ? 2 : id === 'wednesday' ? 0 : 1;
     wordsMastered[id] = {
       attempts: stars,
@@ -62,7 +63,18 @@ function buildSeedProgress() {
 }
 
 async function enterSeededApp(page: Page) {
-  const progress = buildSeedProgress();
+  // Read the app's real auto-discovered word data from the dev server rather than
+  // duplicating a CSV parser here.
+  await page.goto('/');
+  const words = await page.evaluate(async () => {
+    const modulePath = '/src/data/words.ts';
+    const wordsModule = (await import(/* @vite-ignore */ modulePath)) as {
+      HEART_WORDS: { id: string; setId: string }[];
+    };
+    return wordsModule.HEART_WORDS.map(({ id, setId }) => ({ id, setId }));
+  });
+  const progress = buildSeedProgress(words);
+
   await page.addInitScript((seeded) => {
     window.localStorage.setItem('heart-word-trail-progress-v1', JSON.stringify(seeded));
     window.localStorage.setItem(
@@ -70,8 +82,8 @@ async function enterSeededApp(page: Page) {
       JSON.stringify({ 'layout tester': seeded }),
     );
   }, progress);
+  await page.reload();
 
-  await page.goto('/');
   await page.getByRole('button', { name: /^Layout Tester Level/ }).click();
   await expect(page.getByText('Play a full round and unlock mystery stickers.')).toBeVisible();
 }
