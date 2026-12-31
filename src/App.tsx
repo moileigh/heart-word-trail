@@ -21,6 +21,7 @@ import { FullRoundView } from './views/FullRoundView';
 import { TestTransitionView } from './views/TestTransitionView';
 import { FreePlayView } from './views/FreePlayView';
 import { useRoundEngine } from './hooks/useRoundEngine';
+import { useProgressPreferences } from './hooks/useProgressPreferences';
 import { PlayerCodeModal } from './components/PlayerCodeModal';
 import { StudentSelectGate } from './components/StudentSelectGate';
 import { WordBankView } from './components/WordBankView';
@@ -48,6 +49,8 @@ export default function App() {
       saveProgress(progress);
     }
   }, [hasSelectedStudent, progress]);
+
+  const { toggleHeartHints, toggleMuted } = useProgressPreferences(setProgress);
 
   const allWords = useMemo(
     () => [...HEART_WORDS, ...progress.customWords],
@@ -301,10 +304,8 @@ export default function App() {
             }
             onSwitchStudent={handleSwitchStudentClick}
             onOpenSaveCode={() => setShowProfileModal(true)}
-            onToggleHeartHints={() =>
-              setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-            }
-            onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
+            onToggleHeartHints={toggleHeartHints}
+            onToggleMuted={toggleMuted}
             onStartGame={startRound}
           />
         )}
@@ -324,10 +325,8 @@ export default function App() {
             roundStars={roundStars}
             nextLabel={getNextButtonLabel()}
             spellingCheckAnswered={spellingCheckAnswered}
-            onToggleHints={() =>
-              setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-            }
-            onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
+            onToggleHints={toggleHeartHints}
+            onToggleMuted={toggleMuted}
             onTestComplete={handleTestComplete}
             onSpellingCheckResult={handleSpellingCheckResult}
             onAdvanceStep={advanceFullRoundStep}
@@ -385,10 +384,8 @@ export default function App() {
             roundWords={roundWords}
             currentWord={currentWord}
             roundPool={roundPool}
-            onToggleHints={() =>
-              setProgress((prev) => ({ ...prev, showHeartHints: !prev.showHeartHints }))
-            }
-            onToggleMuted={() => setProgress((prev) => ({ ...prev, muted: !prev.muted }))}
+            onToggleHints={toggleHeartHints}
+            onToggleMuted={toggleMuted}
             onWordResult={handleWordResult}
             onNextWord={handleNextFreePlayWord}
           />
